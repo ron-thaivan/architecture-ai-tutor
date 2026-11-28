@@ -290,7 +290,7 @@ export default function Sidebar() {
           {I.menu}
         </button>
         <button className="sb-brand" onClick={() => navigate("/")} title="AI Tutor">
-          <span className="sb-brand-mark">∑</span>
+          <span aria-hidden="true" className="sb-brand-mark sb-drafting-mark" />
           <span className="sb-brand-name">AI Tutor</span>
         </button>
         <button
@@ -307,11 +307,12 @@ export default function Sidebar() {
 
       <div className="sb-shell" ref={shellRef}>
         <div className="sb-group-label">{t("sidebar.workspace")}</div>
-        <nav className="sb-nav">
+        <nav className="sb-nav" aria-label={t("sidebar.workspace")}>
           {TABS.map((tab) => (
             <button
               key={tab.key}
               className={`sb-link${activeKey === tab.key ? " is-active" : ""}`}
+              aria-current={activeKey === tab.key ? "page" : undefined}
               onClick={() => go(tab)}
               title={t(tab.labelKey)}
             >
@@ -324,6 +325,7 @@ export default function Sidebar() {
         <div className="sb-group-label sb-group-label--gap">{t("sidebar.study")}</div>
         <nav className="sb-nav" aria-label="Study tools">
           <button type="button" className={`sb-link${onLearning ? " is-active" : ""}`}
+            aria-current={onLearning ? "page" : undefined}
             title={t("sidebar.learningMode")}
             onClick={() => go({ key: "/learning", labelKey: "sidebar.learningMode", icon: I.learning,
               path: location.pathname.startsWith("/studio") || location.search.includes("course=architecture") ? "/learning?course=architecture" : "/learning" })}>
@@ -339,7 +341,7 @@ export default function Sidebar() {
           }`}
           style={openProgress && progressHeight != null ? { ["--sb-progress-h" as string]: `${progressHeight}px` } : undefined}
         >
-          <button className="sb-section-head" onClick={toggleProgress} aria-expanded={openProgress}>
+          <button className="sb-section-head" onClick={toggleProgress} aria-label={t("sidebar.learningProgress")} aria-expanded={openProgress}>
             <span className="sb-link-ic">{I.progress}</span>
             <span className="sb-link-label">{t("sidebar.learningProgress")}</span>
             <span className="sb-caret">{I.chevron}</span>
@@ -379,7 +381,7 @@ export default function Sidebar() {
           className={`sb-section sb-section--hist${openHistory ? " is-open" : ""}`}
           data-onboarding="history"
         >
-          <button ref={historyHeadRef} className="sb-section-head" onClick={toggleHistory} aria-expanded={openHistory}>
+          <button ref={historyHeadRef} className="sb-section-head" onClick={toggleHistory} aria-label={t("sidebar.history")} aria-expanded={openHistory}>
             <span className="sb-link-ic">{I.history}</span>
             <span className="sb-link-label">{t("sidebar.history")}</span>
             <span className="sb-caret">{I.chevron}</span>
@@ -414,7 +416,7 @@ export default function Sidebar() {
             </button>
           </div>
         ) : (
-          <button className="sb-signin" onClick={() => setShowSignIn(true)}>
+          <button className="sb-signin" aria-label={t("sidebar.signIn")} onClick={() => setShowSignIn(true)}>
             <span className="sb-link-ic">{I.profile}</span>
             <span className="sb-link-label">{t("sidebar.signIn")}</span>
           </button>

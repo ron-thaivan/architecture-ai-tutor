@@ -1696,6 +1696,7 @@ export default function LearningModel() {
                   if (!isAwaitingReply) handleSend();
                 }
               }}
+              aria-label={t("chat.placeholder")}
               placeholder={t("chat.placeholder")}
               disabled={isAwaitingReply}
             />

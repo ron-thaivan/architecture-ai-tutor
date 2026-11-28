@@ -1,0 +1,180 @@
+/* Review sheets use graphite ink, warm stock, and red pencil for the next action. */
+.app-container.design-theme .app-main:is([data-workspace-route="/autograder"], [data-workspace-route="/grades"], [data-workspace-route="/profile"]) .content {
+  --desk-stock: #ede8da;
+  --desk-ink: #292d2a;
+  --desk-pencil: #964733;
+  --desk-muted: #52574e;
+  --desk-rule: #b6b4a6;
+}
+
+.app-container.design-theme .content :is(.gr-page, .autograder-page, .profile-page) {
+  --night-text: var(--desk-ink);
+  --night-muted: var(--desk-muted);
+  --night-inset: #faf7ee;
+  --night-line: var(--desk-rule);
+  --learn-surface: #f6f2e8;
+  --learn-paper: var(--desk-stock);
+  --learn-ink: var(--desk-ink);
+  --learn-muted: var(--desk-muted);
+  --learn-line: var(--desk-rule);
+  --learn-green: #643d31;
+  --learn-sage: #dedecd;
+  --learn-accent: var(--desk-pencil);
+  color-scheme: light;
+}
+
+.app-container.design-theme .app-main .content .gr-page {
+  --paper: var(--desk-stock);
+  --paper-card: #f7f3e9;
+  --ink: var(--desk-ink);
+  --ink-soft: var(--desk-muted);
+  --navy: #262c2a;
+  --teal: #82412f;
+  --teal-mid: var(--desk-pencil);
+  --teal-bright: #aa6046;
+  --rule: var(--desk-rule);
+  --rule-strong: #777c6e;
+  padding: clamp(14px, 3vw, 38px);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* A single title block sits above each document, with the model print in its margin. */
+.app-container.design-theme .app-main .content :is(.gr-page .gr-head, .gr-page .gr-fr-card, .autograder-page .autograder-hero, .profile-page .profile-page-header) {
+  background: var(--desk-stock);
+  border: 0;
+  border-top: 3px solid var(--desk-pencil);
+  border-bottom: 1px solid var(--desk-rule);
+  color: var(--desk-ink);
+  text-align: start;
+}
+
+.app-container.design-theme .app-main .content :is(.gr-fr-title, .gr-course, .autograder-hero-title, .profile-page-title) {
+  color: var(--desk-ink);
+  -webkit-text-fill-color: currentColor;
+  font-size: clamp(32px, 4vw, 58px);
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+
+.app-container.design-theme .app-main .content :is(.gr-fr-body, .gr-term, .autograder-hero-sub, .profile-page-subtitle) {
+  color: var(--desk-muted);
+  margin-inline: 0;
+  line-height: 1.5;
+  max-width: 53ch;
+}
+
+.app-container.design-theme .content .gr-page .gr-fr-card {
+  width: 100%;
+  max-width: none;
+}
+
+.app-container.design-theme .content .gr-page .gr-firstrun { padding: 0; }
+.app-container.design-theme .content .gr-page .gr-fr-mark { display: none; }
+.app-container.design-theme .content .gr-page .gr-fr-cta { width: auto; }
+.app-container.design-theme .content .gr-page .gr-head {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.app-container.design-theme .content .gr-page .gr-head-actions {
+  flex-shrink: 1;
+  justify-content: start;
+}
+.app-container.design-theme .content .gr-page :is(.gr-title, .gr-eyebrow, .gr-fr-eyebrow) {
+  color: var(--desk-pencil);
+}
+.app-container.design-theme .content .gr-page :is(.gr-btn-ghost, input, select) {
+  border-color: var(--desk-rule);
+  background-color: #faf7ee;
+  color: var(--desk-ink);
+}
+
+.app-container.design-theme .content .autograder-page-inner { gap: 0; }
+.app-container.design-theme .content .profile-page .profile-page-header { margin-bottom: 0; }
+.app-container.design-theme .app-main .content :is(.autograder-card, .autograder-result, .profile-card) {
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--desk-rule);
+  border-radius: 0;
+  background: var(--desk-stock);
+  color: var(--desk-ink);
+  padding: clamp(18px, 3vw, 36px);
+  box-shadow: none;
+}
+.app-container.design-theme .content .autograder-page :is(.autograder-panel, .autograder-score-item) {
+  border: 0;
+  border-top: 1px solid var(--desk-rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--desk-ink);
+  padding: 14px 0 6px;
+}
+.app-container.design-theme .content .autograder-card .autograder-textarea {
+  border: 1px solid var(--desk-rule);
+  border-radius: 0;
+  background: #faf7ee;
+  color: var(--desk-ink);
+}
+.app-container.design-theme .content .autograder-card .autograder-error-text {
+  background: #fcece1;
+  color: #812f22;
+}
+
+.app-container.design-theme .content .profile-page .profile-card-title {
+  margin: 0 0 .55em;
+  color: var(--desk-ink);
+  font-size: clamp(23px, 2vw, 30px);
+  letter-spacing: -.035em;
+  line-height: 1.18;
+  text-transform: none;
+}
+.app-container.design-theme .content .profile-page :is(.profile-display-name, .profile-locale-option-label, .profile-bg-swatch-label) {
+  color: var(--desk-ink);
+}
+.app-container.design-theme .content .profile-page :is(.profile-bg-swatch, .profile-locale-option, .profile-textbook-reset-local-btn, .profile-signout-btn),
+.app-container.design-theme .content .autograder-card .autograder-file-choose-btn {
+  border: 1px solid #93988a;
+  border-radius: 2px;
+  background: #f7f3e9;
+  color: var(--desk-ink);
+  box-shadow: none;
+}
+.app-container.design-theme .content .profile-page :is(.profile-locale-option-code, .profile-locale-notice) { color: var(--desk-muted); }
+.app-container.design-theme .content .profile-page :is(.profile-bg-swatch--active, .profile-locale-option--active) {
+  background: #e5dbca;
+  border-color: var(--desk-pencil);
+  box-shadow: inset 0 -3px var(--desk-pencil);
+}
+.app-container.design-theme .content :is(.gr-page .gr-btn-primary, .autograder-card .autograder-submit, .profile-page .profile-locale-apply-all, .profile-page .profile-google-btn, .profile-page .profile-file-choose-btn, .profile-page .profile-textbook-sync-btn) {
+  min-height: 42px;
+  padding-inline: 20px;
+  border: 1px solid var(--desk-pencil);
+  border-radius: 2px;
+  background: var(--desk-pencil);
+  color: #fff9ed;
+  box-shadow: none;
+}
+.app-container.design-theme .content :is(.gr-page .gr-btn-primary, .autograder-card .autograder-submit, .profile-page .profile-locale-apply-all, .profile-page .profile-google-btn, .profile-page .profile-file-choose-btn, .profile-page .profile-textbook-sync-btn):hover:not(:disabled) {
+  color: white;
+  background: #763222;
+}
+.app-container.design-theme .content :is(.gr-page, .autograder-page, .profile-page) :focus-visible {
+  outline: 2px solid var(--desk-pencil);
+  outline-offset: 3px;
+}
+@media (min-width: 1100px) {
+  .app-container.design-theme .content .autograder-page .autograder-hero,
+  .app-container.design-theme .content .profile-page .profile-page-header {
+    min-height: 195px;
+  }
+}
+@media (max-width: 600px) {
+  .app-container.design-theme .content .autograder-card,
+  .app-container.design-theme .content .autograder-score-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-container.design-theme .content .profile-page .profile-locale-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

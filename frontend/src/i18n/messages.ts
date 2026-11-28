@@ -341,7 +341,7 @@ const EN = {
   "onboarding.restart": "Restart tour",
   "onboarding.restartShort": "Tour",
 
-  "chat.placeholder": "Ask a math question…",
+  "chat.placeholder": "Ask your tutor a question…",
   "chat.newQuestion": "Start a new session",
 
   "ask.whatIs": 'What is "{term}"? Explain using this section and give a short example.',
@@ -701,7 +701,7 @@ const ZH: Record<MessageKey, string> = {
   "onboarding.restart": "重新开始引导",
   "onboarding.restartShort": "引导",
 
-  "chat.placeholder": "输入数学问题…",
+  "chat.placeholder": "向导师提问…",
   "chat.newQuestion": "开始新会话",
 
   "ask.whatIs": "什么是「{term}」？请用本节内容解释并给一个简短示例。",
@@ -1075,7 +1075,7 @@ const ES: Record<MessageKey, string> = {
   "onboarding.restart": "Reiniciar tour",
   "onboarding.restartShort": "Tour",
 
-  "chat.placeholder": "Haz una pregunta de matemáticas…",
+  "chat.placeholder": "Hazle una pregunta a tu tutor…",
   "chat.newQuestion": "Iniciar una sesión nueva",
 
   "ask.whatIs": '¿Qué es "{term}"? Explica con esta sección y da un ejemplo breve.',
@@ -1447,7 +1447,7 @@ const TE: Record<MessageKey, string> = {
   "onboarding.restart": "టూర్ మళ్లీ ప్రారంభించండి",
   "onboarding.restartShort": "టూర్",
 
-  "chat.placeholder": "ఒక గణిత ప్రశ్న అడగండి…",
+  "chat.placeholder": "మీ ట్యూటర్‌ను ఒక ప్రశ్న అడగండి…",
   "chat.newQuestion": "కొత్త సెషన్ ప్రారంభించండి",
 
   "ask.whatIs": '"{term}" అంటే ఏమిటి? ఈ విభాగం ఉపయోగించి వివరించి ఒక చిన్న ఉదాహరణ ఇవ్వండి.',

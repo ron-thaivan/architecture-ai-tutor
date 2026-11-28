@@ -21,6 +21,9 @@ import "./DesignTheme.css";
 import "./PanelTypography.css";
 import "./DarkTheme.css";
 import "./WorkspaceMotion.css";
+import "./PinupBoard.css";
+import "./StudySketchbook.css";
+import "./DeskSheets.css";
 
 function AppShell() {
   const showDeployWarning = apiBlockedByMixedContent();

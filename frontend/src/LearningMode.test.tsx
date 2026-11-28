@@ -8,19 +8,25 @@ vi.mock("./LearningModel", () => ({ default: () => <p>Existing textbook learning
 vi.mock("./context/AuthContext", () => ({ useAuth: () => ({ user: { uid: "student-a" }, loading: false }) }));
 afterEach(() => { cleanup(); localStorage.clear(); });
 
-it("keeps textbook learning as the default and switches to the signed-in Studio draft", () => {
-  localStorage.setItem("studio-brainstorm:v1:student-a", JSON.stringify({ lessonNotes: { site: { reflection: "My site notes" } } }));
+it("opens the default chat and keeps sketchbook reflections separate from project notes", () => {
+  const draft = JSON.stringify({ lessonNotes: { site: { reflection: "Project observations" } } });
+  localStorage.setItem("studio-brainstorm:v1:student-a", draft);
+  localStorage.setItem("architecture-learning:v1:student-a", JSON.stringify({ site: { reflection: "My site notes" } }));
   render(<MemoryRouter initialEntries={["/learning"]}><LearningMode /></MemoryRouter>);
   expect(screen.getByText("Existing textbook learning")).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("Learning mode"), { target: { value: "architecture" } });
   expect(screen.getByLabelText(/^Your reflection:/)).toHaveValue("My site notes");
+  fireEvent.change(screen.getByLabelText(/^Your reflection:/), { target: { value: "A new observation" } });
   expect(screen.queryByText("Existing textbook learning")).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("Learning mode"), { target: { value: "textbook" } });
   expect(screen.getByText("Existing textbook learning")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Learning mode"), { target: { value: "architecture" } });
+  expect(screen.getByLabelText(/^Your reflection:/)).toHaveValue("A new observation");
+  expect(localStorage.getItem("studio-brainstorm:v1:student-a")).toBe(draft);
 });
 
 it("opens architecture lessons directly from the course URL", () => {
   render(<MemoryRouter initialEntries={["/learning?course=architecture"]}><LearningMode /></MemoryRouter>);
-  expect(screen.getByRole("heading", { name: "Architectural Design Studio" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Learn architecture" })).toBeInTheDocument();
   expect(screen.getByLabelText("Learning mode")).toHaveValue("architecture");
 });

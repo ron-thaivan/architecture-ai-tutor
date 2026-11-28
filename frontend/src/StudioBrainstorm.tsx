@@ -124,9 +124,9 @@ function StudioWorkspace({ ownerId }: { ownerId: string }) {
 
   const group = (Object.keys(GROUPS) as (keyof typeof GROUPS)[]).find(key => (GROUPS[key] as readonly string[]).includes(section))!;
   return (
-    <main className="studio-page">
-      <header className="studio-simple-header">
-        <div><p className="studio-eyebrow">Architecture studio</p><h1>{draft.title.trim() || "Your studio"}</h1></div>
+    <main className="studio-page pinup-board">
+      <header className="pinup-heading">
+        <div className="pinup-title"><p>Studio Brainstorm</p><h1>{draft.title.trim() || "Your project board"}</h1>
         <details className="studio-project-menu"><summary>Projects</summary>
           <section className="studio-project-controls" aria-label="Project library">
             <label htmlFor="studio-project-picker">Open project</label>
@@ -137,7 +137,13 @@ function StudioWorkspace({ ownerId }: { ownerId: string }) {
             <button type="button" disabled={library.projects.length >= MAX_PROJECTS} onClick={() => createProject(true)}>Duplicate project</button>
           </section>
         </details>
+        </div>
+        <figure className="pinup-study" aria-hidden="true">
+          <img src="/board-pavilion.webp" alt="" width="1280" height="853" />
+        </figure>
       </header>
+      <div className="pinup-desk">
+      <div className="pinup-tools">
       <nav className="studio-primary-tabs" aria-label="Studio workspace">
         {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map(key => <button type="button" key={key} aria-pressed={group === key}
           onClick={() => navigate(GROUPS[key][0])}>{key}</button>)}
@@ -149,14 +155,15 @@ function StudioWorkspace({ ownerId }: { ownerId: string }) {
         </select>
       </div>
       <p className="studio-status" role="status">{status}</p>
-      {undo && <aside className="studio-undo"><span>{undo.message}</span><button type="button" onClick={undo.restore}>Undo deletion</button></aside>}
       <details className="studio-storage-note"><summary>About saving</summary><p>Autosaved in this browser. No account sync; guest drafts are shared here.</p></details>
+      {undo && <aside className="studio-undo"><span>{undo.message}</span><button type="button" onClick={undo.restore}>Undo deletion</button></aside>}
+      </div>
       <div key={library.activeId} ref={sectionStart} tabIndex={-1} className="studio-section-start">
       {section === "Project tutor" && <ProjectTutor draft={draft} onChange={update} onNavigate={navigate} />}
       {section === "Focused help" && <FocusedHelp draft={draft} onChange={update} onOpenBrief={() => navigate("Brief review")} />}
 
       {section === "Brief & exercises" && <>
-        <form className="studio-card" onSubmit={save}>
+        <form className="studio-card pinup-brief" onSubmit={save}>
           <h2>What are you working on?</h2>
           <label htmlFor="studio-title">Project name <span>(optional)</span></label>
           <input id="studio-title" value={draft.title} maxLength={200}
@@ -201,6 +208,7 @@ function StudioWorkspace({ ownerId }: { ownerId: string }) {
       {section === "Review & export" && <PresentationPrep draft={draft} onChange={update} />}
       {section === "Critique notes" && <CritiqueLog critiques={draft.critiques} onChange={value => update("critiques", value)} />}
       {section === "Export" && <ProjectExport draft={draft} />}
+      </div>
       </div>
     </main>
   );

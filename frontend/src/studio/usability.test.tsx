@@ -9,10 +9,13 @@ import { buildProjectNotes } from "./exportNotes";
 beforeEach(() => localStorage.clear());
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 const click = (name: string) => {
- if (["Concepts", "Plan", "Brief & exercises"].includes(name)) { fireEvent.change(screen.getByLabelText("Activity"), { target: { value: name === "Concepts" ? "Concept cards" : name } }); return; }
  if (["New project", "Duplicate project"].includes(name) && !screen.getByText("Projects").parentElement?.hasAttribute("open")) fireEvent.click(screen.getByText("Projects"));
  fireEvent.click(screen.getByRole("button", { name }));
 };
+function selectExploreActivity(name: string) {
+  const option = screen.getByRole<HTMLOptionElement>("option", { name });
+  fireEvent.change(screen.getByRole("combobox", { name: "Activity" }), { target: { value: option.value } });
+}
 
 it("migrates the legacy project, duplicates independently, and restores the selected project", () => {
   localStorage.setItem("studio-brainstorm:v1:guest", JSON.stringify({ title: "Pavilion", brief: "Keep this assignment" }));
@@ -40,14 +43,14 @@ it("isolates projects when the signed-in owner changes without an outer remount"
 
 it("undo restores a removed concept without discarding subsequent work", () => {
   render(<StudioBrainstorm ownerId="guest" />);
-  click("Concepts"); click("Add concept");
+  click("Explore"); selectExploreActivity("Concept cards"); click("Add concept");
   fireEvent.change(screen.getByLabelText("Concept name"), { target: { value: "Courtyard" } });
-  fireEvent.change(screen.getByLabelText("Activity"), { target: { value: "Compare concepts" } }); fireEvent.click(screen.getByLabelText("Compare Courtyard")); click("Develop this concept");
-  fireEvent.change(screen.getByLabelText("Activity"), { target: { value: "Concept cards" } }); click("Remove concept 1"); click("Add concept");
+  selectExploreActivity("Compare concepts"); fireEvent.click(screen.getByLabelText("Compare Courtyard")); click("Develop this concept");
+  selectExploreActivity("Concept cards"); click("Remove concept 1"); click("Add concept");
   fireEvent.change(screen.getByLabelText("Concept name"), { target: { value: "Threshold" } });
   click("Undo deletion");
   expect(screen.getAllByLabelText("Concept name").map(e => (e as HTMLTextAreaElement).value)).toEqual(["Threshold", "Courtyard"]);
-  fireEvent.change(screen.getByLabelText("Activity"), { target: { value: "Compare concepts" } }); expect(screen.getByRole("button", { name: "Current direction" })).toBeInTheDocument();
+  selectExploreActivity("Compare concepts"); expect(screen.getByRole("button", { name: "Current direction" })).toBeInTheDocument();
 });
 
 it("keeps unsaved projects in memory when browser storage fails", () => {
@@ -63,13 +66,13 @@ it("keeps unsaved projects in memory when browser storage fails", () => {
 it("imports reviewed requirements once, exports evidence, and flags changed briefs", () => {
   const draft = normalizeDraft({ brief: "Include a section.", assignmentReview: { reviewed: true, analysis: { source_brief: "Include a section.", summary: "Draw a section", requirements: [{ category: "deliverable", requirement: "Section drawing", quote: "Include a section." }], questions: [] } } });
   localStorage.setItem("studio-brainstorm:v1:guest", JSON.stringify(draft));
-  render(<StudioBrainstorm ownerId="guest" />); click("Plan"); click("Import reviewed requirements");
+  render(<StudioBrainstorm ownerId="guest" />); click("Finish"); click("Import reviewed requirements");
   expect(screen.getByRole("button", { name: "Import reviewed requirements" })).toBeDisabled();
   fireEvent.change(screen.getByLabelText("Deliverable or evidence for requirement 1"), { target: { value: "Sheet A2" } });
   fireEvent.click(screen.getByLabelText("Complete requirement 1"));
-  click("Brief & exercises");
+  click("Project");
   fireEvent.change(screen.getByLabelText(/Assignment brief/), { target: { value: "Include two sections." } });
-  click("Plan"); expect(screen.getByText(/Brief changed/)).toBeInTheDocument();
+  click("Finish"); expect(screen.getByText(/Brief changed/)).toBeInTheDocument();
   const saved = normalizeDraft(JSON.parse(localStorage.getItem("studio-brainstorm:v1:guest")!));
   expect(buildProjectNotes(saved)).toContain("Sheet A2");
   expect(buildProjectNotes(saved)).toContain("Brief changed: recheck this item.");

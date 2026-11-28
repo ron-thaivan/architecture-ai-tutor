@@ -1,0 +1,193 @@
+/* A sewn sketchbook: graphite and red pencil on one continuous ivory sheet.
+   The existing course selector is the title line, the examples are an index,
+   and the conversation and exercise reflections occupy the writing area. */
+.app-container.design-theme .app-main:is([data-workspace-route="/learning"], [data-workspace-route="/learning-bar"]) .content {
+  --sheet: #f5f0e2;
+  --ink: #272820;
+  --graphite: #55564c;
+  --hairline: #c6bda9;
+  --pencil: #963e30;
+  --night-text: var(--ink);
+  --night-muted: var(--graphite);
+  --learn-ink: var(--ink);
+  --learn-muted: var(--graphite);
+  --learn-accent: var(--pencil);
+  --writing-margin: clamp(24px, 4vw, 66px);
+  color-scheme: light;
+  color: var(--ink);
+  background-color: var(--sheet);
+  background-image: linear-gradient(to right, #c7beaa55 0, transparent 12px),
+                    linear-gradient(to right, transparent 16px, #aa493c36 16px 17px, transparent 17px);
+  padding: clamp(12px, 2vw, 30px) clamp(16px, 3vw, 50px) 14px var(--writing-margin);
+
+  & :is(.learning-course-switch, .studio-header, .my-learning-bar-page) {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    color: var(--ink);
+  }
+  & :is(.learning-course-switch, .studio-header, .my-learning-bar-page)::before,
+  & :is(.learning-course-switch, .studio-header, .my-learning-bar-page)::after {
+    content: none;
+  }
+  & .learning-course-switch {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 20px;
+    flex-wrap: wrap;
+    min-height: 0;
+    padding: 6px 0 16px;
+    border-bottom: 2px solid var(--ink);
+  }
+  & .learning-course-switch label {
+    color: var(--ink);
+    font-size: clamp(29px, 3.2vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -.04em;
+  }
+  & .learning-course-switch select {
+    width: auto;
+    max-width: 100%;
+    background: var(--sheet);
+    color: var(--ink);
+    border: none;
+    border-bottom: 1px solid var(--ink);
+    border-radius: 0;
+    padding: 6px;
+  }
+  & :is(.learning-layout, .learning-page-wrapper, .chat-panel, .studio-page, .my-learning-bar-page) {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    box-shadow: none;
+  }
+  & .chat-panel { padding: 10px 0 0; min-height: 0; }
+  & .right-panel {
+    border: 0;
+    background: #eae4d6;
+    color: var(--ink);
+    box-shadow: none;
+    border-radius: 0;
+  }
+  & .reset-box { align-self: flex-end; margin: 0; width: fit-content; }
+  & :is(.reset-box button, .btn-show-textbook-panel, .left-panel-note-btn, .left-panel-hide-btn,
+          .section-pages-nav button, .my-learning-bar-expand-btn, .studio-secondary) {
+    background: transparent;
+    color: var(--pencil);
+    border: none;
+    border-bottom: 1px solid var(--pencil);
+    border-radius: 0;
+    padding: 7px 3px;
+  }
+  & :is(.reset-box button, .btn-show-textbook-panel, .studio-secondary):hover { background: #c8bca640; }
+  & :is(.left-panel-topic-bar, .section-pages-nav, .learning-reply-status) { background: #e9e3d5; color: var(--ink); }
+  & :is(.left-panel-topic-bar-title, .section-pages-info, .learning-reply-status-text, .left-panel-topic-bar-pages) { color: var(--graphite); }
+  & .chat-box { background: transparent; }
+  & .chat-box--with-empty:not(:has(.markdown-message)) {
+    background: url('/study-pavilion.png') center / contain no-repeat;
+  }
+  & .chat-example-prompts { margin: 6px 0 12px; width: 100%; max-width: none; }
+  & .chat-example-label { color: var(--pencil); font-size: 12px; }
+  & .chat-example-list { gap: 0; }
+  & .chat-example-chip {
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--hairline);
+    background: transparent;
+    color: var(--ink);
+    box-shadow: none;
+    padding: 8px 4px;
+    text-align: left;
+  }
+  & .chat-example-chip:hover:not(:disabled) { color: var(--pencil); background: #d8cbb52e; }
+  & .chat-example-num { color: var(--pencil); }
+  & :is(.chat-example-text, .lm-welcome-lead, .lm-welcome-steps, .lm-welcome-steps strong, .msg-ai) { color: var(--ink); }
+  & .markdown-message:not(.markdown-message--user) { color: var(--ink); }
+  & .markdown-message--user { color: var(--ink); background: #e6decb; border-radius: 0; border-left: 2px solid var(--pencil); }
+  & .learning-input-shell {
+    color: var(--ink);
+    background: #fffcf3;
+    border: 1px solid #9c9583;
+    border-radius: 2px;
+    box-shadow: 0 2px 0 #d5ccb8;
+    margin: 0 auto 2px;
+  }
+  & .learning-input-shell:focus-within { outline: 2px solid var(--pencil); outline-offset: 1px; }
+  & .learning-input-shell .chat-input-text { background: transparent; color: var(--ink); }
+  & .chat-input-text::placeholder { color: var(--graphite); }
+  & .input-icon-btn { color: var(--graphite); }
+  & .learning-send-btn { background: var(--pencil); color: #fff8ea; border-radius: 2px; }
+  & .studio-page { max-width: 1100px; padding: 0 0 30px; }
+  & .studio-header {
+    min-height: 170px;
+    padding: 26px 40% 26px 0;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--hairline);
+    background: url('/study-pavilion.png') right center / 40% auto no-repeat;
+  }
+  & .studio-header-copy h1 { color: var(--ink); font-size: clamp(32px, 4vw, 60px); margin: 0; }
+  & .studio-header-copy > p { color: var(--graphite); }
+  & :is(.studio-header-copy > a, .studio-page a, .my-learning-bar-page a) { color: var(--pencil); text-underline-offset: 3px; }
+  & .studio-page > section { color: var(--graphite); }
+  & .studio-nav { display: flex; gap: 3px 16px; flex-wrap: wrap; padding: 0; }
+  & .studio-nav button {
+    background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--graphite);
+    border-radius: 0; padding: 7px 1px; text-align: left;
+  }
+  & .studio-nav button[aria-pressed="true"] { color: var(--pencil); border-bottom-color: var(--pencil); }
+  & .studio-card { background: transparent; border: none; border-radius: 0; padding: 16px 0; box-shadow: none; }
+  & .studio-page .studio-card :is(h2, h3, label, p, li) { color: var(--ink); }
+  & .studio-page .studio-card .studio-eyebrow { color: var(--pencil); }
+  & .studio-card details { padding: 12px 0; border-block: 1px solid var(--hairline); }
+  & .studio-card summary { color: var(--pencil); }
+  & .studio-page .studio-card textarea {
+    background: repeating-linear-gradient(transparent 0 27px, #b5ad994f 27px 28px), #fbf8ee;
+    border: 1px solid var(--hairline); border-bottom-color: var(--graphite); border-radius: 0;
+    color: var(--ink); line-height: 28px;
+  }
+  & .studio-page .studio-card textarea::placeholder { color: var(--graphite); }
+  & .studio-card :is(input, textarea):focus-visible { outline: 2px solid var(--pencil); outline-offset: 2px; }
+  & .studio-page .studio-small { color: var(--graphite); }
+  & .my-learning-bar-page:not(.my-learning-bar-page--embed) { padding: 10px 0; }
+  & .my-learning-bar-page > header {
+    padding: 20px 35% 22px 0;
+    min-height: 140px;
+    background: url('/study-pavilion.png') right center / 36% auto no-repeat;
+    border-bottom: 1px solid var(--ink);
+    color: var(--ink);
+  }
+  & .my-learning-bar-page :is(.my-learning-bar-title, .focs-node__label) { color: var(--ink); }
+  & .my-learning-bar-page :is(.my-learning-bar-book-link, .my-learning-bar-status--error) { color: var(--pencil); }
+  & .my-learning-bar-page :is(.my-learning-bar-meta, .my-learning-bar-status, .focs-node__range) { color: var(--graphite); }
+  & .my-learning-bar-book-popover { background: var(--sheet); color: var(--ink); }
+}
+
+@container (min-width: 620px) {
+  [data-workspace-route="/learning"] .studio-page > section:has(.studio-nav) {
+    display: grid;
+    grid-template-columns: minmax(145px, 24%) minmax(0,1fr);
+    gap: 12px clamp(20px,4vw,64px);
+  }
+  [data-workspace-route="/learning"] .studio-page > section > p { grid-column: 1 / -1; margin: 14px 0 0; }
+  .app-container.design-theme [data-workspace-route="/learning"] .content .studio-nav {
+    display: flex; flex-direction: column; align-items: stretch; align-self: start;
+    border-right: 1px solid var(--hairline); padding-right: 18px;
+  }
+  .app-container.design-theme [data-workspace-route="/learning"] .content .studio-nav button { padding-block: 10px; }
+}
+@media (max-width: 680px) {
+  .app-container.design-theme .app-main:is([data-workspace-route="/learning"],[data-workspace-route="/learning-bar"]) .content {
+    padding: 8px 10px 12px 17px;
+    background-image: linear-gradient(to right, transparent 8px, #aa493c36 8px 9px, transparent 9px);
+    & .learning-course-switch { gap: 4px 12px; padding-bottom: 8px; }
+    & .learning-course-switch label { font-size: 28px; }
+    & .studio-header { padding: 16px 0; min-height: 0; background: transparent; }
+    & .my-learning-bar-page > header { padding: 12px 0; background: transparent; min-height: 0; }
+    & .chat-example-prompts { margin-bottom: 5px; }
+    & .learning-input-shell .input-row { gap: 3px; margin-top: 0; }
+    & .learning-input-shell .chat-input-text { padding: 10px 2px; }
+  }
+}
