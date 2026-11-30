@@ -1,4 +1,4 @@
-.app-container.design-theme .app-main[data-workspace-route="/studio"] .content {
+.app-container.design-theme .app-main:is([data-workspace-route="/studio"], [data-workspace-route="/grades"], [data-workspace-route="/autograder"]) .content {
   background-color: #30342e;
   background-image: radial-gradient(#cdc9b620 .85px, transparent .85px);
   background-size: 7px 7px;
@@ -58,10 +58,47 @@
 .pinup-tools .studio-activity-picker select { width: 100%; }
 .pinup-tools :is(.studio-status,.studio-storage-note) { color: #ede6d7; }
 .app-container.design-theme .content .pinup-board .studio-section-start > :first-child { margin-top: 0; }
+.app-container.design-theme .content .pinup-board .studio-section-start {
+  --night-panel: var(--pin-paper);
+  --night-text: var(--pin-ink);
+  --night-muted: #57564a;
+  --night-inset: #fffbf2;
+  --night-line: #a7a18f;
+  --pin-shade: #e6dfcd;
+  color-scheme: light;
+}
+.app-container.design-theme .content .pinup-board .studio-section-start .studio-card {
+  background: var(--pin-paper);
+  color: var(--pin-ink);
+  border-color: var(--night-line);
+}
+.app-container.design-theme .content .pinup-board .studio-section-start > section:not(.studio-card) > :is(h2, p) {
+  color: var(--pin-paper);
+}
+.app-container.design-theme .content .pinup-board .studio-section-start :is(.studio-exercise-fold, .studio-requirements li, .studio-export-preview, .studio-next-step, .studio-ai-availability, .studio-table th, .studio-item) {
+  background: var(--pin-shade);
+  color: var(--pin-ink);
+  border-color: var(--night-line);
+}
+.app-container.design-theme .content .pinup-board .studio-section-start :is(.studio-card a, .studio-help > summary, .studio-context > summary) {
+  color: var(--pin-red);
+}
+.app-container.design-theme .content .pinup-board .studio-section-start .studio-small { color: var(--night-muted); }
+.app-container.design-theme .content .pinup-board .studio-card button:not(.studio-secondary) {
+  background: var(--pin-red); color: #fff8eb; border-color: var(--pin-red);
+}
+.app-container.design-theme .content .pinup-board .studio-section-start :is(.studio-secondary, button[aria-pressed="false"]) {
+  background: var(--night-inset); color: var(--pin-ink); border: 1px solid var(--night-line);
+}
+.app-container.design-theme .content .pinup-board .studio-section-start button[aria-pressed="true"] {
+  background: var(--pin-ink); color: var(--pin-paper); border-color: var(--pin-ink);
+}
+.app-container.design-theme .content .pinup-board .studio-section-start button:hover:not(:disabled) {
+  background: #69412e; color: #fff8eb; border-color: #69412e;
+}
 .app-container.design-theme .content .pinup-board .studio-card.pinup-brief {
   position: relative; box-sizing: border-box; max-width: none; margin-inline: 0; padding: clamp(19px,3vw,38px);
-  background: var(--pin-paper); border: 0; color: var(--pin-ink); color-scheme: light;
-  --night-text: #292b24; --night-muted: #57564a; --night-inset: #fffaf0; --night-line: #a7a18f;
+  border: 0;
 }
 .app-container.design-theme .content .pinup-board .pinup-brief :is(label, h2, summary, p) { color: var(--pin-ink); }
 .app-container.design-theme .content .pinup-board .pinup-brief :is(input:not([type=file]), textarea) {
@@ -71,6 +108,15 @@
   color: var(--pin-ink); background: #e6dfcd; border: 1px dashed #a6a18e; border-radius: 0;
 }
 .app-container.design-theme .content .pinup-board .pinup-brief input[type=file] { color: var(--pin-ink); background: transparent; }
+.app-container.design-theme .content .pinup-board input[type=file]::file-selector-button {
+  background: #f6f4ee;
+  color: #30312d;
+  border: 1px solid #aaa89e;
+  border-radius: 3px;
+}
+.app-container.design-theme .content .pinup-board input[type=file]:hover::file-selector-button {
+  background: #e9e7df;
+}
 .app-container.design-theme .content .pinup-board .pinup-brief button[type=submit] { background: var(--pin-red); color: #fff8eb; border-radius: 2px; padding-inline: 24px; }
 .app-container.design-theme .content .pinup-board #studio-brief-help { color: #58584c; }
 @container (max-width: 740px) {
@@ -83,4 +129,30 @@
   .pinup-study { grid-row: 1; width: 74%; justify-self: end; margin: 2px 2% -20px 0; }
   .pinup-study img { height: 120px; }
   .pinup-title { width: 89%; padding: 20px; }
+}
+
+/* Drafting-paper fields for the pin-up board. */
+.app-container.design-theme .content .pinup-board .studio-section-start :is(textarea, input[type=text], input:not([type])) {
+  --field-rule: #a9a28e;
+  background-color: #fbf7ed;
+  background-image: linear-gradient(var(--field-rule), var(--field-rule)), linear-gradient(var(--field-rule), var(--field-rule));
+  background-position: right 6px top 6px;
+  background-size: 9px 1px, 1px 9px;
+  background-repeat: no-repeat;
+  color: #24251e;
+  caret-color: #984228;
+  border: 1px solid var(--field-rule);
+  border-inline-start: 3px solid #c4baa4;
+  border-radius: 1px;
+  padding: .75em 1em;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+.app-container.design-theme .content .pinup-board .studio-section-start :is(textarea, input)::placeholder { color: #645e51; }
+.app-container.design-theme .content .pinup-board .studio-section-start :is(textarea, input[type=text], input:not([type])):focus {
+  --field-rule: #984228;
+  background-color: #fffdf6;
+  border-inline-start-color: var(--field-rule);
+  outline: 2px solid var(--field-rule);
+  outline-offset: 2px;
 }
