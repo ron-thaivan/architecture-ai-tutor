@@ -105,7 +105,52 @@
   background: #fffbf2; border: 1px solid #aba594; border-radius: 1px; color: var(--pin-ink);
 }
 .app-container.design-theme .content .pinup-board .pinup-brief .studio-pdf-upload {
-  color: var(--pin-ink); background: #e6dfcd; border: 1px dashed #a6a18e; border-radius: 0;
+  color: var(--pin-ink); background: #e6dfcd; border: 0; border-block: 1px solid #a6a18e; border-radius: 0;
+  padding: clamp(16px, 3vw, 30px);
+}
+.pinup-board .studio-upload-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+}
+.app-container.design-theme .content .pinup-board .studio-upload-row > label {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.025em;
+}
+.pinup-board .studio-file-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 1.2em;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #30312d;
+  background: #f6f4ee;
+  border-bottom: 1px solid #aaa89e;
+}
+.pinup-board .studio-file-picker:hover { background: #e9e7df; }
+.pinup-board .studio-file-picker:focus-within { outline: 2px solid currentColor; outline-offset: 3px; }
+.pinup-board .studio-upload-arrow { margin-inline-start: .7em; }
+.app-container.design-theme .pinup-board .studio-file-picker input[type=file] {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pinup-board .studio-section-start .studio-card > h2 {
+  padding-block-end: .55em;
+  border-bottom: 1px solid var(--night-line);
 }
 .app-container.design-theme .content .pinup-board .pinup-brief input[type=file] { color: var(--pin-ink); background: transparent; }
 .app-container.design-theme .content .pinup-board input[type=file]::file-selector-button {
@@ -155,4 +200,52 @@
   border-inline-start-color: var(--field-rule);
   outline: 2px solid var(--field-rule);
   outline-offset: 2px;
+}
+
+.pinup-board .brief-analysis-action {
+  padding-block: 1rem .25rem;
+}
+.app-container.design-theme .content .pinup-board .studio-analysis button.brief-analysis-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: .85rem;
+  min-height: 3.5rem;
+  max-width: 100%;
+  padding: .45rem 1rem .45rem .65rem;
+  background: #493629;
+  color: #fff6de;
+  border: 1px solid #493629;
+  border-radius: 3px;
+  font: bold 1.12rem/1.15 "Times New Roman", serif;
+  transition: background-color .2s ease;
+}
+.pinup-board .brief-analysis-plan {
+  flex: none;
+  color: #edd6af;
+  padding-inline-end: .6rem;
+  border-inline-end: 1px solid #a58e71;
+}
+.pinup-board .brief-analysis-arrow { display: inline-block; transition: transform .22s ease; }
+.pinup-board .brief-analysis-trigger:is(:hover, :focus-visible):enabled .brief-analysis-arrow { transform: translate(2px, -2px); }
+.pinup-board .brief-analysis-trigger:focus-visible { outline: 2px solid #984228; outline-offset: 3px; }
+.pinup-board .brief-analysis-trigger:disabled { opacity: .65; }
+.app-container.design-theme .content .pinup-board .studio-analysis .brief-analysis-trigger[data-reading="true"] { opacity: 1; cursor: progress; }
+.pinup-board .brief-analysis-trigger[data-reading="true"] .brief-analysis-arrow { visibility: hidden; }
+.pinup-board .brief-analysis-scan { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .pinup-board [data-reading="true"] .brief-analysis-scan {
+    animation: brief-plan-scan 2s ease-in-out infinite alternate;
+  }
+  .pinup-board .brief-analysis-summary { animation: brief-summary-in .32s ease-out; }
+  @keyframes brief-plan-scan {
+    from { transform: translateX(0); opacity: .55; }
+    to { transform: translateX(40px); opacity: 1; }
+  }
+  @keyframes brief-summary-in {
+    from { opacity: .25; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pinup-board .brief-analysis-trigger .brief-analysis-arrow { transition: none; transform: none; }
 }

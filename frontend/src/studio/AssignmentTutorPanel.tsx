@@ -68,13 +68,20 @@ export default function AssignmentTutorPanel({ brief, review, onChange, question
     <details className="studio-help"><summary>AI connection &amp; data</summary><AiAvailability />
       <p>AI receives your brief, review notes, answers, and recent chat.</p>
     </details>
-    {!review && <>
-      <button type="button" disabled={!brief.trim() || !!busy} onClick={() => void run("analysis")}>
-        {busy === "analysis" ? "Analyzing assignment…" : "Analyze assignment"}
+    {!review && <div className="brief-analysis-action">
+      <button className="brief-analysis-trigger" type="button" data-reading={busy === "analysis"}
+        disabled={!brief.trim() || !!busy} onClick={() => void run("analysis")}>
+        <svg className="brief-analysis-plan" width="50" height="38" viewBox="0 0 50 38" fill="none" aria-hidden="true">
+          <path d="M5 5h40v28H5z M24 5v13m0 7v8m0-15h11m6 0h4" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M24 25a7 7 0 0 0 7-7h-7" stroke="currentColor" opacity=".55" />
+          <path className="brief-analysis-scan" d="M5 1v36" stroke="currentColor" strokeWidth="2" />
+        </svg>
+        <span>{busy === "analysis" ? "Analyzing assignment…" : "Analyze assignment"}</span>
+        <span className="brief-analysis-arrow" aria-hidden="true">↗</span>
       </button>
-      <p className="studio-small">Find requirements and deadlines.</p>
-    </>}
-    {busy && <p aria-live="polite">{busy === "analysis" ? "Reading the assignment requirements…" : "Answering using your reviewed assignment…"}{" "}
+      <p className="studio-small" role="status">{busy === "analysis" ? "Reading the assignment requirements…" : "Find requirements and deadlines."}</p>
+    </div>}
+    {busy && <p aria-live="polite">{busy === "answer" && "Answering using your reviewed assignment… "}
       <button className="studio-secondary" type="button" onClick={() => {
         active.current?.abort(); active.current = null; setBusy(null); setError("Request canceled. You can try again.");
       }}>Cancel request</button>
@@ -82,7 +89,7 @@ export default function AssignmentTutorPanel({ brief, review, onChange, question
     {error && <p className="studio-error" role="alert">{error}</p>}
     {review && <>
       <h3>Assignment summary</h3>
-      <p className="studio-preserve">{review.analysis.summary}</p>
+      <p className="studio-preserve brief-analysis-summary">{review.analysis.summary}</p>
       <h3>Requirements found in the brief</h3>
       <p className="studio-small">Check each finding and source quote against your brief.</p>
       {!review.analysis.requirements.length && <p>No explicit requirements were identified. Check whether the full assignment was pasted.</p>}

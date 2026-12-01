@@ -25,8 +25,13 @@ export default function BriefPdfUpload({ hasBrief, onImport }: { hasBrief: boole
     } finally { clearTimeout(timer); if (active.current === controller) { active.current = null; setBusy(false); } }
   }
   return <section className="studio-pdf-upload" aria-label="Import assignment PDF">
-    <label htmlFor="studio-pdf">Upload PDF</label>
-    <input id="studio-pdf" type="file" accept=".pdf,application/pdf" onChange={event => { void read(event.target.files?.[0]); event.target.value = ""; }} />
+    <div className="studio-upload-row">
+      <label htmlFor="studio-pdf">Upload PDF</label>
+      <span className="studio-file-picker">
+        <span aria-hidden="true">Choose file <span className="studio-upload-arrow">↑</span></span>
+        <input id="studio-pdf" type="file" accept=".pdf,application/pdf" onChange={event => { void read(event.target.files?.[0]); event.target.value = ""; }} />
+      </span>
+    </div>
     <details className="studio-help"><summary>Upload details</summary><p className="studio-small">Text PDFs · up to 10 MB / 40 pages. Sent to this app’s server for extraction. Review before using.</p></details>
     {busy && <p role="status">Reading PDF…</p>}
     {error && <p role="alert" className="studio-error">{error}</p>}

@@ -275,3 +275,16 @@
   .app-container.design-theme .sb:not(.sb--collapsed) .sb-section-head { gap: 8px; padding-inline: 9px; }
   .app-container.design-theme .sb:not(.sb--collapsed) .sb-link { padding-inline: 9px; }
 }
+
+/* Tie the reveal to the nearest scroll area, including tab-specific scrollers. */
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-scroll-reveal:not(:focus-within) {
+    animation: workspace-section-arrival linear both;
+    animation-timeline: view(block);
+    animation-range: entry 0% entry min(85%, 96px);
+  }
+}
+@keyframes workspace-section-arrival {
+  from { opacity: .08; }
+  to { opacity: 1; }
+}

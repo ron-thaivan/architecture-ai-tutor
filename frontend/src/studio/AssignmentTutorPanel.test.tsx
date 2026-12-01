@@ -60,6 +60,9 @@ describe("assignment tutor workflow", () => {
     render(<StudioBrainstorm ownerId="guest" />);
     enterBrief();
     fireEvent.click(screen.getByRole("button", { name: "Analyze assignment" }));
+    expect(screen.getByRole("button", { name: "Analyzing assignment…" })).toHaveAttribute("data-reading", "true");
+    expect(screen.getByText("Reading the assignment requirements…")).toHaveAttribute("role", "status");
+    expect(screen.getByRole("button", { name: "Cancel request" })).toBeEnabled();
     fireEvent.change(screen.getByLabelText("Activity"), { target: { value: "Brief & exercises" } });
     fireEvent.change(screen.getByLabelText(/What catches your interest/), { target: { value: "Courtyard light" } });
     await act(async () => { resolve(response(analysis)); });

@@ -109,7 +109,7 @@ function StudioWorkspace({ ownerId }: { ownerId: string }) {
     currentDraft.current = next;
     setDraft(next);
     persist(next, "Changes saved in this browser.");
-    
+
   }
 
   function save(event: FormEvent<HTMLFormElement>) {
@@ -170,11 +170,13 @@ function StudioWorkspace({ ownerId }: { ownerId: string }) {
             placeholder="e.g. Community pavilion"
             onChange={event => update("title", event.target.value)} />
           <BriefPdfUpload hasBrief={!!draft.brief.trim()} onImport={value => update("brief", value)} />
+          <div className="studio-brief-entry">
           <label htmlFor="studio-brief">Assignment brief <span>(required)</span></label>
           <p id="studio-brief-help">Or paste below. Edits reset AI review and chat.</p>
           <textarea id="studio-brief" required rows={5} maxLength={30000}
             aria-describedby="studio-brief-help" value={draft.brief}
             onChange={event => update("brief", event.target.value)} />
+          </div>
 
           <details className="studio-help"><summary>Add context</summary>
           <label htmlFor="studio-interests">What catches your interest? <span>(optional)</span></label>
