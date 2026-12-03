@@ -1,7 +1,7 @@
 /* Site theme: a light, editorial look in the manner of a Squarespace template.
-   White pages, content set on the page rather than in floating boxes, hairline
-   rules, a light serif for headings, a clean sans for everything else, and
-   square, letter-spaced buttons.
+   Warm paper pages, content set on the page rather than in floating boxes,
+   hairline rules, a light serif for headings, a clean sans for everything
+   else, and square, letter-spaced clay-red buttons.
 
    This file is imported last. Every rule starts at #root so it outranks the
    older class-only theme layers (DesignTheme, DarkTheme, PinupBoard,
@@ -10,15 +10,17 @@
 
 #root .app-container.design-theme,
 #root .app-container.design-theme :is(.content, .pinup-board, .studio-section-start, .gr-page, .autograder-page, .profile-page, .my-learning-bar-page) {
-  --site-bg: #ffffff;
-  --site-stone: #f5f3ef;
-  --site-stone-deep: #ebe7e0;
-  --site-ink: #1d1d1b;
-  --site-ink-soft: #3d3c39;
-  --site-muted: #6f6b65;
-  --site-rule: #e2ded6;
-  --site-rule-strong: #c9c4ba;
-  --site-accent: #8c4f37;
+  --site-bg: #f6f1e6;          /* warm paper */
+  --site-stone: #ece4d4;       /* pin-up stock for grouped items */
+  --site-stone-deep: #e1d7c3;
+  --site-ink: #24251e;
+  --site-ink-soft: #3f3d33;
+  --site-muted: #6a6454;
+  --site-rule: #dcd2bf;
+  --site-rule-strong: #bfb39b;
+  --site-accent: #984228;      /* clay red */
+  --site-accent-deep: #7a3320;
+  --site-on-accent: #fff8eb;
   --site-serif: 'Cormorant Garamond', 'Times New Roman', serif;
   --site-sans: 'Work Sans', 'Helvetica Neue', Arial, sans-serif;
 
@@ -105,7 +107,7 @@
 #root .app-container.design-theme .content :is(.studio-small, #studio-brief-help, .studio-status, .studio-storage-note) { color: var(--site-muted); }
 #root .app-container.design-theme .content label { font-size: 13px; font-weight: 500; color: var(--site-ink); }
 #root .app-container.design-theme .content label span { color: var(--site-muted); font-weight: 400; }
-#root .app-container.design-theme .content a { color: var(--site-ink); text-decoration: underline; text-decoration-color: var(--site-rule-strong); text-underline-offset: 3px; }
+#root .app-container.design-theme .content a { color: var(--site-accent); text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 3px; }
 #root .app-container.design-theme .content a:hover { text-decoration-color: currentColor; }
 
 /* ---------- Surfaces: content on the page, not in boxes ---------- */
@@ -175,7 +177,7 @@
 }
 #root .app-container.design-theme .content .pinup-title > p,
 #root .app-container.design-theme .content :is(.studio-eyebrow, .chat-example-label) {
-  font-family: var(--site-sans); font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--site-muted);
+  font-family: var(--site-sans); font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--site-accent);
 }
 #root .app-container.design-theme .content .pinup-title h1 { font-size: clamp(44px, 5vw, 76px); line-height: 1; letter-spacing: -.015em; }
 #root .app-container.design-theme .content .pinup-title .studio-project-menu > summary { border-bottom: 1px solid var(--site-ink); color: var(--site-ink); }
@@ -198,7 +200,7 @@
 #root .app-container.design-theme .content .studio-primary-tabs button:hover { color: var(--site-ink); background: transparent; }
 #root .app-container.design-theme .content .studio-primary-tabs button[aria-pressed="true"],
 #root .app-container.design-theme .content .pinup-tools .studio-primary-tabs button[aria-pressed="true"] {
-  color: var(--site-ink); background: transparent; box-shadow: inset 0 -1px var(--site-ink);
+  color: var(--site-accent); background: transparent; box-shadow: inset 0 -2px var(--site-accent);
 }
 #root .app-container.design-theme .content .pinup-tools :is(.studio-status, .studio-storage-note, .studio-storage-note summary) { color: var(--site-muted); font-size: 13px; }
 #root .app-container.design-theme .content .studio-activity-picker label { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--site-muted); }
@@ -220,9 +222,9 @@
 #root .app-container.design-theme .content :is(.studio-card, .autograder-card, .profile-card, .gr-page, .studio-section-start, .autograder-page, .profile-page) button:where(:not(.studio-secondary, [aria-pressed], [role=tab], .chat-example-chip, .brief-analysis-trigger, .profile-locale-option, .autograder-file-choose-btn, .profile-file-choose-btn, .my-learning-bar-expand-btn)),
 #root .app-container.design-theme .content .pinup-board .pinup-brief button[type=submit],
 #root .app-container.design-theme .content :is(.auth-signin-btn, .send-btn, .autograder-submit) {
-  background: var(--site-ink);
-  color: #ffffff;
-  border: 1px solid var(--site-ink);
+  background: var(--site-accent);
+  color: var(--site-on-accent);
+  border: 1px solid var(--site-accent);
   border-radius: 0;
   min-height: 46px;
   padding: 0 26px;
@@ -245,22 +247,22 @@
   text-transform: uppercase;
 }
 #root .app-container.design-theme .content .studio-section-start button[aria-pressed="true"] {
-  background: var(--site-ink); color: #fff; border: 1px solid var(--site-ink); border-radius: 0;
+  background: var(--site-accent); color: var(--site-on-accent); border: 1px solid var(--site-accent); border-radius: 0;
   min-height: 46px; padding: 0 26px; font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
 }
 #root .app-container.design-theme .content .studio-section-start button:hover:not(:disabled),
 #root .app-container.design-theme .content :is(.studio-card, .autograder-card, .profile-card, .gr-page, .autograder-page, .profile-page) button:where(:not(.studio-secondary, [aria-pressed], [role=tab], .chat-example-chip, .brief-analysis-trigger, .profile-locale-option, .autograder-file-choose-btn, .profile-file-choose-btn, .my-learning-bar-expand-btn)):hover:not(:disabled),
 #root .app-container.design-theme .content .studio-file-picker:hover {
-  background: var(--site-ink-soft); color: #fff; border-color: var(--site-ink-soft);
+  background: var(--site-accent-deep); color: var(--site-on-accent); border-color: var(--site-accent-deep);
 }
 #root .app-container.design-theme .content button:active:not(:disabled) { transform: translateY(1px); }
 #root .app-container.design-theme .content button:disabled { opacity: .45; }
-#root .app-container.design-theme .content :is(button, a, summary, input, select, textarea):focus-visible { outline: 2px solid var(--site-ink); outline-offset: 3px; }
+#root .app-container.design-theme .content :is(button, a, summary, input, select, textarea):focus-visible { outline: 2px solid var(--site-accent); outline-offset: 3px; }
 #root .app-container.design-theme .content .studio-analysis button.brief-analysis-trigger {
-  background: var(--site-ink); color: #fff; border: 1px solid var(--site-ink); border-radius: 0;
+  background: var(--site-accent); color: var(--site-on-accent); border: 1px solid var(--site-accent); border-radius: 0;
   font: 500 13px/1.2 var(--site-sans); letter-spacing: .12em; text-transform: uppercase;
 }
-#root .app-container.design-theme .content .brief-analysis-plan { color: #d9d4cb; border-inline-end-color: #5f5c57; }
+#root .app-container.design-theme .content .brief-analysis-plan { color: #f1d5c3; border-inline-end-color: #c47a5e; }
 
 /* ---------- Fields ---------- */
 #root .app-container.design-theme .content :is(input:where(:not([type=checkbox], [type=radio], [type=file], [type=range])), textarea, select),
@@ -283,7 +285,7 @@
   border-color: var(--site-ink); outline: 1px solid var(--site-ink); outline-offset: 0; background: var(--site-bg);
 }
 #root .app-container.design-theme .content select { appearance: auto; min-height: 46px; }
-#root .app-container.design-theme .content :is(input[type=checkbox], input[type=radio]) { accent-color: var(--site-ink); }
+#root .app-container.design-theme .content :is(input[type=checkbox], input[type=radio]) { accent-color: var(--site-accent); }
 
 /* ---------- Sidebar ---------- */
 #root .app-container.design-theme .sb {
@@ -303,7 +305,7 @@
 #root .app-container.design-theme .sb :is(.sb-link, .sb-section-head, .sb-hist-item, .sb-tour-btn, .sb-toggle):hover { color: var(--site-ink); background: var(--site-stone); }
 #root .app-container.design-theme .sb :is(.sb-link.is-active, .sb-hist-item.is-active),
 #root .app-container.design-theme .sb:not(.sb--collapsed) .sb-link.is-active {
-  color: var(--site-ink); background: var(--site-stone); box-shadow: inset 2px 0 var(--site-ink); font-weight: 500;
+  color: var(--site-ink); background: var(--site-stone); box-shadow: inset 3px 0 var(--site-accent); font-weight: 500;
 }
 #root .app-container.design-theme .sb .sb-link.is-active::before { display: none; }
 #root .app-container.design-theme .sb :is(.sb-link-ic, .sb-caret, .sb-toggle, .sb-tour-btn, .sb-tour-ic) { color: var(--site-ink-soft); border-color: var(--site-rule); background: transparent; }
@@ -311,7 +313,7 @@
   background: transparent; color: var(--site-ink); border: 1px solid var(--site-ink); border-radius: 0;
   font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
 }
-#root .app-container.design-theme .sb :is(.sb-signin, .sb-signout):hover { background: var(--site-ink); color: #fff; }
+#root .app-container.design-theme .sb :is(.sb-signin, .sb-signout):hover { background: var(--site-accent); color: var(--site-on-accent); border-color: var(--site-accent); }
 #root .app-container.design-theme .sb :is(.sb-user-name, .sb-empty) { color: var(--site-ink-soft); }
 #root .app-container.design-theme .sb-progress-embed,
 #root .app-container.design-theme .sb-progress-embed * {
@@ -326,7 +328,7 @@
   font-family: var(--site-serif); font-size: 19px; font-weight: 600; color: var(--site-ink); -webkit-text-fill-color: currentColor; background: none;
 }
 #root .app-container.design-theme .sb .sb-progress-embed :is(.my-learning-bar-legend, .focs-node__row, .focs-node__range) { color: var(--site-ink-soft); }
-#root .app-container.design-theme .sb .sb-progress-embed .my-learning-bar-dot--learned { background: var(--site-ink); border-color: var(--site-ink); }
+#root .app-container.design-theme .sb .sb-progress-embed .my-learning-bar-dot--learned { background: var(--site-accent); border-color: var(--site-accent); }
 #root .app-container.design-theme .sb .sb-progress-embed .my-learning-bar-dot--not { background: var(--site-bg); border: 1px solid var(--site-rule-strong); }
 #root .app-container.design-theme .sb .sb-progress-embed .my-learning-bar-expand-btn {
   background: transparent; color: var(--site-ink); border: 1px solid var(--site-rule-strong); border-radius: 0; box-shadow: none;
@@ -343,7 +345,7 @@
 #root .app-container.design-theme .auth-prompt { background: var(--site-stone); border-bottom: 1px solid var(--site-rule); color: var(--site-ink); }
 #root .app-container.design-theme .auth-prompt :is(.auth-prompt-text, .auth-prompt-lock, .auth-prompt-close) { color: var(--site-ink-soft); font-family: var(--site-sans); }
 #root .app-container.design-theme .auth-prompt .auth-prompt-signin {
-  background: var(--site-ink); color: #fff; border: 1px solid var(--site-ink); border-radius: 0;
+  background: var(--site-accent); color: var(--site-on-accent); border: 1px solid var(--site-accent); border-radius: 0;
   font-family: var(--site-sans); font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
 }
 
@@ -369,7 +371,7 @@
 #root .app-container.design-theme .content .learning-input-shell .input-icon-btn { background: transparent; color: var(--site-ink-soft); border: 0; border-radius: 0; }
 #root .app-container.design-theme .content .learning-input-shell:focus-within { border-color: var(--site-ink); }
 #root .app-container.design-theme .content .learning-input-shell .send-btn,
-#root .app-container.design-theme .content .learning-input-shell .learning-send-btn { background: var(--site-ink); color: #fff; border-radius: 0; border: 0; }
+#root .app-container.design-theme .content .learning-input-shell .learning-send-btn { background: var(--site-accent); color: var(--site-on-accent); border-radius: 0; border: 0; }
 
 /* Profile language choices and file pickers are secondary choices, not actions. */
 #root .app-container.design-theme .content .profile-page button.profile-locale-option,
@@ -380,7 +382,7 @@
 #root .app-container.design-theme .content .profile-page button.profile-locale-option:hover,
 #root .app-container.design-theme .content :is(.autograder-page, .autograder-card) button.autograder-file-choose-btn:hover,
 #root .app-container.design-theme .content .profile-page button.profile-file-choose-btn:hover { background: var(--site-stone); color: var(--site-ink); border-color: var(--site-ink); }
-#root .app-container.design-theme .content .profile-page button.profile-locale-option--active { border-color: var(--site-ink); box-shadow: inset 0 0 0 1px var(--site-ink); background: var(--site-bg); }
+#root .app-container.design-theme .content .profile-page button.profile-locale-option--active { border-color: var(--site-accent); box-shadow: inset 0 0 0 1px var(--site-accent); background: var(--site-stone); }
 #root .app-container.design-theme .content .profile-locale-option-label { font-size: 17px; color: var(--site-ink); letter-spacing: 0; text-transform: none; }
 #root .app-container.design-theme .content .profile-locale-option-code { color: var(--site-muted); }
 
@@ -398,7 +400,7 @@
   color: var(--site-ink); background: transparent; border: 0; border-bottom: 1px solid var(--site-ink); border-radius: 0;
   font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
 }
-#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-dot--learned { background: var(--site-ink); border-color: var(--site-ink); box-shadow: none; }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-dot--learned { background: var(--site-accent); border-color: var(--site-accent); box-shadow: none; }
 #root .app-container.design-theme :is(.content, .sb) .my-learning-bar-dot--not { background: var(--site-bg); border: 1px solid var(--site-rule-strong); box-shadow: none; }
 #root .app-container.design-theme .content .focs-node__chevron { background: transparent; border: 0; color: var(--site-muted); }
 
@@ -411,3 +413,6 @@
   #root .app-container.design-theme .content .pinup-study img { height: 200px; }
   #root .app-container.design-theme .content .pinup-title { width: 100%; padding: 0; }
 }
+
+/* Leftover cool-blue rules from the dark theme. */
+#root .app-container.design-theme .content :is(details, hr, .studio-ai-availability *) { border-color: var(--site-rule); }
