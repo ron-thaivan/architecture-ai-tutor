@@ -162,3 +162,7 @@ frontend/build/
 *.h5
 *.pkl
 *.pth
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+# design-taste-frontend skill is ~40 MB; reinstall from skills-lock.json
+.claude/skills/design-taste-frontend/
