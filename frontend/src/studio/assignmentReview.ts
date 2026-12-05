@@ -1,7 +1,8 @@
+import { MAX_BRIEF_CHARS } from "./briefLimits";
 export const REQUIREMENT_CATEGORIES = ["site", "users", "program", "deliverable", "deadline", "constraint", "assessment"] as const;
 export type Requirement = { category: typeof REQUIREMENT_CATEGORIES[number]; requirement: string; quote: string };
 export type ClarifyingQuestion = { question: string; reason: string; ask: "student" | "instructor" };
-export type AssignmentAnalysis = { source_brief: string; summary: string; requirements: Requirement[]; questions: ClarifyingQuestion[] };
+export type AssignmentAnalysis = { source_brief: string; summary: string; requirements: Requirement[]; questions: ClarifyingQuestion[]; omitted_requirements?: number };
 export type AssignmentReply = { answer: string; supporting_quotes: string[]; remaining_questions: string[] };
 export type AssignmentTurn = { question: string; reply: AssignmentReply };
 export type AssignmentReviewState = {
@@ -15,7 +16,7 @@ const quoteInBrief = (quote: string, brief: string) => brief.replace(/\s+/g, " "
 
 export function parseAnalysis(value: unknown): AssignmentAnalysis | null {
   const raw = object(value);
-  if (!validText(raw.source_brief, 30000) || !validText(raw.summary, 3000)
+  if (!validText(raw.source_brief, MAX_BRIEF_CHARS) || !validText(raw.summary, 3000)
     || !Array.isArray(raw.requirements) || raw.requirements.length > 40
     || !Array.isArray(raw.questions) || raw.questions.length > 8) return null;
   const requirements: Requirement[] = [];
@@ -32,7 +33,9 @@ export function parseAnalysis(value: unknown): AssignmentAnalysis | null {
     if (!validText(row.question, 500) || !validText(row.reason, 800) || (row.ask !== "student" && row.ask !== "instructor")) return null;
     questions.push({ question: row.question, reason: row.reason, ask: row.ask });
   }
-  return { source_brief: raw.source_brief, summary: raw.summary, requirements, questions };
+  const omitted = raw.omitted_requirements;
+  return { source_brief: raw.source_brief, summary: raw.summary, requirements, questions,
+    ...(typeof omitted === "number" && Number.isInteger(omitted) && omitted > 0 && omitted <= 40 ? { omitted_requirements: omitted } : {}) };
 }
 
 export function parseReply(value: unknown, brief: string): AssignmentReply | null {

@@ -1,7 +1,8 @@
+import { MAX_BRIEF_CHARS } from "./briefLimits";
 import { COURSE_BRIEF, COURSE_ISSUES, COURSE_MARKER, COURSE_SOURCE } from "./coursePreset";
 
 export default function CoursePreset({ brief, onApply }: { brief: string; onApply: (brief: string) => void }) {
-  const fits = brief.length + COURSE_BRIEF.length + 2 <= 30000;
+  const fits = brief.length + COURSE_BRIEF.length + 2 <= MAX_BRIEF_CHARS;
   const applied = brief.includes(COURSE_MARKER);
   return <details className="studio-card studio-section">
     <summary>Optional course preset: ARCH 4820 · Fall 2026</summary>
@@ -13,6 +14,6 @@ export default function CoursePreset({ brief, onApply }: { brief: string; onAppl
     <button type="button" disabled={applied || !fits} onClick={() => onApply([brief.trim(), COURSE_BRIEF].filter(Boolean).join("\n\n"))}>
       {applied ? "Course preset added" : "Add course preset to brief"}
     </button>
-    {!fits && !applied && <p role="alert">There is not enough room in the 30,000-character brief. Shorten your brief before adding the preset.</p>}
+    {!fits && !applied && <p role="alert">There is not enough room in the {MAX_BRIEF_CHARS.toLocaleString("en-US")}-character brief. Shorten your brief before adding the preset.</p>}
   </details>;
 }

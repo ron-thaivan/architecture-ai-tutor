@@ -51,7 +51,7 @@ def test_extracts_requirements_with_quotes_and_binds_source(client, monkeypatch)
     assert calls[0]["store"] is False
 
 
-@pytest.mark.parametrize("brief", ["   ", "x" * 30001])
+@pytest.mark.parametrize("brief", ["   ", "x" * (studio.MAX_BRIEF_CHARS + 1)], ids=["blank", "over-limit"])
 def test_rejects_empty_or_oversized_brief_without_calling_ai(client, monkeypatch, brief):
     calls = mock_completion(monkeypatch, ANALYSIS)
     assert client.post("/api/studio/analyze", json={"brief": brief}).status_code == 422
@@ -82,6 +82,18 @@ def test_followup_includes_original_brief_clarifications_and_history(client, mon
 def test_rejects_invented_requirement_quotes(client, monkeypatch):
     mock_completion(monkeypatch, {**ANALYSIS, "requirements": [{**ANALYSIS["requirements"][0], "quote": "Use concrete only."}]})
     assert client.post("/api/studio/analyze", json={"brief": BRIEF}).status_code == 502
+
+
+def test_partial_review_keeps_source_typography_and_skips_unmatched_quotes(client, monkeypatch):
+    item = ANALYSIS["requirements"][0]
+    mock_completion(monkeypatch, {**ANALYSIS, "requirements": [
+        {**item, "quote": "student's final model"},
+        {**item, "quote": "Submit five models."},
+    ]})
+    response = client.post("/api/studio/analyze", json={"brief": "Submit the student’s final\nmodel."})
+    assert response.status_code == 200
+    assert response.json()["omitted_requirements"] == 1
+    assert [r["quote"] for r in response.json()["requirements"]] == ["student’s final model"]
 
 
 def test_rejects_invented_followup_quotes(client, monkeypatch):

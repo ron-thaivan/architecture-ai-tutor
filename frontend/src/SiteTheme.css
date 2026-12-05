@@ -416,3 +416,27 @@
 
 /* Leftover cool-blue rules from the dark theme. */
 #root .app-container.design-theme .content :is(details, hr, .studio-ai-availability *) { border-color: var(--site-rule); }
+
+/* ---------- Architecture topics checklist (ArchitectureProgress) ---------- */
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > header strong {
+  display: block; font-family: var(--site-serif); font-weight: 500; color: var(--site-ink); letter-spacing: -.01em; line-height: 1.05;
+}
+#root .app-container.design-theme .content .my-learning-bar-page:not(.my-learning-bar-page--embed) > header strong { font-size: clamp(40px, 4.6vw, 64px); margin-bottom: 16px; }
+#root .app-container.design-theme .sb .my-learning-bar-page > header strong { font-size: 21px; margin-bottom: 4px; }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > header p { color: var(--site-ink-soft); margin: 0; }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > header small {
+  display: block; color: var(--site-muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin-top: 4px;
+}
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > ul.focs-node { list-style: none; padding: 0; margin: 16px 0; border: 0; }
+#root .app-container.design-theme .content .my-learning-bar-page > ul.focs-node > li { border-bottom: 1px solid var(--site-rule); }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page .focs-node__row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+#root .app-container.design-theme .content .my-learning-bar-page .focs-node__row { padding: 14px 0; }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page .focs-node__row input[type=checkbox] { margin: 0; width: 16px; height: 16px; flex: none; accent-color: var(--site-accent); }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page .focs-node__row :is(a, .focs-node__label) {
+  color: var(--site-ink); text-decoration: none; background: transparent; border: 0; padding: 0; text-align: left; font-size: 15px;
+}
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page .focs-node__row :is(a, .focs-node__label):hover { color: var(--site-accent); }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > a {
+  color: var(--site-accent); text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+  border-bottom: 1px solid currentColor; padding-bottom: 2px;
+}

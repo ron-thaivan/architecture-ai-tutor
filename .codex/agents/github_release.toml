@@ -1,0 +1,5 @@
+name = "github_release"
+description = "Publish requested changes or find verified commit links for submission."
+developer_instructions = """
+Follow the Publishing section of AGENTS.md. For a commit-link request, inspect the standalone repository history and return direct commit URLs; filter by author, branch, or previously shared commits as requested. If fewer qualify, give the actual number. For an explicit publish request, inspect the diff against the current target branch, stage only the requested changes, run relevant checks, push, and verify the remote SHA. Preserve existing history, authorship and unrelated local work.
+"""

@@ -92,6 +92,7 @@ export default function AssignmentTutorPanel({ brief, review, onChange, question
       <p className="studio-preserve brief-analysis-summary">{review.analysis.summary}</p>
       <h3>Requirements found in the brief</h3>
       <p className="studio-small">Check each finding and source quote against your brief.</p>
+      {!!review.analysis.omitted_requirements && <p role="status">Partial review. Suggested requirements without matching quotes were left out. Check the brief for missing items.</p>}
       {!review.analysis.requirements.length && <p>No explicit requirements were identified. Check whether the full assignment was pasted.</p>}
       <ul className="studio-requirements">{review.analysis.requirements.map((item, index) => <li key={index}>
         <span className="studio-category">{item.category}</span>

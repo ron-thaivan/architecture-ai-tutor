@@ -13,6 +13,9 @@ from deps import create_chat_completion, require_openai_client
 router = APIRouter(prefix="/api/studio", tags=["studio"])
 
 
+MAX_BRIEF_CHARS = 100_000
+
+
 def extract_assignment_pdf(data: bytes) -> dict:
     import fitz
     if not data.startswith(b"%PDF-"):
@@ -30,9 +33,9 @@ def extract_assignment_pdf(data: bytes) -> dict:
                 text = page.get_text(sort=True).strip()
                 if not text:
                     empty.append(str(index + 1))
-                length += len(text) + 2
-                if length > 30000:
-                    raise HTTPException(422, "This PDF exceeds the 30,000-character brief limit. Upload an excerpt or paste the relevant text.")
+                length += len(text.encode("utf-16-le")) // 2 + (2 if index else 0)
+                if length > MAX_BRIEF_CHARS:
+                    raise HTTPException(422, f"This PDF exceeds the {MAX_BRIEF_CHARS:,}-character brief limit. Upload an excerpt or paste the relevant text.")
                 parts.append(text)
             text = "\n\n".join(parts).strip()
             if not text:
@@ -87,11 +90,12 @@ class BriefAnalysis(StrictModel):
 
 
 class AnalysisResult(BriefAnalysis):
-    source_brief: str = Field(min_length=1, max_length=30000)
+    source_brief: str = Field(min_length=1, max_length=MAX_BRIEF_CHARS)
+    omitted_requirements: int = Field(default=0, ge=0, le=40)
 
 
 class AnalyzeRequest(StrictModel):
-    brief: str = Field(min_length=1, max_length=30000)
+    brief: str = Field(min_length=1, max_length=MAX_BRIEF_CHARS)
 
 
 class TutorReply(StrictModel):
@@ -141,7 +145,8 @@ All supporting quotes must be contiguous verbatim excerpts from the original bri
 ANALYZE_INSTRUCTIONS = BASE_INSTRUCTIONS + """
 Read the entire assignment before asking questions. Summarize the project and
 extract every explicit requirement you can identify, with a category and a short
-supporting quote. Include required deliverables, dimensions, dates, site/program,
+supporting quote. Copy a short continuous phrase from one passage without adding
+ellipses or combining separate table cells. Include deliverables, dimensions, dates, site/program,
 and assessment criteria when given. Empty requirements are valid for an incomplete
 or unrelated brief: explain what is missing instead of making up an assignment.
 Do not convert suggestions into requirements. Ask at most eight focused questions
@@ -230,8 +235,21 @@ def verify_quotes(brief: str, quotes: list[str]) -> None:
 @router.post("/analyze", response_model=AnalysisResult)
 def analyze_assignment(request: AnalyzeRequest) -> AnalysisResult:
     analysis = structured_reply(BriefAnalysis, ANALYZE_INSTRUCTIONS, {"brief": request.brief})
-    verify_quotes(request.brief, [item.quote for item in analysis.requirements])
-    return AnalysisResult(source_brief=request.brief, **analysis.model_dump())
+    source = " ".join(request.brief.split())
+    # Each replacement is one character, so matches retain their source offsets.
+    punctuation = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "‑": "-"})
+    searchable = source.translate(punctuation)
+    verified = []
+    for item in analysis.requirements:
+        quote = " ".join(item.quote.split())
+        start = searchable.find(quote.translate(punctuation))
+        if start >= 0:
+            verified.append(item.model_copy(update={"quote": source[start:start + len(quote)]}))
+    omitted = len(analysis.requirements) - len(verified)
+    if omitted and not verified:
+        raise HTTPException(502, "The brief was received, but none of the suggested requirements had a matching source quote. Review the extracted text or analyze the assignment section on its own.")
+    return AnalysisResult(source_brief=request.brief, requirements=verified, summary=analysis.summary,
+                          questions=analysis.questions, omitted_requirements=omitted)
 
 
 @router.post("/follow-up", response_model=TutorReply)
