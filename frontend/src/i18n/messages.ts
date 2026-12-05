@@ -16,7 +16,7 @@ const EN = {
   "profile.notSignedIn": "You are not signed in. Sign in to save chat history and sync learning progress.",
   "profile.textbooks": "Textbooks and outlines",
   "profile.textbooksDesc":
-    "When you pick a textbook, the learning progress bar and all outline / PDF references in Learning Mode switch to that book. After you upload a PDF, the server checks that it is a real textbook or course book, then builds an outline JSON in the same shape as FCOS (nested objects and page numbers). Other PDF types are not accepted here—use Auto Grader for those.",
+    "When you pick a textbook, the learning progress bar and all outline / PDF references in Chat with a Tutor switch to that book. After you upload a PDF, the server checks that it is a real textbook or course book, then builds an outline JSON in the same shape as FCOS (nested objects and page numbers). Other PDF types are not accepted here—use Auto Grader for those.",
   "profile.signInToUpload": "Sign in to upload your own PDF and save it to your account.",
   "profile.currentTextbook": "Current textbook",
   "profile.deleteUpload": "Delete this uploaded textbook",
@@ -25,7 +25,7 @@ const EN = {
   "profile.syncCatalog": "Sync textbook list with server",
   "profile.syncing": "Syncing…",
   "profile.syncHint":
-    "Replaces this browser's list with what your account has on the server. If this fails (offline / 401), the red message above explains it. Learning Mode uses the same data.",
+    "Replaces this browser's list with what your account has on the server. If this fails (offline / 401), the red message above explains it. Chat with a Tutor uses the same data.",
   "profile.clearLocalUploads": "Clear uploaded books from this browser only",
   "profile.clearLocalHint":
     "Removes all user-uploaded entries from local storage (not the server). Use when the list is stuck or shows duplicates; then use Sync to pull real books back from the server.",
@@ -47,7 +47,7 @@ const EN = {
     "Could not load your textbook list from the server (network or sign-in). Your local list was not changed.",
   "profile.appearance": "Appearance",
   "profile.appearanceDesc":
-    "Page background and Learning Mode chat panel — each preset updates both so text stays easy to read.",
+    "Page background and Chat with a Tutor chat panel — each preset updates both so text stays easy to read.",
   "profile.appearanceGroup": "Page and chat panel colors",
 
   "theme.default": "Default",
@@ -60,13 +60,13 @@ const EN = {
 
   "sidebar.workspace": "Workspace",
   "sidebar.study": "Study",
-  "sidebar.learningMode": "Learning Mode",
+  "sidebar.learningMode": "Chat with a Tutor",
   "sidebar.grades": "Grades",
   "sidebar.autoGrader": "Auto Grader",
   "sidebar.studio": "Studio Brainstorm",
   "sidebar.profile": "My profile",
   "sidebar.learningProgress": "Learning Progress",
-  "sidebar.history": "History",
+  "sidebar.history": "Recent Chats",
   "sidebar.signIn": "Sign in",
   "sidebar.signOut": "Sign out",
   "sidebar.signInHistory": "Sign in to keep your chat history.",
@@ -95,10 +95,10 @@ const EN = {
   "progress.metaPage":
     "This page shows your progress against the textbook outline. Click any topic to toggle learned / not learned.",
   "progress.syncOkEmbed": "Synced to server.",
-  "progress.syncOkPage": "Synced to server (Learning Mode will use the same progress).",
+  "progress.syncOkPage": "Synced to server (Chat with a Tutor will use the same progress).",
   "progress.syncLocalEmbed": "Saved on this device; could not reach the server.",
   "progress.syncLocalPage":
-    "Saved on this device; could not reach the server—Learning Mode may be out of sync.",
+    "Saved on this device; could not reach the server—Chat with a Tutor may be out of sync.",
   "progress.saveFailed": "Save failed.",
   "progress.markNotLearnedChapter": "Mark this chapter and all subsections as not learned",
   "progress.markNotLearned": "Mark as not yet learned",
@@ -235,7 +235,7 @@ const EN = {
   "learning.showChat": "Show chat",
   "learning.showChatPanel": "Show chat panel",
   "learning.resizeChat": "Drag to resize; drag far right to hide chat",
-  "learning.panelLabel": "Learning Mode",
+  "learning.panelLabel": "Chat with a Tutor",
   "learning.errSignInTextbook": "Sign in to view pages for your uploaded textbook.",
   "learning.errNoPages": "No PDF pages were rendered (missing PDF on the server or invalid page range).",
   "learning.errLoadPages": "Could not load book pages.",
@@ -318,7 +318,7 @@ const EN = {
   "onboarding.progressTitle": "Learning Progress",
   "onboarding.progressBody":
     "Browse the outline and mark sections learned. Click a section title to load book pages in the center.",
-  "onboarding.historyTitle": "Chat history",
+  "onboarding.historyTitle": "Recent Chats",
   "onboarding.historyBody": "Pick up past tutoring sessions anytime.",
   "onboarding.chatTitle": "Let's start — ask a question",
   "onboarding.chatBody": "Type a math question below. The AI explains step by step and links answers to the textbook.",
@@ -337,7 +337,7 @@ const EN = {
   "onboarding.done": "Done",
   "onboarding.stepOf": "Step {current} of {total}",
   "onboarding.profileTitle": "Product tour",
-  "onboarding.profileDesc": "Replay the Learning Mode walkthrough anytime.",
+  "onboarding.profileDesc": "Replay the Chat with a Tutor walkthrough anytime.",
   "onboarding.restart": "Restart tour",
   "onboarding.restartShort": "Tour",
 
@@ -430,13 +430,13 @@ const ZH: Record<MessageKey, string> = {
 
   "sidebar.workspace": "工作区",
   "sidebar.study": "学习",
-  "sidebar.learningMode": "学习模式",
+  "sidebar.learningMode": "与导师聊天",
   "sidebar.grades": "成绩",
   "sidebar.autoGrader": "自动批改",
   "sidebar.studio": "设计构思",
   "sidebar.profile": "我的资料",
   "sidebar.learningProgress": "学习进度",
-  "sidebar.history": "对话历史",
+  "sidebar.history": "最近的聊天",
   "sidebar.signIn": "登录",
   "sidebar.signOut": "退出",
   "sidebar.signInHistory": "登录以保存对话历史。",
@@ -602,7 +602,7 @@ const ZH: Record<MessageKey, string> = {
   "learning.showChat": "显示聊天",
   "learning.showChatPanel": "显示聊天面板",
   "learning.resizeChat": "拖动调整宽度；拖到最右侧可隐藏聊天",
-  "learning.panelLabel": "学习模式",
+  "learning.panelLabel": "与导师聊天",
   "learning.errSignInTextbook": "请登录后查看您上传教材的页面。",
   "learning.errNoPages": "未渲染 PDF 页面（服务器缺少 PDF 或页码范围无效）。",
   "learning.errLoadPages": "无法加载书页。",
@@ -679,7 +679,7 @@ const ZH: Record<MessageKey, string> = {
 
   "onboarding.progressTitle": "学习进度",
   "onboarding.progressBody": "浏览大纲并标记已学章节。点击某一节标题，在中间加载教材页面。",
-  "onboarding.historyTitle": "聊天记录",
+  "onboarding.historyTitle": "最近的聊天",
   "onboarding.historyBody": "随时回到之前的辅导会话。",
   "onboarding.chatTitle": "开始提问吧",
   "onboarding.chatBody": "在下方输入数学问题。AI 会分步讲解，并把回答关联到教材。",
@@ -697,7 +697,7 @@ const ZH: Record<MessageKey, string> = {
   "onboarding.done": "完成",
   "onboarding.stepOf": "第 {current} / {total} 步",
   "onboarding.profileTitle": "新手引导",
-  "onboarding.profileDesc": "可随时重新查看 Learning Mode 功能介绍。",
+  "onboarding.profileDesc": "可随时重新查看 Chat with a Tutor 功能介绍。",
   "onboarding.restart": "重新开始引导",
   "onboarding.restartShort": "引导",
 
@@ -794,13 +794,13 @@ const ES: Record<MessageKey, string> = {
 
   "sidebar.workspace": "Espacio de trabajo",
   "sidebar.study": "Estudio",
-  "sidebar.learningMode": "Modo de aprendizaje",
+  "sidebar.learningMode": "Chatea con un tutor",
   "sidebar.grades": "Calificaciones",
   "sidebar.autoGrader": "Corrector automático",
   "sidebar.studio": "Ideas de arquitectura",
   "sidebar.profile": "Mi perfil",
   "sidebar.learningProgress": "Progreso de aprendizaje",
-  "sidebar.history": "Historial",
+  "sidebar.history": "Chats recientes",
   "sidebar.signIn": "Iniciar sesión",
   "sidebar.signOut": "Cerrar sesión",
   "sidebar.signInHistory": "Inicia sesión para guardar tu historial de chat.",
@@ -969,7 +969,7 @@ const ES: Record<MessageKey, string> = {
   "learning.showChat": "Mostrar chat",
   "learning.showChatPanel": "Mostrar panel de chat",
   "learning.resizeChat": "Arrastra para redimensionar; arrastra a la derecha para ocultar el chat",
-  "learning.panelLabel": "Modo de aprendizaje",
+  "learning.panelLabel": "Chatea con un tutor",
   "learning.errSignInTextbook": "Inicia sesión para ver páginas de tu libro subido.",
   "learning.errNoPages": "No se renderizaron páginas PDF (falta PDF en el servidor o rango inválido).",
   "learning.errLoadPages": "No se pudieron cargar las páginas.",
@@ -1052,7 +1052,7 @@ const ES: Record<MessageKey, string> = {
   "onboarding.progressTitle": "Progreso de aprendizaje",
   "onboarding.progressBody":
     "Explora el índice y marca lo aprendido. Haz clic en una sección para cargar sus páginas en el centro.",
-  "onboarding.historyTitle": "Historial de chat",
+  "onboarding.historyTitle": "Chats recientes",
   "onboarding.historyBody": "Retoma sesiones de tutoría anteriores cuando quieras.",
   "onboarding.chatTitle": "Empecemos — haz una pregunta",
   "onboarding.chatBody": "Escribe una pregunta de matemáticas abajo. La IA explica paso a paso y enlaza las respuestas al libro.",
@@ -1071,7 +1071,7 @@ const ES: Record<MessageKey, string> = {
   "onboarding.done": "Listo",
   "onboarding.stepOf": "Paso {current} de {total}",
   "onboarding.profileTitle": "Tour del producto",
-  "onboarding.profileDesc": "Vuelve a ver la guía de Learning Mode cuando quieras.",
+  "onboarding.profileDesc": "Vuelve a ver la guía de Chat with a Tutor cuando quieras.",
   "onboarding.restart": "Reiniciar tour",
   "onboarding.restartShort": "Tour",
 
@@ -1122,7 +1122,7 @@ const TE: Record<MessageKey, string> = {
   "profile.notSignedIn": "మీరు సైన్ ఇన్ కాలేదు. చాట్ చరిత్రను సేవ్ చేయడానికి మరియు అభ్యాస పురోగతిని సింక్ చేయడానికి సైన్ ఇన్ చేయండి.",
   "profile.textbooks": "పాఠ్యపుస్తకాలు మరియు అవుట్‌లైన్‌లు",
   "profile.textbooksDesc":
-    "మీరు పాఠ్యపుస్తకం ఎంచుకుంటే, అభ్యాస పురోగతి బార్ మరియు Learning Modeలోని అన్ని అవుట్‌లైన్ / PDF సూచనలు ఆ పుస్తకానికి మారతాయి. PDF అప్‌లోడ్ చేసిన తర్వాత, సర్వర్ అది నిజమైన పాఠ్యపుస్తకం లేదా కోర్సు పుస్తకమా అని తనిఖీ చేసి, FCOS లాంటి అవుట్‌లైన్ JSON (నెస్టెడ్ ఆబ్జెక్ట్‌లు మరియు పేజీ నంబర్లు) నిర్మిస్తుంది. ఇతర PDF రకాలు ఇక్కడ అంగీకరించబడవు—వాటికి Auto Graderని ఉపయోగించండి.",
+    "మీరు పాఠ్యపుస్తకం ఎంచుకుంటే, అభ్యాస పురోగతి బార్ మరియు Chat with a Tutorలోని అన్ని అవుట్‌లైన్ / PDF సూచనలు ఆ పుస్తకానికి మారతాయి. PDF అప్‌లోడ్ చేసిన తర్వాత, సర్వర్ అది నిజమైన పాఠ్యపుస్తకం లేదా కోర్సు పుస్తకమా అని తనిఖీ చేసి, FCOS లాంటి అవుట్‌లైన్ JSON (నెస్టెడ్ ఆబ్జెక్ట్‌లు మరియు పేజీ నంబర్లు) నిర్మిస్తుంది. ఇతర PDF రకాలు ఇక్కడ అంగీకరించబడవు—వాటికి Auto Graderని ఉపయోగించండి.",
   "profile.signInToUpload": "మీ స్వంత PDFని అప్‌లోడ్ చేసి ఖాతాలో సేవ్ చేయడానికి సైన్ ఇన్ చేయండి.",
   "profile.currentTextbook": "ప్రస్తుత పాఠ్యపుస్తకం",
   "profile.deleteUpload": "ఈ అప్‌లోడ్ చేసిన పాఠ్యపుస్తకాన్ని తొలగించండి",
@@ -1131,7 +1131,7 @@ const TE: Record<MessageKey, string> = {
   "profile.syncCatalog": "సర్వర్‌తో పాఠ్యపుస్తకాల జాబితాను సింక్ చేయండి",
   "profile.syncing": "సింక్ అవుతోంది…",
   "profile.syncHint":
-    "ఈ బ్రౌజర్ జాబితాను సర్వర్‌లో మీ ఖాతాలో ఉన్నదానితో భర్తీ చేస్తుంది. ఇది విఫలమైతే (ఆఫ్‌లైన్ / 401), పైన ఎరుపు సందేశం వివరిస్తుంది. Learning Mode అదే డేటాను ఉపయోగిస్తుంది.",
+    "ఈ బ్రౌజర్ జాబితాను సర్వర్‌లో మీ ఖాతాలో ఉన్నదానితో భర్తీ చేస్తుంది. ఇది విఫలమైతే (ఆఫ్‌లైన్ / 401), పైన ఎరుపు సందేశం వివరిస్తుంది. Chat with a Tutor అదే డేటాను ఉపయోగిస్తుంది.",
   "profile.clearLocalUploads": "ఈ బ్రౌజర్ నుంచి మాత్రమే అప్‌లోడ్ చేసిన పుస్తకాలను క్లియర్ చేయండి",
   "profile.clearLocalHint":
     "లోకల్ స్టోరేజ్ నుంచి వినియోగదారు అప్‌లోడ్ చేసిన అన్ని ఎంట్రీలను తొలగిస్తుంది (సర్వర్ కాదు). జాబితా స్టక్ అయినప్పుడు లేదా డూప్లికేట్‌లు కనిపించినప్పుడు ఉపయోగించండి; తర్వాత Syncతో సర్వర్ నుంచి నిజమైన పుస్తకాలను తీసుకురండి.",
@@ -1153,7 +1153,7 @@ const TE: Record<MessageKey, string> = {
     "సర్వర్ నుంచి పాఠ్యపుస్తకాల జాబితాను లోడ్ చేయలేకపోయాం (నెట్‌వర్క్ లేదా సైన్ ఇన్). మీ స్థానిక జాబితా మారలేదు.",
   "profile.appearance": "రూపం",
   "profile.appearanceDesc":
-    "పేజీ నేపథ్యం మరియు Learning Mode చాట్ ప్యానెల్ — ప్రతి ప్రీసెట్ రెండింటినీ నవీకరిస్తుంది, తద్వారా టెక్స్ట్ సులభంగా చదవబడుతుంది.",
+    "పేజీ నేపథ్యం మరియు Chat with a Tutor చాట్ ప్యానెల్ — ప్రతి ప్రీసెట్ రెండింటినీ నవీకరిస్తుంది, తద్వారా టెక్స్ట్ సులభంగా చదవబడుతుంది.",
   "profile.appearanceGroup": "పేజీ మరియు చాట్ ప్యానెల్ రంగులు",
 
   "theme.default": "డిఫాల్ట్",
@@ -1166,14 +1166,14 @@ const TE: Record<MessageKey, string> = {
 
   "sidebar.workspace": "వర్క్‌స్పేస్",
   "sidebar.study": "అభ్యాసం",
-  "sidebar.learningMode": "అభ్యాస మోడ్",
+  "sidebar.learningMode": "ట్యూటర్‌తో చాట్ చేయండి",
   "sidebar.grades": "గ్రేడ్‌లు",
   "sidebar.autoGrader": "ఆటో గ్రేడర్",
   "sidebar.studio": "స్టూడియో ఆలోచనలు",
   "sidebar.resizeProgress": "జాబితాలో మరిన్ని అంశాలను చూడటానికి లాగండి. రీసెట్ చేయడానికి రెండుసార్లు క్లిక్ చేయండి.",
   "sidebar.profile": "నా ప్రొఫైల్",
   "sidebar.learningProgress": "అభ్యాస పురోగతి",
-  "sidebar.history": "చరిత్ర",
+  "sidebar.history": "ఇటీవలి చాట్‌లు",
   "sidebar.signIn": "సైన్ ఇన్",
   "sidebar.signOut": "సైన్ అవుట్",
   "sidebar.signInHistory": "చాట్ చరిత్రను ఉంచుకోవడానికి సైన్ ఇన్ చేయండి.",
@@ -1201,10 +1201,10 @@ const TE: Record<MessageKey, string> = {
   "progress.metaPage":
     "ఈ పేజీ పాఠ్యపుస్తక అవుట్‌లైన్‌కు వ్యతిరేకంగా మీ పురోగతిని చూపిస్తుంది. నేర్చుకున్నారు / నేర్చుకోలేదు మార్చడానికి ఏ టాపిక్‌పైనైనా క్లిక్ చేయండి.",
   "progress.syncOkEmbed": "సర్వర్‌కు సింక్ అయింది.",
-  "progress.syncOkPage": "సర్వర్‌కు సింక్ అయింది (Learning Mode అదే పురోగతిని ఉపయోగిస్తుంది).",
+  "progress.syncOkPage": "సర్వర్‌కు సింక్ అయింది (Chat with a Tutor అదే పురోగతిని ఉపయోగిస్తుంది).",
   "progress.syncLocalEmbed": "ఈ పరికరంలో సేవ్ అయింది; సర్వర్‌ను చేరుకోలేకపోయాం.",
   "progress.syncLocalPage":
-    "ఈ పరికరంలో సేవ్ అయింది; సర్వర్‌ను చేరుకోలేకపోయాం—Learning Mode సింక్ కాకపోవచ్చు.",
+    "ఈ పరికరంలో సేవ్ అయింది; సర్వర్‌ను చేరుకోలేకపోయాం—Chat with a Tutor సింక్ కాకపోవచ్చు.",
   "progress.saveFailed": "సేవ్ విఫలమైంది.",
   "progress.markNotLearnedChapter": "ఈ అధ్యాయం మరియు అన్ని ఉపవిభాగాలను నేర్చుకోలేదు అని గుర్తు పెట్టండి",
   "progress.markNotLearned": "ఇంకా నేర్చుకోలేదు అని గుర్తు పెట్టండి",
@@ -1341,7 +1341,7 @@ const TE: Record<MessageKey, string> = {
   "learning.showChat": "చాట్ చూపించండి",
   "learning.showChatPanel": "చాట్ ప్యానెల్ చూపించండి",
   "learning.resizeChat": "పరిమాణం మార్చడానికి డ్రాగ్ చేయండి; చాట్ దాచడానికి కుడి వైపు దూరంగా డ్రాగ్ చేయండి",
-  "learning.panelLabel": "అభ్యాస మోడ్",
+  "learning.panelLabel": "ట్యూటర్‌తో చాట్ చేయండి",
   "learning.errSignInTextbook": "మీరు అప్‌లోడ్ చేసిన పాఠ్యపుస్తకం పేజీలు చూడటానికి సైన్ ఇన్ చేయండి.",
   "learning.errNoPages": "PDF పేజీలు రెండర్ కాలేదు (సర్వర్‌లో PDF లేదు లేదా పేజీ పరిధి చెల్లదు).",
   "learning.errLoadPages": "పుస్తక పేజీలు లోడ్ చేయలేకపోయాం.",
@@ -1424,7 +1424,7 @@ const TE: Record<MessageKey, string> = {
   "onboarding.progressTitle": "అభ్యాస పురోగతి",
   "onboarding.progressBody":
     "అవుట్‌లైన్‌ను చూసి విభాగాలను నేర్చుకున్నవిగా గుర్తు పెట్టండి. మధ్యలో పుస్తక పేజీలు లోడ్ చేయడానికి సెక్షన్ టైటిల్‌పై క్లిక్ చేయండి.",
-  "onboarding.historyTitle": "చాట్ చరిత్ర",
+  "onboarding.historyTitle": "ఇటీవలి చాట్‌లు",
   "onboarding.historyBody": "గత ట్యూటరింగ్ సెషన్‌లను ఎప్పుడైనా కొనసాగించండి.",
   "onboarding.chatTitle": "ప్రారంభిద్దాం — ఒక ప్రశ్న అడగండి",
   "onboarding.chatBody": "కింద ఒక గణిత ప్రశ్న టైప్ చేయండి. AI దశలవారీగా వివరించి సమాధానాలను పాఠ్యపుస్తకానికి లింక్ చేస్తుంది.",
@@ -1443,7 +1443,7 @@ const TE: Record<MessageKey, string> = {
   "onboarding.done": "పూర్తయింది",
   "onboarding.stepOf": "దశ {current} / {total}",
   "onboarding.profileTitle": "ప్రోడక్ట్ టూర్",
-  "onboarding.profileDesc": "Learning Mode గైడ్‌ను ఎప్పుడైనా మళ్లీ చూడండి.",
+  "onboarding.profileDesc": "Chat with a Tutor గైడ్‌ను ఎప్పుడైనా మళ్లీ చూడండి.",
   "onboarding.restart": "టూర్ మళ్లీ ప్రారంభించండి",
   "onboarding.restartShort": "టూర్",
 

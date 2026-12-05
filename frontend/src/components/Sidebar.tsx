@@ -65,12 +65,10 @@ const I = {
   ),
 };
 
-type Tab = { key: string; labelKey: "sidebar.learningMode" | "sidebar.grades" | "sidebar.autoGrader" | "sidebar.studio"; icon: ReactNode; path: string };
+type Tab = { key: string; labelKey: "sidebar.learningMode" | "sidebar.studio"; icon: ReactNode; path: string };
 
 const TABS: Tab[] = [
   { key: "/studio", labelKey: "sidebar.studio", icon: I.home, path: "/studio" },
-  { key: "/grades", labelKey: "sidebar.grades", icon: I.course, path: "/grades" },
-  { key: "/autograder", labelKey: "sidebar.autoGrader", icon: I.grader, path: "/autograder" },
 ];
 
 const SIDEBAR_PROGRESS_OPEN_KEY = "sidebar-open-progress";
@@ -256,11 +254,7 @@ export default function Sidebar() {
 
   const activeKey = location.pathname.startsWith("/studio")
     ? "/studio"
-    : location.pathname.startsWith("/autograder")
-    ? "/autograder"
-    : location.pathname.startsWith("/grades")
-      ? "/grades"
-      : location.pathname.startsWith("/learning")
+    : location.pathname.startsWith("/learning")
         ? "/learning"
         : location.pathname.startsWith("/profile")
           ? "/profile"
@@ -327,8 +321,7 @@ export default function Sidebar() {
           <button type="button" className={`sb-link${onLearning ? " is-active" : ""}`}
             aria-current={onLearning ? "page" : undefined}
             title={t("sidebar.learningMode")}
-            onClick={() => go({ key: "/learning", labelKey: "sidebar.learningMode", icon: I.learning,
-              path: location.pathname.startsWith("/studio") || location.search.includes("course=architecture") ? "/learning?course=architecture" : "/learning" })}>
+            onClick={() => navigate("/learning")}>
             <span className="sb-link-ic">{I.learning}</span>
             <span className="sb-link-label">{t("sidebar.learningMode")}</span>
           </button>

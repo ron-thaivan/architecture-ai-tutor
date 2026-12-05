@@ -1,3 +1,4 @@
+import { STUDIO_LESSONS } from "./studio/lessons";
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import "./Chat.css";
@@ -10,6 +11,7 @@ import {
   reconcileSelectedTextbookWithCatalog,
 } from "./learningTextbooks";
 import MarkdownMessage from "./MarkdownMessage";
+import ProgressiveReply from "./ProgressiveReply";
 import { getOrCreateStudentId } from "./utils/studentId";
 import { useAuth } from "./context/AuthContext";
 import { useSessionBridge } from "./context/SessionBridge";
@@ -121,7 +123,7 @@ function buildChatApiHistory(msgs: { sender: string; text: string }[]) {
     if (m.text === WELCOME_MSG_SENTINEL) return false;
     if (m.sender === "ai" && INTAKE_REPLY_RE.test(m.text || "")) return false;
     return true;
-  });
+  }).map(({ sender, text }) => ({ sender, text }));
 }
 
 export default function LearningModel() {
@@ -171,6 +173,8 @@ export default function LearningModel() {
   const { curriculumTree, setCurriculumTree } = useCurriculum();
   const [textbookId, setTextbookId] = useState(() => readSelectedTextbookId());
 
+  const [architectureTopic, setArchitectureTopic] = useState<string | null>(() => new URLSearchParams(location.search).get("topic"));
+  const architectureLesson = STUDIO_LESSONS.find(lesson => lesson.id === architectureTopic);
   const [matchedSection, setMatchedSection] = useState<any>(null);
   const [dataMatchedTopic, setDataMatchedTopic] = useState<{
     name: string;
@@ -303,6 +307,11 @@ export default function LearningModel() {
 
   const handleOutlineSectionPreview = useCallback(
     async (detail: OutlineSectionPreviewDetail) => {
+      if (textbookId === "architecture") {
+        setArchitectureTopic(detail.sectionHint);
+        setLeftPanelOpen(true);
+        return;
+      }
       closeSectionNoteRef.current();
       setOutlinePreviewError(null);
       setLeftPanelOpen(true);
@@ -374,7 +383,7 @@ export default function LearningModel() {
           const hint = detail.sectionHint.trim();
           const chHeaders: Record<string, string> = { "Content-Type": "application/json" };
           if (token) chHeaders.Authorization = `Bearer ${token}`;
-          const cResp = await fetch(apiUrl("/api/chat"), {
+          const cResp = await fetch(apiUrl(textbookId === "architecture" ? "/api/studio/learning-chat" : "/api/chat"), {
             method: "POST",
             headers: chHeaders,
             body: JSON.stringify({
@@ -449,6 +458,7 @@ export default function LearningModel() {
   const guideActive = textbookId === "focs" && isInductionGuideSection(activeSectionTitle);
 
   const hasLeftPanelContent = Boolean(
+    architectureLesson ||
     practiceActive ||
       guideActive ||
       dataMatchedTopic ||
@@ -460,10 +470,15 @@ export default function LearningModel() {
       referencePageImage
   );
 
-  const [leftPanelOpen, setLeftPanelOpen] = useState(false);
+  const [leftPanelOpen, setLeftPanelOpen] = useState(Boolean(architectureLesson));
   const hadLeftContentRef = useRef(false);
   const [isAwaitingReply, setIsAwaitingReply] = useState(false);
   const chatBoxRef = useRef<HTMLDivElement>(null);
+  const followReply = useRef(true);
+  const scrollWithReply = useCallback(() => {
+    const box = chatBoxRef.current;
+    if (box && followReply.current) box.scrollTop = box.scrollHeight;
+  }, []);
 
   useEffect(() => {
     if (hasLeftPanelContent) {
@@ -478,6 +493,7 @@ export default function LearningModel() {
 
   useEffect(() => {
     if (!chatBoxRef.current) return;
+    if (messages[messages.length - 1]?.progressive) return;
     chatBoxRef.current.scrollTo({
       top: chatBoxRef.current.scrollHeight,
       behavior: "smooth",
@@ -584,12 +600,13 @@ export default function LearningModel() {
   // UTILS
   // ============================
   const addUserMessage = (text: string, images?: string[]) => {
+    followReply.current = true;
     setMessages((prev) => [...prev, { sender: "user", text, images }]);
   };
 
-  const addAIMessage = (text: string) => {
+  const addAIMessage = (text: string, progressive = false) => {
     if (typeof text !== "string") text = String(text || "");
-    setMessages((prev) => [...prev, { sender: "ai", text }]);
+    setMessages((prev) => [...prev, { sender: "ai", text, progressive }]);
   };
 
   // ============================
@@ -622,16 +639,16 @@ export default function LearningModel() {
         const sectionHint =
           dataMatchedTopic?.sectionHint ??
           (dataMatchedTopic?.name ? sectionTokenFromTitle(dataMatchedTopic.name) : null);
-        const resp = await fetch(apiUrl("/api/chat"), {
+        const resp = await fetch(apiUrl(textbookId === "architecture" ? "/api/studio/learning-chat" : "/api/chat"), {
           method: "POST",
           headers,
           body: JSON.stringify({
             message: trimmed + chatLanguageSuffix(),
-            history: sectionHint ? [] : buildChatApiHistory(messages),
+            history: textbookId === "architecture" ? buildChatApiHistory(messages).slice(-12) : sectionHint ? [] : buildChatApiHistory(messages),
             student_id: studentId,
             session_id: sessionId,
             textbook_id: textbookId,
-            section_hint: sectionHint,
+            section_hint: textbookId === "architecture" ? architectureTopic : sectionHint,
           }),
           signal: controller.signal,
         });
@@ -695,9 +712,9 @@ export default function LearningModel() {
         }
 
         if (conf === null) {
-          addAIMessage(reply);
+          addAIMessage(reply, true);
         } else {
-          addAIMessage(`${reply}\n\nConfidence: ${conf}/100`);
+          addAIMessage(`${reply}\n\nConfidence: ${conf}/100`, true);
         }
       } catch (err) {
         if (timeoutId) clearTimeout(timeoutId);
@@ -778,7 +795,7 @@ export default function LearningModel() {
     });
   }, [referenceSectionPages, dataMatchedTopic]);
 
-  const handleSend = async (textOverride?: string) => {
+  const handleSend = async (textOverride?: string, renderImage = false) => {
     const userText = (textOverride ?? input).trim();
     const hasImages = attachedImages.length > 0;
     const pdfSnapshot = pdfAttachment;
@@ -822,7 +839,7 @@ export default function LearningModel() {
           session_id?: string;
         }
       | undefined;
-    const CHAT_TIMEOUT_MS = 120000;
+    const CHAT_TIMEOUT_MS = renderImage ? 195000 : 120000;
     const controller = new AbortController();
     let timeoutId: ReturnType<typeof setTimeout> | null = setTimeout(() => controller.abort(), CHAT_TIMEOUT_MS);
 
@@ -833,21 +850,36 @@ export default function LearningModel() {
       if (token) {
         headers["Authorization"] = `Bearer ${token}`;
       }
+      if (renderImage) {
+        const context = buildChatApiHistory(messages).slice(-6).map(turn => `${turn.sender}: ${turn.text}`).join("\n").slice(-6000);
+        const response = await fetch(apiUrl("/api/studio/chat-render"), {
+          method: "POST", headers, signal: controller.signal,
+          body: JSON.stringify({ description: userText, context }),
+        });
+        const result = await response.json();
+        if (timeoutId) clearTimeout(timeoutId);
+        if (!response.ok || typeof result.image !== "string" || !result.image.startsWith("data:image/png;base64,")) {
+          addAIMessage(typeof result.detail === "string" ? result.detail : "Could not create this render.");
+          return;
+        }
+        setMessages(prev => [...prev, { sender: "ai", text: "Concept render", render: result.image, description: userText }]);
+        return;
+      }
       const sectionHint =
         dataMatchedTopic?.sectionHint ??
         (dataMatchedTopic?.name ? sectionTokenFromTitle(dataMatchedTopic.name) : null);
-      const resp = await fetch(apiUrl("/api/chat"), {
+      const resp = await fetch(apiUrl(textbookId === "architecture" ? "/api/studio/learning-chat" : "/api/chat"), {
         method: "POST",
         headers,
         body: JSON.stringify({
           message: apiMessage + chatLanguageSuffix(),
-          history: sectionHint ? [] : buildChatApiHistory(messages),
+          history: textbookId === "architecture" ? buildChatApiHistory(messages).slice(-12) : sectionHint ? [] : buildChatApiHistory(messages),
           images_b64: imagesB64,
           pdf_b64: hasPdf ? pdfSnapshot!.dataUrl : undefined,
           student_id: studentId,
           session_id: sessionId,
           textbook_id: textbookId,
-          section_hint: sectionHint,
+          section_hint: textbookId === "architecture" ? architectureTopic : sectionHint,
         }),
         signal: controller.signal,
       });
@@ -907,9 +939,9 @@ export default function LearningModel() {
       }
 
       if (conf === null) {
-        addAIMessage(reply);
+        addAIMessage(reply, true);
       } else {
-        addAIMessage(`${reply}\n\nConfidence: ${conf}/100`);
+        addAIMessage(`${reply}\n\nConfidence: ${conf}/100`, true);
       }
 
       if (curriculumTree && data?.matched_topic) {
@@ -971,6 +1003,7 @@ export default function LearningModel() {
 
   const reset = () => {
     setMessages([]);
+    setArchitectureTopic(null);
     setSessionId(null);
     setMatchedSection(null);
     setDataMatchedTopic(null);
@@ -987,6 +1020,7 @@ export default function LearningModel() {
   };
 
   const loadSession = async (sid: string) => {
+    if (textbookId === "architecture") { addAIMessage("Previous textbook chats are separate from architecture learning. Start a new architecture question here."); return; }
     if (!token) return;
     try {
       const resp = await fetch(apiUrl(`/api/sessions/${sid}`), {
@@ -1149,6 +1183,25 @@ export default function LearningModel() {
 
   const textbookBody = (
     <>
+      {textbookId === "architecture" && architectureLesson && <article className="topic-reading">
+        <header>
+          <h2>{architectureLesson.title}</h2>
+          <p>{architectureLesson.concept}</p>
+        </header>
+        <section>
+          <h3>Example</h3>
+          <p>{architectureLesson.example}</p>
+        </section>
+        <section>
+          <h3>Try it</h3>
+          <ol>{architectureLesson.steps.map(step => <li key={step}>{step}</li>)}</ol>
+        </section>
+        <section className="topic-reflection">
+          <h3>Reflect</h3>
+          <p>{architectureLesson.reflection}</p>
+        </section>
+        <small>Studio learning notes, not a textbook excerpt. Verify project-specific requirements with your instructor and applicable official sources.</small>
+      </article>}
       {outlinePreviewLoading ? (
         <div className="outline-preview-status" role="status" aria-live="polite">
           <span className="learning-reply-status-spinner" aria-hidden />
@@ -1508,7 +1561,7 @@ export default function LearningModel() {
           <div className="learning-reply-status" role="status" aria-live="polite">
             <span className="learning-reply-status-spinner" aria-hidden />
             <span className="learning-reply-status-text">
-              {t("learning.lookingUp")}
+              {textbookId === "architecture" ? "Thinking through your design question…" : t("learning.lookingUp")}
             </span>
           </div>
         )}
@@ -1516,11 +1569,18 @@ export default function LearningModel() {
         {/* Messages */}
         <div
           ref={chatBoxRef}
+          onScroll={event => {
+            const box = event.currentTarget;
+            followReply.current = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
+          }}
           className={`chat-box${!hasUserMessage ? " chat-box--with-empty" : ""}`}
         >
-          {messages.map((m, i) => (
+          {messages.map((m, i) => {
+            const Bubble = m.progressive && i === messages.length - 1 ? ProgressiveReply : MarkdownMessage;
+            return (
             <div key={i} className={m.sender === "user" ? "msg-user" : "msg-ai"}>
-              <MarkdownMessage
+              <Bubble
+                onReveal={scrollWithReply}
                 className={
                   m.sender === "user"
                     ? "markdown-message markdown-message--user"
@@ -1536,7 +1596,7 @@ export default function LearningModel() {
                 }
               >
                 {m.text}
-              </MarkdownMessage>
+              </Bubble>
               {m.images?.length > 0 && (
                 <div className="msg-user-images">
                   {m.images.map((src: string, j: number) => (
@@ -1544,8 +1604,12 @@ export default function LearningModel() {
                   ))}
                 </div>
               )}
+              {m.render && <figure className="chat-render">
+                <img src={m.render} alt={`Architectural concept render: ${m.description}`} />
+                <figcaption><a href={m.render} download="studio-concept.png">Download PNG</a></figcaption>
+              </figure>}
             </div>
-          ))}
+          ); })}
           {isAwaitingReply && (
             <div className="msg-ai msg-ai-loading-placeholder" aria-busy="true">
               <div className="msg-ai-loading-inner">
@@ -1657,6 +1721,14 @@ export default function LearningModel() {
           }}
         />
         <div className="learning-input-shell" data-onboarding="chat-input">
+          {textbookId === "architecture" && <details className="chat-render-tools">
+            <summary>Create a render</summary>
+            <p>Describe a view in the message box. One image generation may incur an API charge.</p>
+            <button type="button" disabled={isAwaitingReply || !input.trim() || input.trim().length > 4000 || !!pdfAttachment || attachedImages.length > 0}
+              onClick={() => void handleSend(undefined, true)}>Generate image</button>
+            {(!!pdfAttachment || attachedImages.length > 0) && <small>Remove attachments to generate from text.</small>}
+            {input.trim().length > 4000 && <small>Shorten the render description to 4,000 characters.</small>}
+          </details>}
           <div className="input-row">
             <button
               type="button"

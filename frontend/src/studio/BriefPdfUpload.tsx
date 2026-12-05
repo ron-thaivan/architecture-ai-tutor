@@ -1,3 +1,4 @@
+import { MAX_BRIEF_CHARS } from "./briefLimits";
 import { useEffect, useRef, useState } from "react";
 import { apiUrl } from "../apiBase";
 
@@ -18,7 +19,7 @@ export default function BriefPdfUpload({ hasBrief, onImport }: { hasBrief: boole
       const response = await fetch(apiUrl("/api/studio/import-pdf"), { method: "POST", headers: { "Content-Type": "application/pdf" }, body: file, signal: controller.signal });
       const result = await response.json().catch(() => null);
       if (!response.ok) throw new Error(result?.detail || "Could not read this PDF. Try pasting the text.");
-      if (typeof result?.text !== "string" || !result.text.trim() || result.text.length > 30000) throw new Error("Invalid extracted text. Try pasting the brief.");
+      if (typeof result?.text !== "string" || !result.text.trim() || result.text.length > MAX_BRIEF_CHARS) throw new Error("Invalid extracted text. Try pasting the brief.");
       if (active.current === controller && !controller.signal.aborted) setPreview({ text: result.text, name: file.name, warning: typeof result.warning === "string" ? result.warning : "" });
     } catch (failure) {
       if (active.current === controller) setError(controller.signal.aborted ? "PDF reading timed out. Try again or paste the text." : failure instanceof Error ? failure.message : "Could not read the PDF. Check the backend connection.");

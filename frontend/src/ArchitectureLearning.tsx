@@ -42,7 +42,7 @@ function LearningWorkspace({ ownerId }: { ownerId: string }) {
   }
   return <main className="studio-page">
     <header className="studio-header"><div className="studio-header-copy">
-      <p className="studio-eyebrow">Learning Mode</p>
+      <p className="studio-eyebrow">Chat with a Tutor</p>
       <h1>Learn architecture</h1>
       <p>Explore a topic, try a small exercise, and reflect. No project or assignment needed.</p>
       <a href="/studio">Open Studio for project help →</a>

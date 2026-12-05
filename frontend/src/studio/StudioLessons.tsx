@@ -20,13 +20,17 @@ export default function StudioLessons({ notes, onChange }: {
       {STUDIO_LESSONS.map(item => <button type="button" key={item.id} aria-pressed={selected === item.id}
         onClick={() => setSelected(item.id)}>{item.title}</button>)}
     </nav>
-    <article className="studio-card">
+    <article className="studio-card lesson-page">
       <p className="studio-eyebrow">Learn · Try · Reflect</p>
       <h2>{lesson.title}</h2><p>{lesson.concept}</p>
       <h3>Example</h3><p>{lesson.example}</p>
-      <h3>Try it</h3>
-      <p className="studio-small">{lesson.id === "site" ? "No site or drawing experience needed. This is a first observation exercise, not a full site analysis." : `Allow about ${lesson.duration}, or take longer. Use the example or a familiar place.`}</p>
-      <ol>{lesson.steps.map(step => <li key={step}>{step}</li>)}</ol>
+      <section className="lesson-practice" aria-labelledby="lesson-practice-title">
+        <h3 id="lesson-practice-title">Try it</h3>
+        <div>
+          <p>{lesson.id === "site" ? "No site or drawing experience needed. This is a first observation exercise, not a full site analysis." : `Allow about ${lesson.duration}, or take longer. Use the example or a familiar place.`}</p>
+          <ol>{lesson.steps.map(step => <li key={step}>{step}</li>)}</ol>
+        </div>
+      </section>
       {guide && <details>
         <summary>Explore further</summary>
         <p>{guide.scope}</p>

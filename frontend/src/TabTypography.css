@@ -1,0 +1,29 @@
+/* The display scale follows Comet, with smaller limits inside narrow work areas. */
+.app-container.design-theme .app-main:not([data-workspace-route="/"]) .content {
+
+  & :is(h1, h2, h3, h4, .learning-course-switch label, .my-learning-bar-title) {
+    letter-spacing: 0;
+    text-transform: none;
+    overflow-wrap: break-word;
+  }
+  & :is(.pinup-title h1, .autograder-hero-title, .gr-course, .gr-fr-title, .profile-page-title,
+        .studio-header-copy h1, .learning-course-switch label, .my-learning-bar-title) {
+    font-size: clamp(2.25rem, 4.8vw, 3.7rem);
+    line-height: 1.16;
+    letter-spacing: 0;
+  }
+  & :is(.studio-card, .profile-card, .autograder-card, .gr-page) h2:not(.gr-fr-title) {
+    font-size: clamp(1.65rem, 3vw, 2.8rem);
+    line-height: 1.25;
+  }
+  & :is(.studio-card, .profile-card, .autograder-card) h3 {
+    font-size: clamp(1.3rem, 2.4vw, 2.2rem);
+    line-height: 1.4;
+  }
+  & :is(.studio-card, .profile-card, .autograder-card, .gr-fr-card, .studio-header-copy) p:not([class*="eyebrow"]):not(.studio-small),
+  & :is(.autograder-hero-sub, .profile-page-subtitle, .markdown-message) {
+    font-size: clamp(1rem, 1.3vw, 1.1rem);
+    line-height: 1.8;
+  }
+
+}

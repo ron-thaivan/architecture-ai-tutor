@@ -108,7 +108,7 @@ the summary before adding it. It is curated from the supplied `CD1 Syllabus_Fall
 2026.pdf` and includes page references; it is not a complete PDF import or a claim
 that instructor updates are reflected. The PDF itself is not published with the app.
 The preset appends to existing brief text and clears its prior review/conversation.
-Duplicate application is disabled, and the 30,000-character brief limit is checked.
+Duplicate application is disabled, and the 100,000-character brief limit is checked.
 Model scales, grading weights, land-use extent, circulation percentages, and phase
 numbering differences remain explicitly unresolved.
 

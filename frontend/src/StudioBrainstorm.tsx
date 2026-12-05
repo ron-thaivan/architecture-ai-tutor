@@ -1,3 +1,4 @@
+import { MAX_BRIEF_CHARS } from "./studio/briefLimits";
 import { useRef, useState, type FormEvent } from "react";
 import { normalizeDraft, type StudioDraft } from "./studio/model";
 import { loadProjects, MAX_PROJECTS, type ProjectLibrary } from "./studio/projects";
@@ -173,7 +174,7 @@ function StudioWorkspace({ ownerId }: { ownerId: string }) {
           <div className="studio-brief-entry">
           <label htmlFor="studio-brief">Assignment brief <span>(required)</span></label>
           <p id="studio-brief-help">Or paste below. Edits reset AI review and chat.</p>
-          <textarea id="studio-brief" required rows={5} maxLength={30000}
+          <textarea id="studio-brief" required rows={5} maxLength={MAX_BRIEF_CHARS}
             aria-describedby="studio-brief-help" value={draft.brief}
             onChange={event => update("brief", event.target.value)} />
           </div>
