@@ -1,0 +1,37 @@
+[
+  {
+    "id": "site",
+    "title": "Site analysis",
+    "concept": "Site analysis means learning about a place before designing for it: how people arrive, what surrounds it, and how sun, sound, and terrain affect it. Start with what is known, then list what you need to discover."
+  },
+  {
+    "id": "circulation",
+    "title": "Circulation and arrival",
+    "concept": "Circulation is how people move into, through, and between spaces. Trace a journey to explore entrances, connections, pauses, and potential conflicts between different activities."
+  },
+  {
+    "id": "scale",
+    "title": "Scale and human experience",
+    "concept": "Scale relates the size of a space or representation to something else, such as a person, a room, or its surroundings. A scale drawing uses a consistent ratio between represented and actual dimensions. Use figures and known dimensions to question how a space might feel."
+  },
+  {
+    "id": "organization",
+    "title": "Spatial organization",
+    "concept": "Spatial organization describes how spaces relate: next to each other, around a shared space, along a path, or in a sequence. Start with activities and relationships before settling on a final building shape."
+  },
+  {
+    "id": "codes",
+    "title": "Zoning and safety codes",
+    "concept": "Zoning shapes land use and development; building codes address matters such as occupancy, fire protection, and means of egress. Research them separately, then connect findings to a design decision. The applicable rules depend on the jurisdiction, edition, and project conditions."
+  },
+  {
+    "id": "accessibility",
+    "title": "ADA and accessible design",
+    "concept": "Accessible design considers how people arrive, move, use facilities, and participate in activities. Study a complete journey rather than treating a ramp as the whole solution. ADA standards include both scoping requirements and technical criteria; local requirements may also apply."
+  },
+  {
+    "id": "lighting",
+    "title": "Lighting strategies",
+    "concept": "Lighting design combines daylight, electric light, and controls to support activities. More sunlight is not always better: compare light distribution, glare, views, and heat gain. Orientation, shading, and room geometry affect the result."
+  }
+]

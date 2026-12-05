@@ -23,6 +23,16 @@ def client():
     return TestClient(app)
 
 
+def test_chat_render_uses_description_and_recent_context(client, monkeypatch):
+    def render(model, prompt):
+        assert "timber pavilion" in prompt and "north light" in prompt
+        return "data:image/png;base64,test"
+    monkeypatch.setattr(feature, "generate_png", render)
+    result = client.post("/api/studio/chat-render", json={"description": "timber pavilion", "context": "north light"})
+    assert result.json() == {"image": "data:image/png;base64,test"}
+    assert client.post("/api/studio/chat-render", json={"description": " "}).status_code == 422
+
+
 def test_inspiration_records_context_and_three_directions(client, monkeypatch):
     calls = []
     def fake(schema, prompt, payload):

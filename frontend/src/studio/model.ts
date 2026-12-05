@@ -1,3 +1,4 @@
+import { MAX_BRIEF_CHARS } from "./briefLimits";
 import { PROMPTS } from "./prompts";
 import { dateOnly } from "./dates";
 import { normalizeReview, type AssignmentReviewState } from "./assignmentReview";
@@ -102,9 +103,9 @@ export function normalizeDraft(value: unknown): StudioDraft {
     requirementItems: rows(source.requirementItems, 80).map(row => ({
       id: text(row.id, 100), label: text(row.label, 1000), done: row.done === true,
       conceptId: typeof row.conceptId === "string" && conceptIds.has(row.conceptId) ? row.conceptId : "",
-      evidence: text(row.evidence, 1000), quote: text(row.quote, 1500), sourceBrief: text(row.sourceBrief, 30000),
+      evidence: text(row.evidence, 1000), quote: text(row.quote, 1500), sourceBrief: text(row.sourceBrief, MAX_BRIEF_CHARS),
     })),
-    title: text(source.title, 200), brief: text(source.brief, 30000),
+    title: text(source.title, 200), brief: text(source.brief, MAX_BRIEF_CHARS),
     interests: text(source.interests), experience: text(source.experience),
     site: text(source.site), users: text(source.users),
     requirements: text(source.requirements), openQuestions: text(source.openQuestions),
@@ -132,7 +133,7 @@ export function normalizeDraft(value: unknown): StudioDraft {
       id: text(row.id, 100), label: text(row.label, 300), done: row.done === true,
     })),
     presentationStory: text(source.presentationStory), reviewQuestions: text(source.reviewQuestions),
-    assignmentReview: normalizeReview(source.assignmentReview, text(source.brief, 30000)),
+    assignmentReview: normalizeReview(source.assignmentReview, text(source.brief, MAX_BRIEF_CHARS)),
     explorations: normalizeExplorations(source.explorations),
     lessonNotes: Object.fromEntries(STUDIO_LESSONS.map(lesson => {
       const note = record(record(source.lessonNotes)[lesson.id]);

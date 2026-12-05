@@ -51,7 +51,7 @@
 }
 .app-container.design-theme :where(*):not(:where(.katex, .katex *)) {
   font-family: var(--panel-font) !important;
-  font-weight: 700 !important;
+  font-weight: var(--panel-weight, 700) !important;
 }
 .app-container.design-theme input::file-selector-button { font-family: var(--panel-font); font-weight: 700; }
 .app-container.design-theme :is(input, textarea)::placeholder { font-weight: 700; }

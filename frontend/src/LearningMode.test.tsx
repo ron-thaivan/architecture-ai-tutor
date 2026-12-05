@@ -14,13 +14,13 @@ it("opens the default chat and keeps sketchbook reflections separate from projec
   localStorage.setItem("architecture-learning:v1:student-a", JSON.stringify({ site: { reflection: "My site notes" } }));
   render(<MemoryRouter initialEntries={["/learning"]}><LearningMode /></MemoryRouter>);
   expect(screen.getByText("Existing textbook learning")).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Learning mode"), { target: { value: "architecture" } });
+  fireEvent.change(screen.getByLabelText("Chat with a Tutor"), { target: { value: "architecture" } });
   expect(screen.getByLabelText(/^Your reflection:/)).toHaveValue("My site notes");
   fireEvent.change(screen.getByLabelText(/^Your reflection:/), { target: { value: "A new observation" } });
   expect(screen.queryByText("Existing textbook learning")).not.toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Learning mode"), { target: { value: "textbook" } });
+  fireEvent.change(screen.getByLabelText("Chat with a Tutor"), { target: { value: "textbook" } });
   expect(screen.getByText("Existing textbook learning")).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Learning mode"), { target: { value: "architecture" } });
+  fireEvent.change(screen.getByLabelText("Chat with a Tutor"), { target: { value: "architecture" } });
   expect(screen.getByLabelText(/^Your reflection:/)).toHaveValue("A new observation");
   expect(localStorage.getItem("studio-brainstorm:v1:student-a")).toBe(draft);
 });
@@ -28,5 +28,5 @@ it("opens the default chat and keeps sketchbook reflections separate from projec
 it("opens architecture lessons directly from the course URL", () => {
   render(<MemoryRouter initialEntries={["/learning?course=architecture"]}><LearningMode /></MemoryRouter>);
   expect(screen.getByRole("heading", { name: "Learn architecture" })).toBeInTheDocument();
-  expect(screen.getByLabelText("Learning mode")).toHaveValue("architecture");
+  expect(screen.getByLabelText("Chat with a Tutor")).toHaveValue("architecture");
 });
