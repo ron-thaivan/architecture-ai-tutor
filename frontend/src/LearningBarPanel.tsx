@@ -1,3 +1,4 @@
+import ArchitectureProgress from "./ArchitectureProgress";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import "./MyLearningBar.css";
@@ -278,7 +279,7 @@ function FocsTreeBranch({
   );
 }
 
-export default function LearningBarPanel({
+function TextbookLearningBarPanel({
   variant,
   studentId: studentIdProp,
   embedHeaderEnd,
@@ -660,4 +661,14 @@ export default function LearningBarPanel({
   }
 
   return <div className="my-learning-bar-page">{main}</div>;
+}
+
+export default function LearningBarPanel(props: LearningBarPanelProps) {
+  const [book, setBook] = useState(readSelectedTextbookId);
+  useEffect(() => {
+    const sync = () => setBook(readSelectedTextbookId());
+    window.addEventListener("ai-tutor-textbook-changed", sync);
+    return () => window.removeEventListener("ai-tutor-textbook-changed", sync);
+  }, []);
+  return book === "architecture" ? <ArchitectureProgress {...props} /> : <TextbookLearningBarPanel {...props} />;
 }

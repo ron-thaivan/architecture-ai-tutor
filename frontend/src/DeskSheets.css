@@ -7,6 +7,25 @@
   --desk-rule: #b6b4a6;
 }
 
+.app-container.design-theme .app-main:is([data-workspace-route="/grades"], [data-workspace-route="/autograder"]) .content {
+  --desk-stock: #f3edde;
+  --desk-ink: #24251e;
+  --desk-pencil: #984228;
+  --desk-muted: #57564a;
+  --desk-rule: #aba594;
+  padding: clamp(18px, 3vw, 48px);
+}
+.app-container.design-theme .app-main[data-workspace-route="/grades"] .content .gr-page:has(.gr-firstrun) {
+  background: transparent;
+  padding: 0;
+}
+.app-container.design-theme .app-main[data-workspace-route="/autograder"] .autograder-page {
+  background: transparent;
+}
+.app-container.design-theme .app-main[data-workspace-route="/autograder"] .autograder-page-inner {
+  gap: 18px;
+}
+
 .app-container.design-theme .content :is(.gr-page, .autograder-page, .profile-page) {
   --night-text: var(--desk-ink);
   --night-muted: var(--desk-muted);

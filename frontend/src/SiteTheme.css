@@ -1,0 +1,442 @@
+/* Site theme: a light, editorial look in the manner of a Squarespace template.
+   Warm paper pages, content set on the page rather than in floating boxes,
+   hairline rules, a light serif for headings, a clean sans for everything
+   else, and square, letter-spaced clay-red buttons.
+
+   This file is imported last. Every rule starts at #root so it outranks the
+   older class-only theme layers (DesignTheme, DarkTheme, PinupBoard,
+   StudySketchbook, DeskSheets, WorkspaceMotion) without !important. Those
+   layers still supply layout; this one supplies colour, type and surfaces. */
+
+#root .app-container.design-theme,
+#root .app-container.design-theme :is(.content, .pinup-board, .studio-section-start, .gr-page, .autograder-page, .profile-page, .my-learning-bar-page) {
+  --site-bg: #f6f1e6;          /* warm paper */
+  --site-stone: #ece4d4;       /* pin-up stock for grouped items */
+  --site-stone-deep: #e1d7c3;
+  --site-ink: #24251e;
+  --site-ink-soft: #3f3d33;
+  --site-muted: #6a6454;
+  --site-rule: #dcd2bf;
+  --site-rule-strong: #bfb39b;
+  --site-accent: #984228;      /* clay red */
+  --site-accent-deep: #7a3320;
+  --site-on-accent: #fff8eb;
+  --site-serif: 'Cormorant Garamond', 'Times New Roman', serif;
+  --site-sans: 'Work Sans', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Re-point the older themes' variables at the light palette. */
+  --design-espresso: var(--site-ink);
+  --design-paper: var(--site-bg);
+  --design-cream: var(--site-bg);
+  --design-muted: var(--site-muted);
+  --design-rule: var(--site-rule);
+  --design-clay: var(--site-accent);
+  --app-page-bg: var(--site-bg);
+  --app-chat-panel-bg: var(--site-bg);
+  --night-panel: var(--site-bg);
+  --night-inset: var(--site-bg);
+  --night-line: var(--site-rule);
+  --night-text: var(--site-ink);
+  --night-muted: var(--site-muted);
+  --learn-paper: var(--site-bg);
+  --learn-surface: var(--site-bg);
+  --learn-ink: var(--site-ink);
+  --learn-muted: var(--site-muted);
+  --learn-line: var(--site-rule);
+  --learn-sage: var(--site-stone);
+  --learn-green: var(--site-ink-soft);
+  --learn-accent: var(--site-accent);
+  --desk-stock: var(--site-bg);
+  --desk-ink: var(--site-ink);
+  --desk-pencil: var(--site-accent);
+  --desk-muted: var(--site-muted);
+  --desk-rule: var(--site-rule);
+  --pin-paper: var(--site-bg);
+  --pin-ink: var(--site-ink);
+  --pin-red: var(--site-accent);
+  --pin-shade: var(--site-stone);
+  --sheet: var(--site-bg);
+  --ink: var(--site-ink);
+  --graphite: var(--site-muted);
+  --hairline: var(--site-rule);
+  --pencil: var(--site-accent);
+  --panel-font: var(--site-sans);
+  color-scheme: light;
+  color: var(--site-ink);
+}
+
+/* ---------- Page ground ---------- */
+#root .app-container.design-theme,
+#root .app-container.design-theme .app-main,
+#root .app-container.design-theme:not(.app-container--home) .content,
+#root .app-container.design-theme .app-main[data-workspace-route] .content,
+#root .app-container.design-theme .content :is(.studio-page, .pinup-board, .gr-page, .autograder-page, .profile-page, .learning-page-wrapper, .learning-layout, .chat-panel, .my-learning-bar-page) {
+  background: var(--site-bg);
+  background-image: none;
+  color: var(--site-ink);
+  font-family: var(--site-sans);
+}
+#root .app-container.design-theme:not(.app-container--home) .content { padding: clamp(28px, 4vw, 64px) clamp(20px, 4.5vw, 72px); }
+#root .app-container.design-theme .workspace-atmosphere { display: none; }
+
+/* ---------- Type ---------- */
+#root .app-container.design-theme:not(.app-container--home) { font-weight: 400; }
+#root .app-container.design-theme:not(.app-container--home) :is(p, li, label, button, input, textarea, select, summary, td, th, span, a, div) {
+  font-family: var(--site-sans);
+}
+#root .app-container.design-theme:not(.app-container--home) .content :is(h1, h2) {
+  font-family: var(--site-serif);
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: -.01em;
+  color: var(--site-ink);
+  -webkit-text-fill-color: currentColor;
+}
+#root .app-container.design-theme .content h1 { font-size: clamp(40px, 4.6vw, 68px); line-height: 1.02; }
+#root .app-container.design-theme .content h2 { font-size: clamp(30px, 2.8vw, 42px); line-height: 1.08; }
+#root .app-container.design-theme .content :is(h3, h4) {
+  font-family: var(--site-sans);
+  font-weight: 500;
+  font-size: 17px;
+  letter-spacing: 0;
+  line-height: 1.35;
+  color: var(--site-ink);
+}
+#root .app-container.design-theme .content :is(p, li, td, label, summary) { color: var(--site-ink-soft); letter-spacing: 0; }
+#root .app-container.design-theme .content :is(p, li, td) { font-size: 15px; line-height: 1.7; font-weight: 400; }
+#root .app-container.design-theme .content :is(.studio-small, #studio-brief-help, .studio-status, .studio-storage-note) { color: var(--site-muted); }
+#root .app-container.design-theme .content label { font-size: 13px; font-weight: 500; color: var(--site-ink); }
+#root .app-container.design-theme .content label span { color: var(--site-muted); font-weight: 400; }
+#root .app-container.design-theme .content a { color: var(--site-accent); text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 3px; }
+#root .app-container.design-theme .content a:hover { text-decoration-color: currentColor; }
+
+/* ---------- Surfaces: content on the page, not in boxes ---------- */
+#root .app-container.design-theme .content :is(.studio-card, .autograder-card, .profile-card, .gr-card, .gr-fr-card, .gr-goal, .autograder-panel, .autograder-result, .studio-card.pinup-brief, .right-panel, .chat-example-prompts) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--site-ink);
+}
+#root .app-container.design-theme .content :is(.studio-card, .autograder-card, .profile-card, .studio-card.pinup-brief) { padding: 0 0 clamp(32px, 4vw, 56px); }
+#root .app-container.design-theme .content :is(.studio-card, .pinup-title, .pinup-brief, .studio-study)::before { content: none; }
+#root .app-container.design-theme .pinup-board .studio-section-start .studio-card > h2,
+#root .app-container.design-theme .content :is(.studio-card, .profile-card, .autograder-card) > h2 {
+  border: 0; padding: 0; margin: 0 0 20px;
+}
+
+/* Nested items: one quiet stone panel, never a box inside a box. */
+#root .app-container.design-theme .content .studio-section-start :is(.studio-item, .studio-exercise-fold, .studio-requirements li, .studio-export-preview, .studio-next-step, .studio-ai-availability, .lesson-practice),
+#root .app-container.design-theme .content :is(.studio-item, .studio-exercise-fold, .studio-export-preview, .studio-next-step, .studio-ai-availability, .autograder-score-list, .ph-tool, .ph-process) {
+  background: var(--site-stone);
+  color: var(--site-ink);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#root .app-container.design-theme .content .studio-section-start :is(.studio-pdf-upload, .studio-brief-entry, .studio-brief-entry > *),
+#root .app-container.design-theme .content .pinup-board .pinup-brief .studio-pdf-upload { background: transparent; padding: 0; border: 0; }
+#root .app-container.design-theme .content .studio-section-start .studio-pdf-upload,
+#root .app-container.design-theme .content .pinup-board .pinup-brief .studio-pdf-upload { border-block: 1px solid var(--site-rule); padding-block: 24px; margin-block: 8px; }
+#root .app-container.design-theme .content .studio-upload-row > label { font-family: var(--site-serif); font-weight: 500; font-size: clamp(24px, 2.2vw, 30px); letter-spacing: 0; }
+#root .app-container.design-theme .content .studio-section-start .studio-item { border-left: 0; }
+
+/* Disclosure rows read as list rows divided by rules. */
+#root .app-container.design-theme .content :is(details.studio-help, details.studio-context, .lesson-page > details) {
+  background: transparent; border: 0; border-bottom: 1px solid var(--site-rule); border-radius: 0;
+}
+#root .app-container.design-theme .content .studio-section-start :is(.studio-help > summary, .studio-context > summary),
+#root .app-container.design-theme .content summary { color: var(--site-ink); font-size: 14px; font-weight: 500; }
+
+/* ---------- Page headers: big serif title over one hairline ---------- */
+#root .app-container.design-theme .content :is(.studio-simple-header, .studio-header, .learning-course-switch, .gr-head, .autograder-hero, .profile-page-header, .my-learning-bar-page:not(.my-learning-bar-page--embed)) {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--site-rule);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--site-ink);
+}
+#root .app-container.design-theme .content .my-learning-bar-page:not(.my-learning-bar-page--embed) { border-bottom: 0; }
+#root .app-container.design-theme .content :is(.studio-simple-header, .studio-header, .learning-course-switch, .gr-head, .autograder-hero, .profile-page-header, .gr-fr-card, .my-learning-bar-page:not(.my-learning-bar-page--embed))::before { content: none; }
+/* One straight image beside the title, as an image block would sit. */
+#root .app-container.design-theme .content :is(.studio-simple-header, .studio-header, .gr-head, .autograder-hero, .profile-page-header, .gr-fr-card, .my-learning-bar-page:not(.my-learning-bar-page--embed))::after {
+  transform: none; rotate: none; translate: none; animation: none;
+  border: 0; box-shadow: none; filter: none;
+  background-color: var(--site-stone);
+  top: 50%; margin-top: 0; translate: 0 -50%;
+}
+#root .app-container.design-theme .content .learning-course-switch::after { content: none; }
+#root .app-container.design-theme .content :is(.studio-simple-header h1, .studio-header h1, .gr-course, .autograder-hero-title, .profile-page-title, .my-learning-bar-title) {
+  font-family: var(--site-serif); font-weight: 500; color: var(--site-ink); letter-spacing: -.01em;
+}
+
+/* Studio header: title on the left, the pavilion photograph straight on the right. */
+#root .app-container.design-theme .content .pinup-title {
+  background: transparent; border: 0; box-shadow: none; padding: 0;
+}
+#root .app-container.design-theme .content .pinup-title > p,
+#root .app-container.design-theme .content :is(.studio-eyebrow, .chat-example-label) {
+  font-family: var(--site-sans); font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--site-accent);
+}
+#root .app-container.design-theme .content .pinup-title h1 { font-size: clamp(44px, 5vw, 76px); line-height: 1; letter-spacing: -.015em; }
+#root .app-container.design-theme .content .pinup-title .studio-project-menu > summary { border-bottom: 1px solid var(--site-ink); color: var(--site-ink); }
+#root .app-container.design-theme .content .pinup-heading { padding-bottom: clamp(32px, 4vw, 56px); margin-bottom: clamp(32px, 4vw, 56px); border-bottom: 1px solid var(--site-rule); }
+#root .app-container.design-theme .content .pinup-study { transform: none; rotate: none; translate: none; animation: none; background: none; padding: 0; box-shadow: none; }
+#root .app-container.design-theme .content .pinup-study::before,
+#root .app-container.design-theme .content .pinup-study::after { content: none; }
+#root .app-container.design-theme .content .pinup-study img { height: clamp(200px, 22vw, 340px); }
+
+/* ---------- Navigation inside a page ---------- */
+#root .app-container.design-theme .content .pinup-tools { border-top: 1px solid var(--site-ink); padding-top: 16px; }
+#root .app-container.design-theme .content :is(.studio-primary-tabs, .pinup-tools .studio-primary-tabs) {
+  background: transparent; border: 0; border-radius: 0; padding: 0; gap: 2px;
+}
+#root .app-container.design-theme .content .studio-primary-tabs button,
+#root .app-container.design-theme .content .pinup-tools .studio-primary-tabs button {
+  background: transparent; color: var(--site-muted); border: 0; border-radius: 0; box-shadow: none;
+  font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; padding: 10px 0;
+}
+#root .app-container.design-theme .content .studio-primary-tabs button:hover { color: var(--site-ink); background: transparent; }
+#root .app-container.design-theme .content .studio-primary-tabs button[aria-pressed="true"],
+#root .app-container.design-theme .content .pinup-tools .studio-primary-tabs button[aria-pressed="true"] {
+  color: var(--site-accent); background: transparent; box-shadow: inset 0 -2px var(--site-accent);
+}
+#root .app-container.design-theme .content .pinup-tools :is(.studio-status, .studio-storage-note, .studio-storage-note summary) { color: var(--site-muted); font-size: 13px; }
+#root .app-container.design-theme .content .studio-activity-picker label { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--site-muted); }
+
+/* Stage and option toggles: text with an underline when chosen. */
+#root .app-container.design-theme .content .studio-nav button {
+  background: transparent; color: var(--site-muted); border: 0; border-bottom: 1px solid var(--site-rule); border-radius: 0; box-shadow: none;
+}
+#root .app-container.design-theme .content .studio-nav button[aria-pressed="true"] { color: var(--site-ink); background: transparent; border-bottom-color: var(--site-ink); }
+#root .app-container.design-theme .content .studio-nav button:hover:not(:disabled) { color: var(--site-ink); background: transparent; border-bottom-color: var(--site-ink); }
+
+/* ---------- Buttons: one square pair ---------- */
+#root .app-container.design-theme .content :is(button, .studio-file-picker, input[type=file]::file-selector-button) {
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--site-sans);
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+#root .app-container.design-theme .content :is(.studio-card, .autograder-card, .profile-card, .gr-page, .studio-section-start, .autograder-page, .profile-page) button:where(:not(.studio-secondary, [aria-pressed], [role=tab], .chat-example-chip, .brief-analysis-trigger, .profile-locale-option, .autograder-file-choose-btn, .profile-file-choose-btn, .my-learning-bar-expand-btn)),
+#root .app-container.design-theme .content .pinup-board .pinup-brief button[type=submit],
+#root .app-container.design-theme .content :is(.auth-signin-btn, .send-btn, .autograder-submit) {
+  background: var(--site-accent);
+  color: var(--site-on-accent);
+  border: 1px solid var(--site-accent);
+  border-radius: 0;
+  min-height: 46px;
+  padding: 0 26px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+#root .app-container.design-theme .content .studio-section-start :is(.studio-secondary, button[aria-pressed="false"]),
+#root .app-container.design-theme .content :is(.studio-secondary, .studio-file-picker, .gr-page button.secondary) {
+  background: transparent;
+  color: var(--site-ink);
+  border: 1px solid var(--site-ink);
+  border-radius: 0;
+  min-height: 46px;
+  padding: 0 26px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+#root .app-container.design-theme .content .studio-section-start button[aria-pressed="true"] {
+  background: var(--site-accent); color: var(--site-on-accent); border: 1px solid var(--site-accent); border-radius: 0;
+  min-height: 46px; padding: 0 26px; font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+}
+#root .app-container.design-theme .content .studio-section-start button:hover:not(:disabled),
+#root .app-container.design-theme .content :is(.studio-card, .autograder-card, .profile-card, .gr-page, .autograder-page, .profile-page) button:where(:not(.studio-secondary, [aria-pressed], [role=tab], .chat-example-chip, .brief-analysis-trigger, .profile-locale-option, .autograder-file-choose-btn, .profile-file-choose-btn, .my-learning-bar-expand-btn)):hover:not(:disabled),
+#root .app-container.design-theme .content .studio-file-picker:hover {
+  background: var(--site-accent-deep); color: var(--site-on-accent); border-color: var(--site-accent-deep);
+}
+#root .app-container.design-theme .content button:active:not(:disabled) { transform: translateY(1px); }
+#root .app-container.design-theme .content button:disabled { opacity: .45; }
+#root .app-container.design-theme .content :is(button, a, summary, input, select, textarea):focus-visible { outline: 2px solid var(--site-accent); outline-offset: 3px; }
+#root .app-container.design-theme .content .studio-analysis button.brief-analysis-trigger {
+  background: var(--site-accent); color: var(--site-on-accent); border: 1px solid var(--site-accent); border-radius: 0;
+  font: 500 13px/1.2 var(--site-sans); letter-spacing: .12em; text-transform: uppercase;
+}
+#root .app-container.design-theme .content .brief-analysis-plan { color: #f1d5c3; border-inline-end-color: #c47a5e; }
+
+/* ---------- Fields ---------- */
+#root .app-container.design-theme .content :is(input:where(:not([type=checkbox], [type=radio], [type=file], [type=range])), textarea, select),
+#root .app-container.design-theme .content .pinup-board .studio-section-start :is(textarea, input[type=text], input:not([type])),
+#root .app-container.design-theme .content .pinup-board .pinup-brief :is(input:not([type=file]), textarea) {
+  background: var(--site-bg);
+  background-image: none;
+  color: var(--site-ink);
+  border: 1px solid var(--site-rule-strong);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--site-sans);
+  font-size: 15px;
+  padding: .8em 1em;
+  caret-color: var(--site-ink);
+}
+#root .app-container.design-theme .content :is(input, textarea)::placeholder { color: #9a958d; }
+#root .app-container.design-theme .content :is(input:where(:not([type=checkbox], [type=radio], [type=file])), textarea, select):focus,
+#root .app-container.design-theme .content .pinup-board .studio-section-start :is(textarea, input[type=text], input:not([type])):focus {
+  border-color: var(--site-ink); outline: 1px solid var(--site-ink); outline-offset: 0; background: var(--site-bg);
+}
+#root .app-container.design-theme .content select { appearance: auto; min-height: 46px; }
+#root .app-container.design-theme .content :is(input[type=checkbox], input[type=radio]) { accent-color: var(--site-accent); }
+
+/* ---------- Sidebar ---------- */
+#root .app-container.design-theme .sb {
+  background: var(--site-bg);
+  color: var(--site-ink);
+  border-right: 1px solid var(--site-rule);
+  box-shadow: none;
+  --tealb: var(--site-ink);
+}
+#root .app-container.design-theme .sb :is(.sb-top, .sb-footer, .sb-nav, .sb-group-label) { background: transparent; border-color: var(--site-rule); }
+#root .app-container.design-theme .sb :is(button, a, span, p, div, h2, h3, li) { font-family: var(--site-sans); }
+#root .app-container.design-theme .sb .sb-brand-name { font-family: var(--site-serif); font-weight: 600; font-size: 26px; letter-spacing: 0; color: var(--site-ink); }
+#root .app-container.design-theme .sb .sb-group-label { font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--site-muted); }
+#root .app-container.design-theme .sb :is(.sb-link, .sb-section-head, .sb-hist-item) {
+  color: var(--site-ink-soft); background: transparent; border-color: var(--site-rule); border-radius: 0; box-shadow: none; font-size: 14px; font-weight: 400;
+}
+#root .app-container.design-theme .sb :is(.sb-link, .sb-section-head, .sb-hist-item, .sb-tour-btn, .sb-toggle):hover { color: var(--site-ink); background: var(--site-stone); }
+#root .app-container.design-theme .sb :is(.sb-link.is-active, .sb-hist-item.is-active),
+#root .app-container.design-theme .sb:not(.sb--collapsed) .sb-link.is-active {
+  color: var(--site-ink); background: var(--site-stone); box-shadow: inset 3px 0 var(--site-accent); font-weight: 500;
+}
+#root .app-container.design-theme .sb .sb-link.is-active::before { display: none; }
+#root .app-container.design-theme .sb :is(.sb-link-ic, .sb-caret, .sb-toggle, .sb-tour-btn, .sb-tour-ic) { color: var(--site-ink-soft); border-color: var(--site-rule); background: transparent; }
+#root .app-container.design-theme .sb :is(.sb-signin, .sb-signout) {
+  background: transparent; color: var(--site-ink); border: 1px solid var(--site-ink); border-radius: 0;
+  font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+}
+#root .app-container.design-theme .sb :is(.sb-signin, .sb-signout):hover { background: var(--site-accent); color: var(--site-on-accent); border-color: var(--site-accent); }
+#root .app-container.design-theme .sb :is(.sb-user-name, .sb-empty) { color: var(--site-ink-soft); }
+#root .app-container.design-theme .sb-progress-embed,
+#root .app-container.design-theme .sb-progress-embed * {
+  --learn-paper: var(--site-bg); --learn-surface: var(--site-bg); --learn-ink: var(--site-ink);
+  --learn-muted: var(--site-muted); --learn-line: var(--site-rule); --learn-green: var(--site-ink-soft);
+  --night-panel: var(--site-stone); --night-inset: var(--site-bg); --night-line: var(--site-rule);
+  --night-text: var(--site-ink); --night-muted: var(--site-muted); --tealb: var(--site-ink); --teal: var(--site-ink);
+}
+#root .app-container.design-theme .sb .sb-progress-embed { background: var(--site-stone); border: 0; border-radius: 0; box-shadow: none; color: var(--site-ink); }
+#root .app-container.design-theme .sb .sb-progress-embed :is(.my-learning-bar-page, .my-learning-bar-tree, .learning-bar-embed, .learning-bar-embed-scroll, .my-learning-bar-header) { background: transparent; border-color: var(--site-rule); border-radius: 0; box-shadow: none; }
+#root .app-container.design-theme .sb .sb-progress-embed :is(.my-learning-bar-title, .my-learning-bar-title a, .my-learning-bar-title span) {
+  font-family: var(--site-serif); font-size: 19px; font-weight: 600; color: var(--site-ink); -webkit-text-fill-color: currentColor; background: none;
+}
+#root .app-container.design-theme .sb .sb-progress-embed :is(.my-learning-bar-legend, .focs-node__row, .focs-node__range) { color: var(--site-ink-soft); }
+#root .app-container.design-theme .sb .sb-progress-embed .my-learning-bar-dot--learned { background: var(--site-accent); border-color: var(--site-accent); }
+#root .app-container.design-theme .sb .sb-progress-embed .my-learning-bar-dot--not { background: var(--site-bg); border: 1px solid var(--site-rule-strong); }
+#root .app-container.design-theme .sb .sb-progress-embed .my-learning-bar-expand-btn {
+  background: transparent; color: var(--site-ink); border: 1px solid var(--site-rule-strong); border-radius: 0; box-shadow: none;
+  font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none;
+}
+#root .app-container.design-theme .sb .sb-progress-embed :is(a, .my-learning-bar-book-link) {
+  color: var(--site-ink); -webkit-text-fill-color: currentColor; background: transparent; border: 0; border-bottom: 1px solid var(--site-ink); border-radius: 0;
+  font-family: var(--site-serif); font-size: 19px; font-weight: 600; padding: 0;
+}
+#root .app-container.design-theme .sb .sb-progress-embed .focs-node button:not(.focs-node__chevron) { background: transparent; border: 0; box-shadow: none; color: var(--site-ink-soft); }
+#root .app-container.design-theme .sb .sb-progress-embed .focs-node__chevron { background: transparent; border: 0; color: var(--site-muted); }
+
+/* ---------- Top sign-in prompt ---------- */
+#root .app-container.design-theme .auth-prompt { background: var(--site-stone); border-bottom: 1px solid var(--site-rule); color: var(--site-ink); }
+#root .app-container.design-theme .auth-prompt :is(.auth-prompt-text, .auth-prompt-lock, .auth-prompt-close) { color: var(--site-ink-soft); font-family: var(--site-sans); }
+#root .app-container.design-theme .auth-prompt .auth-prompt-signin {
+  background: var(--site-accent); color: var(--site-on-accent); border: 1px solid var(--site-accent); border-radius: 0;
+  font-family: var(--site-sans); font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+}
+
+/* ---------- Learning mode ---------- */
+#root .app-container.design-theme .app-main:is([data-workspace-route="/learning"], [data-workspace-route="/learning-bar"]) .content { background-image: none; }
+#root .app-container.design-theme .content .learning-course-switch { padding-inline: 0; }
+#root .app-container.design-theme .content :is(.learning-input-shell, .learning-reply-status) {
+  background: var(--site-bg); border: 1px solid var(--site-rule-strong); border-radius: 0; box-shadow: none;
+}
+#root .app-container.design-theme .content .chat-example-chip {
+  background: transparent; color: var(--site-ink); border: 0; border-bottom: 1px solid var(--site-rule); border-radius: 0;
+}
+#root .app-container.design-theme .content .chat-example-chip:hover { background: var(--site-stone); }
+#root .app-container.design-theme .content :is(.user-message, .message.user, .chat-bubble--user) { background: var(--site-stone); color: var(--site-ink); border-radius: 0; border: 0; }
+
+/* Learning mode title sits as a page title. */
+#root .app-container.design-theme .content .learning-course-switch label {
+  font-family: var(--site-serif); font-weight: 500; font-size: clamp(40px, 4.6vw, 64px); line-height: 1; letter-spacing: -.01em; color: var(--site-ink);
+}
+#root .app-container.design-theme .content .learning-course-switch select { width: auto; min-width: 220px; }
+#root .app-container.design-theme .content .learning-input-shell .chat-input-text { border: 0; outline: 0; background: transparent; }
+#root .app-container.design-theme .content .learning-input-shell .chat-input-text:focus { outline: 0; border: 0; }
+#root .app-container.design-theme .content .learning-input-shell .input-icon-btn { background: transparent; color: var(--site-ink-soft); border: 0; border-radius: 0; }
+#root .app-container.design-theme .content .learning-input-shell:focus-within { border-color: var(--site-ink); }
+#root .app-container.design-theme .content .learning-input-shell .send-btn,
+#root .app-container.design-theme .content .learning-input-shell .learning-send-btn { background: var(--site-accent); color: var(--site-on-accent); border-radius: 0; border: 0; }
+
+/* Profile language choices and file pickers are secondary choices, not actions. */
+#root .app-container.design-theme .content .profile-page button.profile-locale-option,
+#root .app-container.design-theme .content :is(.autograder-page, .autograder-card) button.autograder-file-choose-btn,
+#root .app-container.design-theme .content .profile-page button.profile-file-choose-btn {
+  background: transparent; color: var(--site-ink); border: 1px solid var(--site-rule-strong); border-radius: 0;
+}
+#root .app-container.design-theme .content .profile-page button.profile-locale-option:hover,
+#root .app-container.design-theme .content :is(.autograder-page, .autograder-card) button.autograder-file-choose-btn:hover,
+#root .app-container.design-theme .content .profile-page button.profile-file-choose-btn:hover { background: var(--site-stone); color: var(--site-ink); border-color: var(--site-ink); }
+#root .app-container.design-theme .content .profile-page button.profile-locale-option--active { border-color: var(--site-accent); box-shadow: inset 0 0 0 1px var(--site-accent); background: var(--site-stone); }
+#root .app-container.design-theme .content .profile-locale-option-label { font-size: 17px; color: var(--site-ink); letter-spacing: 0; text-transform: none; }
+#root .app-container.design-theme .content .profile-locale-option-code { color: var(--site-muted); }
+
+/* ---------- Sign-in modal ---------- */
+#root .app-container.design-theme .signin-modal { background: var(--site-bg); color: var(--site-ink); border-radius: 0; border: 1px solid var(--site-rule); }
+#root .app-container.design-theme .signin-modal :is(h1, h2) { font-family: var(--site-serif); font-weight: 500; color: var(--site-ink); }
+
+/* ---------- Learning progress page ---------- */
+#root .app-container.design-theme .content .my-learning-bar-book-link {
+  font-family: var(--site-serif); font-weight: 500; font-size: inherit; color: var(--site-ink); -webkit-text-fill-color: currentColor; text-decoration: none;
+  background: transparent; border: 0; border-bottom: 1px solid var(--site-ink); border-radius: 0; padding: 0;
+}
+#root .app-container.design-theme .content .my-learning-bar-tree { border: 0; border-top: 1px solid var(--site-rule); border-radius: 0; box-shadow: none; background: transparent; }
+#root .app-container.design-theme .content .my-learning-bar-expand-btn {
+  color: var(--site-ink); background: transparent; border: 0; border-bottom: 1px solid var(--site-ink); border-radius: 0;
+  font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+}
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-dot--learned { background: var(--site-accent); border-color: var(--site-accent); box-shadow: none; }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-dot--not { background: var(--site-bg); border: 1px solid var(--site-rule-strong); box-shadow: none; }
+#root .app-container.design-theme .content .focs-node__chevron { background: transparent; border: 0; color: var(--site-muted); }
+
+/* ---------- Narrow widths ---------- */
+@container (max-width: 740px) {
+  #root .app-container.design-theme .content .pinup-tools .studio-primary-tabs { gap: 24px; }
+}
+@container (max-width: 530px) {
+  #root .app-container.design-theme .content .pinup-study { width: 100%; justify-self: stretch; margin: 0 0 24px; }
+  #root .app-container.design-theme .content .pinup-study img { height: 200px; }
+  #root .app-container.design-theme .content .pinup-title { width: 100%; padding: 0; }
+}
+
+/* Leftover cool-blue rules from the dark theme. */
+#root .app-container.design-theme .content :is(details, hr, .studio-ai-availability *) { border-color: var(--site-rule); }
+
+/* ---------- Architecture topics checklist (ArchitectureProgress) ---------- */
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > header strong {
+  display: block; font-family: var(--site-serif); font-weight: 500; color: var(--site-ink); letter-spacing: -.01em; line-height: 1.05;
+}
+#root .app-container.design-theme .content .my-learning-bar-page:not(.my-learning-bar-page--embed) > header strong { font-size: clamp(40px, 4.6vw, 64px); margin-bottom: 16px; }
+#root .app-container.design-theme .sb .my-learning-bar-page > header strong { font-size: 21px; margin-bottom: 4px; }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > header p { color: var(--site-ink-soft); margin: 0; }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > header small {
+  display: block; color: var(--site-muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin-top: 4px;
+}
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > ul.focs-node { list-style: none; padding: 0; margin: 16px 0; border: 0; }
+#root .app-container.design-theme .content .my-learning-bar-page > ul.focs-node > li { border-bottom: 1px solid var(--site-rule); }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page .focs-node__row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+#root .app-container.design-theme .content .my-learning-bar-page .focs-node__row { padding: 14px 0; }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page .focs-node__row input[type=checkbox] { margin: 0; width: 16px; height: 16px; flex: none; accent-color: var(--site-accent); }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page .focs-node__row :is(a, .focs-node__label) {
+  color: var(--site-ink); text-decoration: none; background: transparent; border: 0; padding: 0; text-align: left; font-size: 15px;
+}
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page .focs-node__row :is(a, .focs-node__label):hover { color: var(--site-accent); }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > a {
+  color: var(--site-accent); text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+  border-bottom: 1px solid currentColor; padding-bottom: 2px;
+}

@@ -1,4 +1,4 @@
-import focsTreeBundled from "./data/focsTree.json";
+const architectureTree = {};
 import { apiUrl } from "./apiBase";
 
 /** Bundled outline roots (same shape as FOCS tree JSON). */
@@ -17,7 +17,7 @@ export function invalidateTextbookCatalogSync(): void {
 }
 
 export const BUILTIN_TEXTBOOK_OPTIONS: { id: string; linkLabel: string }[] = [
-  { id: "focs", linkLabel: "FCOS" },
+  { id: "architecture", linkLabel: "Architecture" },
 ];
 
 const USER_BOOK_ID_RE = /^user_[A-Za-z0-9_-]{4,64}$/;
@@ -29,7 +29,7 @@ export function isValidUploadedTextbookId(id: string): boolean {
 function dedupeCatalogById(items: { id: string; linkLabel: string }[]): { id: string; linkLabel: string }[] {
   const map = new Map<string, string>();
   for (const row of items) {
-    if (!row.id || row.id === "focs" || !isValidUploadedTextbookId(row.id)) continue;
+    if (!row.id || row.id === "architecture" || !isValidUploadedTextbookId(row.id)) continue;
     map.set(row.id, row.linkLabel || row.id);
   }
   return Array.from(map.entries()).map(([id, linkLabel]) => ({ id, linkLabel }));
@@ -92,7 +92,7 @@ export async function fetchTextbookOptionsFromServer(token: string): Promise<{ i
   if (myGen !== textbookCatalogSyncGeneration) throw new Error("aborted");
   const items = dedupeCatalogById(
     (Array.isArray(data?.textbooks) ? data.textbooks : [])
-      .filter((x) => x?.id && x.id !== "focs" && isValidUploadedTextbookId(x.id))
+      .filter((x) => x?.id && x.id !== "architecture" && isValidUploadedTextbookId(x.id))
       .map((x) => ({ id: x.id, linkLabel: x.label || x.id }))
   );
   purgeLegacyTextbookLocalStorage();
@@ -119,28 +119,28 @@ export function writeCatalogAndTree(id: string, linkLabel: string, tree: Textboo
 export function readSelectedTextbookId(): string {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw || raw.length === 0) return "focs";
-    if (raw === "focs") return "focs";
+    if (!raw || raw.length === 0) return "architecture";
+    if (raw === "architecture") return "architecture";
     if (!isValidUploadedTextbookId(raw)) {
       localStorage.removeItem(STORAGE_KEY);
-      return "focs";
+      return "architecture";
     }
     if (serverUploadsLoaded && !lastServerIdSet.has(raw)) {
-      localStorage.setItem(STORAGE_KEY, "focs");
+      localStorage.setItem(STORAGE_KEY, "architecture");
       queueMicrotask(() =>
-        window.dispatchEvent(new CustomEvent("ai-tutor-textbook-changed", { detail: { id: "focs" } }))
+        window.dispatchEvent(new CustomEvent("ai-tutor-textbook-changed", { detail: { id: "architecture" } }))
       );
-      return "focs";
+      return "architecture";
     }
     return raw;
   } catch {
     /* ignore */
   }
-  return "focs";
+  return "architecture";
 }
 
 export function writeSelectedTextbookId(id: string): void {
-  const safe = id === "focs" || isValidUploadedTextbookId(id) ? id : "focs";
+  const safe = id === "architecture" || isValidUploadedTextbookId(id) ? id : "architecture";
   try {
     localStorage.setItem(STORAGE_KEY, safe);
     window.dispatchEvent(new CustomEvent("ai-tutor-textbook-changed", { detail: { id: safe } }));
@@ -152,13 +152,13 @@ export function writeSelectedTextbookId(id: string): void {
 export function reconcileSelectedTextbookWithCatalog(): void {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw || raw === "focs") return;
+    if (!raw || raw === "architecture") return;
     if (!isValidUploadedTextbookId(raw)) {
-      writeSelectedTextbookId("focs");
+      writeSelectedTextbookId("architecture");
       return;
     }
     if (serverUploadsLoaded && !lastServerIdSet.has(raw)) {
-      writeSelectedTextbookId("focs");
+      writeSelectedTextbookId("architecture");
     }
   } catch {
     /* ignore */
@@ -187,7 +187,7 @@ export function clearAllUploadedTextbooksFromBrowser(): void {
   lastServerIdSet.clear();
   serverUploadsLoaded = true;
   purgeLegacyTextbookLocalStorage();
-  writeSelectedTextbookId("focs");
+  writeSelectedTextbookId("architecture");
   window.dispatchEvent(
     new CustomEvent("ai-tutor-textbook-changed", { detail: { id: readSelectedTextbookId() } })
   );
@@ -195,7 +195,7 @@ export function clearAllUploadedTextbooksFromBrowser(): void {
 
 /** FCOS from bundle; user books from session cache (filled by fetchTree / writeCatalogAndTree). */
 export function getTextbookTree(id: string): TextbookTreeRoot {
-  if (id === "focs") return focsTreeBundled as TextbookTreeRoot;
+  if (id === "architecture") return architectureTree as TextbookTreeRoot;
   return sessionTreeCache.get(id) ?? {};
 }
 
@@ -204,7 +204,7 @@ export async function fetchTextbookTreeForId(
   token: string | null | undefined,
   id: string
 ): Promise<TextbookTreeRoot> {
-  if (id === "focs") return focsTreeBundled as TextbookTreeRoot;
+  if (id === "architecture") return architectureTree as TextbookTreeRoot;
   if (!isValidUploadedTextbookId(id)) return {};
   if (sessionTreeCache.has(id)) return sessionTreeCache.get(id)!;
   if (!token) return {};
@@ -269,10 +269,10 @@ export function resetServerTextbookSessionForLogout(): void {
   sessionTreeCache.clear();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw && raw !== "focs" && isValidUploadedTextbookId(raw)) {
-      localStorage.setItem(STORAGE_KEY, "focs");
+    if (raw && raw !== "architecture" && isValidUploadedTextbookId(raw)) {
+      localStorage.setItem(STORAGE_KEY, "architecture");
       queueMicrotask(() =>
-        window.dispatchEvent(new CustomEvent("ai-tutor-textbook-changed", { detail: { id: "focs" } }))
+        window.dispatchEvent(new CustomEvent("ai-tutor-textbook-changed", { detail: { id: "architecture" } }))
       );
     }
   } catch {

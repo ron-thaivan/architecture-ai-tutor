@@ -1,12 +1,10 @@
 import { useRef, useState } from "react";
-import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter as Router, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { API_BASE, apiBlockedByMixedContent } from "./apiBase";
 import Home from "./Home";
-import AutoGrader from "./AutoGrader";
 import LearningMode from "./LearningMode";
 import MyLearningBar from "./MyLearningBar";
 import UserProfile from "./UserProfile";
-import Grades from "./Grades";
 import StudioBrainstorm from "./StudioBrainstorm";
 import SignInModal from "./SignInModal";
 import Sidebar from "./components/Sidebar";
@@ -24,6 +22,8 @@ import "./WorkspaceMotion.css";
 import "./PinupBoard.css";
 import "./StudySketchbook.css";
 import "./DeskSheets.css";
+import "./TabTypography.css";
+import "./SiteTheme.css";
 
 function AppShell() {
   const showDeployWarning = apiBlockedByMixedContent();
@@ -73,11 +73,11 @@ function AppShell() {
         <div className="content" ref={contentRef}>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/autograder" element={<AutoGrader />} />
+            <Route path="/autograder" element={<Navigate to="/studio" replace />} />
             <Route path="/learning" element={<LearningMode />} />
             <Route path="/learning-bar" element={<MyLearningBar />} />
             <Route path="/profile" element={<UserProfile />} />
-            <Route path="/grades" element={<Grades />} />
+            <Route path="/grades" element={<Navigate to="/studio" replace />} />
             <Route path="/studio" element={loading ? <p>Loading studio…</p> : <StudioBrainstorm key={user?.uid || "guest"} ownerId={user?.uid || "guest"} />} />
           </Routes>
         </div>

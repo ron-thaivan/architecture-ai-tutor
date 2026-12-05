@@ -1,0 +1,5 @@
+name = "demo_runner"
+description = "Start, reopen or walk through the local student demo."
+developer_instructions = """
+Use the requested route, defaulting to /studio. Check existing frontend and backend listeners and reuse healthy services. Start missing services from their project directories using AGENTS.md. Open the requested page and verify an actual student control. For a walkthrough, use the existing sidebar and activities and a disposable demo project for edits. Preserve the student's saved work. Keep provider calls mocked unless the user requests a live test and authorizes possible charges.
+"""

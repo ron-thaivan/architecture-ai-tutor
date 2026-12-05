@@ -58,7 +58,7 @@ export default function Home() {
     <div className="ph-shell">
       <nav className="ph-nav" aria-label="Home navigation">
         <Link to="/" className="ph-brand"><span className="ph-brand-symbol" aria-hidden="true">↗</span> AI TUTOR<span className="ph-brand-caption">DESIGN STUDIO</span></Link>
-        <div className="ph-nav-links"><Link to="/studio">Workspace</Link><Link to="/learning">Learning</Link></div>
+        <div className="ph-nav-links"><Link to="/studio">Workspace</Link><Link to="/learning">Chat with a Tutor</Link></div>
         {user ? <Link className="ph-nav-account" to="/profile">My profile <span aria-hidden="true">↗</span></Link> : <button className="ph-nav-account" disabled={loading} onClick={() => setShowSignIn(true)}>Sign in <span aria-hidden="true">↗</span></button>}
       </nav>
 
@@ -72,7 +72,7 @@ export default function Home() {
           <div className="ph-floating ph-palette"><span className="ph-palette-title">A study in possibilities</span><div className="ph-swatches" aria-hidden="true"><i /><i /><i /><i /></div><span className="ph-palette-foot">SPACE. LIGHT. FORM.</span></div>
           <h1 id="ph-title">Design.</h1>
         </div>
-        <div className="ph-hero-bottom"><p>Start with a question.<br /><strong>See where it takes you.</strong></p><div className="ph-actions"><Link to="/studio" className="ph-button ph-button--light">Enter the studio <span aria-hidden="true">↗</span></Link><Link to="/learning" className="ph-text-link">{user ? "Continue learning" : "Explore Learning Mode"} <span aria-hidden="true">→</span></Link></div></div>
+        <div className="ph-hero-bottom"><p>Start with a question.<br /><strong>See where it takes you.</strong></p><div className="ph-actions"><Link to="/studio" className="ph-button ph-button--light">Enter the studio <span aria-hidden="true">↗</span></Link><Link to="/learning" className="ph-text-link">{user ? "Continue learning" : "Chat with a Tutor"} <span aria-hidden="true">→</span></Link></div></div>
         {!loading && user && <p className="ph-account-note">Welcome back, {user.isAnonymous ? "Guest" : user.displayName || user.email}.</p>}
       </section>
 
@@ -80,9 +80,8 @@ export default function Home() {
         <div className="ph-section-heading"><span className="ph-eyebrow">THE WORKSPACE / 01</span><h2 id="ph-tools-title">Your process.<br />Room to grow.</h2><p>A place to collect ideas,<br />build understanding, and keep moving.</p></div>
         <div className="ph-tool-grid">
           <Link to="/studio" className="ph-tool ph-tool--studio"><span className="ph-tool-number">01 / CREATE</span><span className="ph-tool-arrow" aria-hidden="true">↗</span><h3>Studio<br />Brainstorm</h3><p>Bring your brief. Explore concepts, references, and your next design move.</p><span className="ph-tool-go">Open studio</span></Link>
-          <Link to="/learning" className="ph-tool"><span className="ph-tool-number">02 / DISCOVER</span><span className="ph-tool-arrow" aria-hidden="true">↗</span><h3>Learning<br />Mode</h3><p>Ask a question, work through a topic, and develop your understanding.</p><span className="ph-tool-go">Start learning</span></Link>
-          <Link to="/autograder" className="ph-tool"><span className="ph-tool-number">03 / REVIEW</span><span className="ph-tool-arrow" aria-hidden="true">↗</span><h3>Auto<br />Grader</h3><p>Upload a question and answer PDF for structured feedback on your work.</p><span className="ph-tool-go">Review a paper</span></Link>
-          <Link to="/profile" className="ph-tool"><span className="ph-tool-number">04 / ORGANIZE</span><span className="ph-tool-arrow" aria-hidden="true">↗</span><h3>Your<br />Profile</h3><p>Your textbooks, appearance, and account settings, together in one place.</p><span className="ph-tool-go">Open profile</span></Link>
+          <Link to="/learning" className="ph-tool"><span className="ph-tool-number">02 / DISCOVER</span><span className="ph-tool-arrow" aria-hidden="true">↗</span><h3>Chat with a Tutor</h3><p>Ask a question, work through a topic, and develop your understanding.</p><span className="ph-tool-go">Start learning</span></Link>
+          <Link to="/profile" className="ph-tool"><span className="ph-tool-number">03 / ORGANIZE</span><span className="ph-tool-arrow" aria-hidden="true">↗</span><h3>Your<br />Profile</h3><p>Your textbooks, appearance, and account settings, together in one place.</p><span className="ph-tool-go">Open profile</span></Link>
         </div>
       </section>
 
