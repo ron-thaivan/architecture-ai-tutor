@@ -97,7 +97,7 @@ components:
 
 **Creative North Star: "The Quiet Gallery"**
 
-The site reads like an architect's monograph laid out for student work: big thin capitals, wide margins, photographs of clay and timber study models, and pages that unfold as you scroll. A warm taupe frame (home page, sidebar, footer) holds cream working pages, so the tools feel like rooms inside one building. The reference is Squarespace's Selene template, applied to a working app.
+The site reads like an architect's monograph laid out for student work: big thin capitals, wide margins, photographs of timber and plaster study models, and pages that unfold as you scroll. A warm taupe frame (home page, sidebar, footer) holds cream working pages, so the tools feel like rooms inside one building. The reference is Squarespace's Selene template, applied to a working app.
 
 It refuses the SaaS dashboard: no tinted cards, no icon tiles, no coloured badges, no accent hue. Emphasis comes from scale, weight, italic and the espresso ink.
 
@@ -193,7 +193,7 @@ Content already on screen at load animates once. Content added by a click never 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** use real photographs of study models for imagery. The shipped set (`board-pavilion.webp`, `model-vault.png`, `model-screen.png`, `model-terrace.png`) is in the repository's own history (commits 631d9ea and 9820343).
+- **Do** use photographic images of study models in warm light. `board-pavilion.webp` is from the repository's own history (commit 631d9ea); `model-vault.webp`, `model-screen.webp` and `model-terrace.webp` were generated with Figma AI (gpt-image-2.5-flare) to match it.
 - **Do** mark new below-the-fold content with `data-reveal` (or `data-reveal="clip"` for photographs) instead of writing new entrance animations.
 - **Do** keep text on taupe at cream (5.33:1) or cream-soft (4.58:1).
 
