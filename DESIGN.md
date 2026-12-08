@@ -193,7 +193,7 @@ Content already on screen at load animates once. Content added by a click never 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** use photographic images of study models in warm light. `board-pavilion.webp`, `model-vault.webp`, `model-screen.webp` and `model-terrace.webp` were generated as one set with Figma AI (gpt-image-2.5-flare): handmade timber and plaster models on a studio desk in late-afternoon window light.
+- **Do** use photographic images of study models in warm light. `board-pavilion.webp`, `model-vault.webp`, `model-screen.webp` and `model-terrace.webp` were generated as one set with Figma AI (gpt-image-2.5-sunburst), prompted as unedited documentary studio photographs: handmade basswood, museum board and plaster models on a worn worktable in soft late-afternoon window light.
 - **Do** mark new below-the-fold content with `data-reveal` (or `data-reveal="clip"` for photographs) instead of writing new entrance animations.
 - **Do** keep text on taupe at cream (5.33:1) or cream-soft (4.58:1).
 

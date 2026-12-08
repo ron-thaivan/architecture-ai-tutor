@@ -26,7 +26,7 @@ const tools = [
     text: "Your textbooks, appearance, and account settings, together in one place.",
     action: "Open profile",
     image: "/model-terrace.webp",
-    alt: "Study model of a stepped terrace building with a pergola and tree on top",
+    alt: "Museum board study model of a stepped terrace building with a pergola and tree on top",
   },
 ];
 
