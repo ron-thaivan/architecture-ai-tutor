@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "title": "Design System: AI Tutor",
+  "extensions": {
+    "colorMeta": {
+      "espresso-ink": { "role": "primary", "displayName": "Espresso Ink", "canonical": "#2a2622", "tonalRamp": ["#151311", "#2a2622", "#48423b", "#6b635a", "#8f867a", "#b8afa1", "#ddd6c9", "#f6f3ec"] },
+      "frame-taupe": { "role": "neutral", "displayName": "Frame Taupe", "canonical": "#6b635a", "tonalRamp": ["#2a2622", "#48423b", "#5d564e", "#6b635a", "#8f867a", "#b8afa1", "#e2dbcd", "#f6f3ec"] },
+      "page-cream": { "role": "neutral", "displayName": "Page Cream", "canonical": "#f6f3ec", "tonalRamp": ["#b8afa1", "#ddd6c9", "#e2dbcd", "#ece6da", "#f6f3ec", "#fbf9f5", "#fdfcfa", "#ffffff"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Home headline only, uppercase, one italic phrase." },
+      "headline": { "displayName": "Page title", "purpose": "Working-page titles, uppercase." },
+      "title": { "displayName": "Section title", "purpose": "Card and section headings on working pages." },
+      "body": { "displayName": "Body", "purpose": "Everything people read." },
+      "label": { "displayName": "Label", "purpose": "Buttons, nav links, tabs; uppercase and tracked." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ease-reveal", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Scroll reveals: text rise 900-1100ms, line rise 1200ms, photo settle 1700ms." },
+      { "name": "ease-unclip", "value": "cubic-bezier(0.77, 0, 0.175, 1)", "purpose": "Photograph unclip, 1300ms." },
+      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Hover and press feedback, 150-200ms." },
+      { "name": "reveal-stagger", "value": "90ms", "purpose": "Delay between items entering together, at most 5 steps." }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "600px" },
+      { "name": "tablet", "value": "900px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action on cream pages.",
+      "html": "<button class=\"ds-btn-primary\">Continue</button>",
+      "css": ".ds-btn-primary { min-height: 48px; padding: 0 30px; border-radius: 999px; border: 1px solid #2a2622; background: #2a2622; color: #f6f3ec; font: 500 12px/1 'Hanken Grotesk', Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; transition: background-color 150ms ease, color 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-primary:hover { background: transparent; color: #2a2622; } .ds-btn-primary:active { transform: scale(.97); } .ds-btn-primary:focus-visible { outline: 2px solid #2a2622; outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined pill for secondary actions.",
+      "html": "<button class=\"ds-btn-secondary\">Choose file</button>",
+      "css": ".ds-btn-secondary { min-height: 44px; padding: 0 26px; border-radius: 999px; border: 1px solid #2a2622; background: transparent; color: #2a2622; font: 500 12px/1 'Hanken Grotesk', Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-btn-secondary:hover { background: #2a2622; color: #f6f3ec; } .ds-btn-secondary:focus-visible { outline: 2px solid #2a2622; outline-offset: 3px; }"
+    },
+    {
+      "name": "Button on Taupe",
+      "kind": "button",
+      "refersTo": "button-on-taupe",
+      "description": "Primary action on the taupe home page.",
+      "html": "<div class=\"ds-taupe\"><a class=\"ds-btn-taupe\" href=\"#\">Enter the studio</a></div>",
+      "css": ".ds-taupe { background: #6b635a; padding: 32px; } .ds-btn-taupe { display: inline-flex; align-items: center; min-height: 48px; padding: 0 30px; border-radius: 999px; border: 1px solid #f6f3ec; background: #f6f3ec; color: #2a2622; font: 500 12px/1 'Hanken Grotesk', Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; transition: background-color 150ms ease, color 150ms ease; } .ds-btn-taupe:hover { background: transparent; color: #f6f3ec; } .ds-btn-taupe:focus-visible { outline: 2px solid #f6f3ec; outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Square field on the lighter field colour.",
+      "html": "<label class=\"ds-field\"><span>Project name</span><input placeholder=\"e.g. Community pavilion\"></label>",
+      "css": ".ds-field { display: grid; gap: 8px; font: 500 13px/1.4 'Hanken Grotesk', Arial, sans-serif; color: #2a2622; } .ds-field input { height: 48px; padding: 0 16px; border: 1px solid #ddd6c9; border-radius: 0; background: #fbf9f5; color: #2a2622; caret-color: #2a2622; font: 400 15px/1 'Hanken Grotesk', Arial, sans-serif; } .ds-field input:hover { border-color: #b8afa1; } .ds-field input:focus-visible { outline: none; border-color: #2a2622; }"
+    },
+    {
+      "name": "Sidebar",
+      "kind": "nav",
+      "refersTo": "sidebar",
+      "description": "Taupe frame with cream text and an active item on taupe-deep.",
+      "html": "<nav class=\"ds-side\"><p class=\"ds-side-brand\">AI Tutor</p><p class=\"ds-side-group\">Workspace</p><a class=\"is-active\" href=\"#\">Studio Brainstorm</a><p class=\"ds-side-group\">Study</p><a href=\"#\">Chat with a Tutor</a><a href=\"#\">Learning Progress</a></nav>",
+      "css": ".ds-side { width: 240px; padding: 20px 12px; background: #6b635a; color: #f6f3ec; display: grid; gap: 4px; font: 400 14px/1.4 'Hanken Grotesk', Arial, sans-serif; } .ds-side-brand { font: 300 20px/1 'Spectral', Georgia, serif; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 16px; } .ds-side-group { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #e8e2d6; margin: 12px 4px 4px; } .ds-side a { color: #f6f3ec; text-decoration: none; padding: 10px 12px; border-bottom: 1px solid rgba(246,243,236,.16); } .ds-side a:hover { background: rgba(246,243,236,.08); } .ds-side a.is-active { background: #5d564e; }"
+    },
+    {
+      "name": "Page Title",
+      "kind": "custom",
+      "description": "Thin Spectral capitals for working-page titles.",
+      "html": "<h1 class=\"ds-title\">Chat with a Tutor</h1>",
+      "css": ".ds-title { margin: 0; font: 200 clamp(44px, 5.8vw, 96px)/.95 'Spectral', Georgia, serif; letter-spacing: -.01em; text-transform: uppercase; color: #2a2622; text-wrap: balance; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Gallery",
+    "overview": "The site reads like an architect's monograph laid out for student work: big thin capitals, wide margins, photographs of clay and timber study models, and pages that unfold as you scroll. A warm taupe frame (home page, sidebar, footer) holds cream working pages, so the tools feel like rooms inside one building. The reference is Squarespace's Selene template, applied to a working app.\n\nIt refuses the SaaS dashboard: no tinted cards, no icon tiles, no coloured badges, no accent hue. Emphasis comes from scale, weight, italic and the espresso ink.",
+    "keyCharacteristics": [
+      "Monochrome warm palette in three bands: taupe frame, cream page, espresso close.",
+      "Spectral ExtraLight capitals for display; Hanken Grotesk for everything a person reads or presses.",
+      "Pill buttons and hairline rules; square-cornered photographs.",
+      "Scroll-driven reveals: text rises, photographs unclip, the hero headline lifts line by line."
+    ],
+    "rules": [
+      { "name": "The No Accent Rule", "body": "There is no brand hue. A new state is expressed with ink, weight, an underline or a stone fill, never a colour.", "section": "colors" },
+      { "name": "The Token Flip Rule", "body": "Taupe surfaces redefine the same --site-* tokens to cream-on-taupe instead of adding new colours, so every component works in both frames.", "section": "colors" },
+      { "name": "The One Italic Rule", "body": "A display line gets at most one italic phrase, which carries the emphasis.", "section": "typography" },
+      { "name": "The Spectral-For-Display Rule", "body": "Headings on .content must out-rank the legacy DM Sans heading rule in DesignTheme.css. A heading that renders in DM Sans is a bug.", "section": "typography" },
+      { "name": "The Flat Gallery Rule", "body": "No box shadows on cards, panels or buttons. Separate with space, a rule or a tonal band.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use real photographs of study models for imagery. The shipped set (board-pavilion.webp, model-vault.png, model-screen.png, model-terrace.png) is in the repository's own history (commits 631d9ea and 9820343).",
+      "Do mark new below-the-fold content with data-reveal (or data-reveal=\"clip\" for photographs) instead of writing new entrance animations.",
+      "Do keep text on taupe at cream (5.33:1) or cream-soft (4.58:1)."
+    ],
+    "donts": [
+      "Don't add an accent colour, gradient, glass or shadow.",
+      "Don't put an eyebrow or kicker label above a heading. The sidebar or the heading names the page.",
+      "Don't put captions under images.",
+      "Don't parallax or scale text; only photographs move with the scroll."
+    ]
+  }
+}

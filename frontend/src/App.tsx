@@ -23,6 +23,7 @@ import "./PinupBoard.css";
 import "./StudySketchbook.css";
 import "./DeskSheets.css";
 import "./TabTypography.css";
+import "./Fonts.css";
 import "./SiteTheme.css";
 
 function AppShell() {
