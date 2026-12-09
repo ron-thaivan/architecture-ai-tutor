@@ -21,7 +21,7 @@ typography:
     fontFamily: "Newsreader, Georgia, serif"
     fontSize: "clamp(56px, 11.6vw, 210px)"
     fontWeight: 500
-    lineHeight: 0.9
+    lineHeight: 0.86
     letterSpacing: "-0.02em"
   headline:
     fontFamily: "Spectral, Georgia, serif"
@@ -103,7 +103,7 @@ It refuses the SaaS dashboard: no tinted cards, no icon tiles, no coloured badge
 
 **Key Characteristics:**
 - Monochrome warm palette in three bands: taupe frame, cream page, espresso close.
-- A Newsreader Medium headline on the home page only; Spectral ExtraLight capitals for every other display line; Hanken Grotesk for everything a person reads or presses.
+- A Newsreader Medium Italic headline on the home page only; Spectral ExtraLight capitals for every other display line; Hanken Grotesk for everything a person reads or presses.
 - Pill buttons and hairline rules; square-cornered photographs.
 - Scroll-driven reveals: text rises, photographs unclip, the hero headline lifts line by line.
 
@@ -131,21 +131,21 @@ A monochrome warm palette with no accent hue; ink carries every emphasis.
 
 ## Typography
 
-**Headline Font:** Newsreader (with Georgia), self-hosted as a static cut at weight 500 and its display optical size (72), roman and italic
+**Headline Font:** Newsreader (with Georgia), self-hosted as a static italic cut at weight 500 and its display optical size (72)
 **Display Font:** Spectral (with Georgia), self-hosted at weights 200 and 300 with italics
 **Body Font:** Hanken Grotesk (with Helvetica Neue, Arial), self-hosted variable 100–900
 
 **Character:** The home headline is a sturdy editorial serif at medium weight, with wedge serifs and ball terminals and a full-bodied italic, so it reads as the site's one signature line without going thin. A thin book serif in capitals carries every other heading, and a calm grotesk handles everything functional.
 
 ### Hierarchy
-- **Display** (Newsreader 500, clamp(56px, 11.6vw, 210px), 0.9; 15vw under 600px): the home headline only. Roman capitals, with the middle phrase in lower-case swash italic. The lines step down the page: the first sits flush left, the italic is indented 0.9em, and the last is flush right. The italic line's descenders hang into the gap beside the last line, and the hero copy sits below it on the left.
+- **Display** (Newsreader 500 italic, clamp(56px, 11.6vw, 210px), 0.86; 15vw and 0.96 under 600px): the home headline only, set wholly in sentence-case italic ("A space / for your / next idea."). The lines step down the page in a diagonal: flush left, indented 2em (1.2em on phones) so the "f" clears the "p" in "space", then flush right. Each line mask is taller than its line box so ascenders and descenders stay whole. The hero copy sits below on the left.
 - **Headline** (200, clamp(44px, 5.8vw, 96px), 0.95): page titles (Your project board, Chat with a Tutor, My profile), uppercase. Drops to clamp(26px, 8.4vw, 44px) under 600px so long words never break.
 - **Title** (300, clamp(30px, 3vw, 46px), 1.05): card and section headings on working pages, sentence case.
 - **Body** (400, 15.5px, 1.7): working-page text; 17–22px on the home page.
 - **Label** (500, 12px, 0.16em, uppercase): buttons, nav links and tabs.
 
 ### Named Rules
-**The One Italic Rule.** A display line gets at most one italic phrase, which carries the emphasis.
+**The One Italic Rule.** A display line gets at most one italic phrase, which carries the emphasis. The home headline is the exception: it is italic throughout.
 
 **The One Signature Rule.** Newsreader is for the home headline alone. Everything else stays Spectral, so the headline keeps standing apart.
 
