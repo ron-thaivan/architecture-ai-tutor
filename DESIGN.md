@@ -18,11 +18,11 @@ colors:
   selection: "#ddd3c3"
 typography:
   display:
-    fontFamily: "Hanken Grotesk, Helvetica Neue, Arial, sans-serif"
-    fontSize: "clamp(56px, 10vw, 180px)"
-    fontWeight: 500
-    lineHeight: 0.92
-    letterSpacing: "-0.05em"
+    fontFamily: "Cormorant, Georgia, serif"
+    fontSize: "clamp(48px, 8.6vw, 156px)"
+    fontWeight: 400
+    lineHeight: 0.9
+    letterSpacing: "normal"
   headline:
     fontFamily: "Spectral, Georgia, serif"
     fontSize: "clamp(44px, 5.8vw, 96px)"
@@ -103,7 +103,7 @@ It refuses the SaaS dashboard: no tinted cards, no icon tiles, no coloured badge
 
 **Key Characteristics:**
 - Monochrome warm palette in three bands: taupe frame, cream page, espresso close.
-- A tightly tracked Hanken Grotesk headline on the home hero; Spectral ExtraLight capitals for every other display line; Hanken Grotesk for everything a person reads or presses.
+- A Cormorant capitals headline on the home hero, set like the Selene demo; Spectral ExtraLight capitals for every other display line; Hanken Grotesk for everything a person reads or presses.
 - Pill buttons and hairline rules; square-cornered photographs.
 - Scroll-driven reveals: text rises, photographs unclip, the hero headline lifts line by line.
 
@@ -131,13 +131,14 @@ A monochrome warm palette with no accent hue; ink carries every emphasis.
 
 ## Typography
 
+**Headline Font:** Cormorant (with Georgia), self-hosted as a static weight-400 cut, roman and italic
 **Display Font:** Spectral (with Georgia), self-hosted at weights 200 and 300 with italics
 **Body Font:** Hanken Grotesk (with Helvetica Neue, Arial), self-hosted variable 100–900
 
-**Character:** The home headline is the grotesk at display size, medium weight and tightly tracked, so the first thing on the site reads plain and architectural. A thin book serif set in capitals carries every other heading, and the same grotesk handles everything functional.
+**Character:** The home headline follows the Selene template's title: elegant high-contrast serif capitals with one italic line. Selene uses IvyPresto Display Thin, an Adobe font that can't be bundled; Cormorant Regular is the closest free match without hairline strokes. A thin book serif set in capitals carries every other heading, and a calm grotesk handles everything functional.
 
 ### Hierarchy
-- **Display** (Hanken Grotesk 500, clamp(56px, 10vw, 180px), 0.92, -0.05em; min(17vw, 80px) under 600px): the home headline only. Sentence case, stacked flush left on three lines ("A space / for your / next idea."), with "for your" at weight 300 instead of italic. The first two line masks are deepened so the p and y descenders stay whole.
+- **Display** (Cormorant 400, clamp(48px, 8.6vw, 156px), 0.9; 16.4vw under 600px): the home headline only, copied from the Selene demo's "ELEVATED / *SPATIAL* / DESIGN". Capitals on three flush-left lines ("A SPACE / *FOR YOUR* / NEXT IDEA."), with the middle line in italic capitals. It sits close under the nav, with the hero's top padding at clamp(4px, 0.6vw, 12px).
 - **Headline** (200, clamp(44px, 5.8vw, 96px), 0.95): page titles (Your project board, Chat with a Tutor, My profile), uppercase. Drops to clamp(26px, 8.4vw, 44px) under 600px so long words never break.
 - **Title** (300, clamp(30px, 3vw, 46px), 1.05): card and section headings on working pages, sentence case.
 - **Body** (400, 15.5px, 1.7): working-page text; 17–22px on the home page.

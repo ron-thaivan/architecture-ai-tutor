@@ -12,6 +12,7 @@
   --hm-ghost: #8f867a;
   --hm-gutter: clamp(20px, 4vw, 64px);
   --hm-serif: 'Spectral', Georgia, serif;
+  --hm-display: 'Cormorant', Georgia, serif;
   --hm-sans: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
   --hm-ease: cubic-bezier(0.23, 1, 0.32, 1);
   box-sizing: border-box;
@@ -88,19 +89,16 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 24px;
-  padding: clamp(24px, 3vw, 48px) var(--hm-gutter) clamp(48px, 5vw, 80px);
+  padding: clamp(4px, .6vw, 12px) var(--hm-gutter) clamp(48px, 5vw, 80px);
 }
 .hm-title {
   grid-column: 1 / -1;
-  font: 500 clamp(56px, 10vw, 180px)/.92 var(--hm-sans);
-  letter-spacing: -.05em;
+  font: 400 clamp(48px, 8.6vw, 156px)/.9 var(--hm-display);
+  text-transform: uppercase;
   color: var(--hm-cream);
 }
-.hm-title em { font-style: normal; font-weight: 300; }
 .hm-line { display: block; overflow: hidden; padding-bottom: .04em; }
 .hm-line > * { display: inline-block; }
-/* The p and y descend below the tight line box; deepen those masks and give the room back. */
-.hm-title .hm-line:not(:last-child) { padding-bottom: .12em; margin-bottom: -.08em; }
 .hm-hero-copy {
   grid-column: 1 / span 5;
   margin-top: clamp(28px, 3vw, 48px);
@@ -213,7 +211,7 @@
   .hm-hero-copy, .hm-intro-text { grid-column: 1 / -1; }
   .hm-tool .hm-tool-text,
   .hm-tool:nth-child(even) .hm-tool-text { grid-column: 1 / -1; }
-  .hm-title { font-size: min(17vw, 80px); }
+  .hm-title { font-size: 16.4vw; }
   .hm-actions .hm-button { width: 100%; }
   .hm-feature-frame { height: auto; aspect-ratio: 4 / 5; }
 }
