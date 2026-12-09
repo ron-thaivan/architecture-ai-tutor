@@ -12,7 +12,7 @@
   --hm-ghost: #8f867a;
   --hm-gutter: clamp(20px, 4vw, 64px);
   --hm-serif: 'Spectral', Georgia, serif;
-  --hm-display: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif;
+  --hm-display: 'Newsreader', Georgia, serif;
   --hm-sans: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
   --hm-ease: cubic-bezier(0.23, 1, 0.32, 1);
   box-sizing: border-box;
@@ -93,15 +93,17 @@
 }
 .hm-title {
   grid-column: 1 / -1;
-  font: 400 clamp(56px, 11.6vw, 210px)/.9 var(--hm-display);
-  font-optical-sizing: auto;
-  letter-spacing: -.012em;
+  font: 500 clamp(56px, 11.6vw, 210px)/.9 var(--hm-display);
+  letter-spacing: -.02em;
   text-transform: uppercase;
   color: var(--hm-cream);
 }
 .hm-title em { text-transform: none; letter-spacing: -.02em; }
 .hm-line { display: block; overflow: hidden; padding-bottom: .04em; }
 .hm-line > * { display: inline-block; }
+/* Newsreader's capitals rise above the tight line box, so each mask grows upward without moving its line.
+   After the italic line its larger negative margin wins the collapse, which leaves room for the y tail. */
+.hm-title .hm-line { padding-top: .12em; margin-top: -.12em; }
 /* The italic line keeps its swash descenders inside its mask, then gives the room back
    so the f and y tails hang into the gap beside the last line. */
 .hm-line--indent { padding-left: .9em; padding-bottom: .26em; margin-bottom: -.22em; }
@@ -218,7 +220,7 @@
   .hm-hero-copy, .hm-intro-text { grid-column: 1 / -1; }
   .hm-tool .hm-tool-text,
   .hm-tool:nth-child(even) .hm-tool-text { grid-column: 1 / -1; }
-  .hm-title { font-size: 16vw; line-height: .96; }
+  .hm-title { font-size: 15vw; line-height: .96; }
   .hm-line--indent { padding-left: .3em; margin-bottom: -.08em; }
   .hm-actions .hm-button { width: 100%; }
   .hm-feature-frame { height: auto; aspect-ratio: 4 / 5; }

@@ -18,11 +18,11 @@ colors:
   selection: "#ddd3c3"
 typography:
   display:
-    fontFamily: "Bodoni Moda, Bodoni 72, Didot, Georgia, serif"
+    fontFamily: "Newsreader, Georgia, serif"
     fontSize: "clamp(56px, 11.6vw, 210px)"
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: 0.9
-    letterSpacing: "-0.012em"
+    letterSpacing: "-0.02em"
   headline:
     fontFamily: "Spectral, Georgia, serif"
     fontSize: "clamp(44px, 5.8vw, 96px)"
@@ -103,7 +103,7 @@ It refuses the SaaS dashboard: no tinted cards, no icon tiles, no coloured badge
 
 **Key Characteristics:**
 - Monochrome warm palette in three bands: taupe frame, cream page, espresso close.
-- A Bodoni Moda headline on the home page only; Spectral ExtraLight capitals for every other display line; Hanken Grotesk for everything a person reads or presses.
+- A Newsreader Medium headline on the home page only; Spectral ExtraLight capitals for every other display line; Hanken Grotesk for everything a person reads or presses.
 - Pill buttons and hairline rules; square-cornered photographs.
 - Scroll-driven reveals: text rises, photographs unclip, the hero headline lifts line by line.
 
@@ -131,14 +131,14 @@ A monochrome warm palette with no accent hue; ink carries every emphasis.
 
 ## Typography
 
-**Headline Font:** Bodoni Moda (with Bodoni 72, Didot, Georgia), self-hosted at weight 400 with italic, optical-size axis kept (6–96)
+**Headline Font:** Newsreader (with Georgia), self-hosted as a static cut at weight 500 and its display optical size (72), roman and italic
 **Display Font:** Spectral (with Georgia), self-hosted at weights 200 and 300 with italics
 **Body Font:** Hanken Grotesk (with Helvetica Neue, Arial), self-hosted variable 100–900
 
-**Character:** The home headline is a Didone with hairline serifs, ball terminals and a swash italic, so it reads as the site's one signature line. A thin book serif in capitals carries every other heading, and a calm grotesk handles everything functional.
+**Character:** The home headline is a sturdy editorial serif at medium weight, with wedge serifs and ball terminals and a full-bodied italic, so it reads as the site's one signature line without going thin. A thin book serif in capitals carries every other heading, and a calm grotesk handles everything functional.
 
 ### Hierarchy
-- **Display** (Bodoni Moda 400, clamp(56px, 11.6vw, 210px), 0.9; 16vw under 600px): the home headline only. Roman capitals, with the middle phrase in lower-case swash italic. The lines step down the page: the first sits flush left, the italic is indented 0.9em, and the last is flush right. The italic line's descenders hang into the gap beside the last line, and the hero copy sits below it on the left.
+- **Display** (Newsreader 500, clamp(56px, 11.6vw, 210px), 0.9; 15vw under 600px): the home headline only. Roman capitals, with the middle phrase in lower-case swash italic. The lines step down the page: the first sits flush left, the italic is indented 0.9em, and the last is flush right. The italic line's descenders hang into the gap beside the last line, and the hero copy sits below it on the left.
 - **Headline** (200, clamp(44px, 5.8vw, 96px), 0.95): page titles (Your project board, Chat with a Tutor, My profile), uppercase. Drops to clamp(26px, 8.4vw, 44px) under 600px so long words never break.
 - **Title** (300, clamp(30px, 3vw, 46px), 1.05): card and section headings on working pages, sentence case.
 - **Body** (400, 15.5px, 1.7): working-page text; 17–22px on the home page.
@@ -147,7 +147,7 @@ A monochrome warm palette with no accent hue; ink carries every emphasis.
 ### Named Rules
 **The One Italic Rule.** A display line gets at most one italic phrase, which carries the emphasis.
 
-**The One Signature Rule.** Bodoni Moda is for the home headline alone. Everything else stays Spectral, so the headline keeps standing apart.
+**The One Signature Rule.** Newsreader is for the home headline alone. Everything else stays Spectral, so the headline keeps standing apart.
 
 **The Spectral-For-Display Rule.** Headings on `.content` must out-rank the legacy DM Sans heading rule in DesignTheme.css. A heading that renders in DM Sans is a bug.
 
