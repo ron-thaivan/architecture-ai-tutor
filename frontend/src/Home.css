@@ -12,7 +12,6 @@
   --hm-ghost: #8f867a;
   --hm-gutter: clamp(20px, 4vw, 64px);
   --hm-serif: 'Spectral', Georgia, serif;
-  --hm-display: 'Newsreader', Georgia, serif;
   --hm-sans: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
   --hm-ease: cubic-bezier(0.23, 1, 0.32, 1);
   box-sizing: border-box;
@@ -93,19 +92,15 @@
 }
 .hm-title {
   grid-column: 1 / -1;
-  font: italic 500 clamp(56px, 11.6vw, 210px)/.86 var(--hm-display);
-  letter-spacing: -.02em;
+  font: 200 clamp(56px, 11.6vw, 210px)/.9 var(--hm-serif);
+  letter-spacing: -.015em;
+  text-transform: uppercase;
   color: var(--hm-cream);
 }
 .hm-line { display: block; overflow: hidden; padding-bottom: .04em; }
 .hm-line > * { display: inline-block; }
-/* The masks are taller than the tight line boxes so ascenders (A, f, d) and descenders (p, f, y)
-   stay whole. Each line gives the room back with negative margins; between two lines the larger
-   negative margin wins the collapse, so line pitch stays at the line-height. */
-.hm-title .hm-line { padding-top: .12em; margin-top: -.12em; }
-.hm-title .hm-line:not(:last-child) { padding-bottom: .26em; margin-bottom: -.34em; }
-/* Lines step down in a diagonal: flush left, indented clear of the p in "space", flush right. */
-.hm-line--indent { padding-left: 2em; }
+/* Lines step down in a diagonal: flush left, indented, flush right. */
+.hm-line--indent { padding-left: 1.2em; }
 .hm-line:last-child { text-align: right; }
 .hm-hero-copy {
   grid-column: 1 / span 5;
@@ -219,8 +214,8 @@
   .hm-hero-copy, .hm-intro-text { grid-column: 1 / -1; }
   .hm-tool .hm-tool-text,
   .hm-tool:nth-child(even) .hm-tool-text { grid-column: 1 / -1; }
-  .hm-title { font-size: 15vw; line-height: .96; }
-  .hm-line--indent { padding-left: 1.2em; }
+  .hm-title { font-size: 14.4vw; }
+  .hm-line--indent { padding-left: .35em; }
   .hm-actions .hm-button { width: 100%; }
   .hm-feature-frame { height: auto; aspect-ratio: 4 / 5; }
 }
