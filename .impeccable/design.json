@@ -9,7 +9,7 @@
       "page-cream": { "role": "neutral", "displayName": "Page Cream", "canonical": "#f6f3ec", "tonalRamp": ["#b8afa1", "#ddd6c9", "#e2dbcd", "#ece6da", "#f6f3ec", "#fbf9f5", "#fdfcfa", "#ffffff"] }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Home headline only, uppercase, one italic phrase." },
+      "display": { "displayName": "Display", "purpose": "Home headline only, in Bodoni Moda: roman capitals with one lower-case swash italic phrase, stepped left, indented, right." },
       "headline": { "displayName": "Page title", "purpose": "Working-page titles, uppercase." },
       "title": { "displayName": "Section title", "purpose": "Card and section headings on working pages." },
       "body": { "displayName": "Body", "purpose": "Everything people read." },
@@ -81,7 +81,7 @@
     "overview": "The site reads like an architect's monograph laid out for student work: big thin capitals, wide margins, photographs of timber and plaster study models, and pages that unfold as you scroll. A warm taupe frame (home page, sidebar, footer) holds cream working pages, so the tools feel like rooms inside one building. The reference is Squarespace's Selene template, applied to a working app.\n\nIt refuses the SaaS dashboard: no tinted cards, no icon tiles, no coloured badges, no accent hue. Emphasis comes from scale, weight, italic and the espresso ink.",
     "keyCharacteristics": [
       "Monochrome warm palette in three bands: taupe frame, cream page, espresso close.",
-      "Spectral ExtraLight capitals for display; Hanken Grotesk for everything a person reads or presses.",
+      "A Bodoni Moda headline on the home page only; Spectral ExtraLight capitals for every other display line; Hanken Grotesk for everything a person reads or presses.",
       "Pill buttons and hairline rules; square-cornered photographs.",
       "Scroll-driven reveals: text rises, photographs unclip, the hero headline lifts line by line."
     ],
@@ -89,6 +89,7 @@
       { "name": "The No Accent Rule", "body": "There is no brand hue. A new state is expressed with ink, weight, an underline or a stone fill, never a colour.", "section": "colors" },
       { "name": "The Token Flip Rule", "body": "Taupe surfaces redefine the same --site-* tokens to cream-on-taupe instead of adding new colours, so every component works in both frames.", "section": "colors" },
       { "name": "The One Italic Rule", "body": "A display line gets at most one italic phrase, which carries the emphasis.", "section": "typography" },
+      { "name": "The One Signature Rule", "body": "Bodoni Moda is for the home headline alone. Everything else stays Spectral, so the headline keeps standing apart.", "section": "typography" },
       { "name": "The Spectral-For-Display Rule", "body": "Headings on .content must out-rank the legacy DM Sans heading rule in DesignTheme.css. A heading that renders in DM Sans is a bug.", "section": "typography" },
       { "name": "The Flat Gallery Rule", "body": "No box shadows on cards, panels or buttons. Separate with space, a rule or a tonal band.", "section": "elevation" }
     ],
