@@ -13,7 +13,7 @@ Scope: whole web app — Home (Persuade) plus Studio, Chat with a Tutor, Archite
 
 THESIS: A quiet gallery for student work. The site reads like an architect's monograph: big thin capitals, wide margins, and pages that unfold as you scroll. It refuses the SaaS dashboard of tinted cards, icons and coloured badges.
 
-OWN-WORLD: Monochrome warm taupe (#6b635a) and cream (#f6f3ec), espresso ink (#2a2622); no accent hue. Spectral ExtraLight capitals for display, with italic for a single phrase (the home headline steps its lines left to right); Hanken Grotesk for UI; small tracked uppercase labels. Pill buttons (espresso filled, or outlined), hairline rules, square photos of timber and plaster study models in warm light.
+OWN-WORLD: Monochrome warm taupe (#6b635a) and cream (#f6f3ec), espresso ink (#2a2622); no accent hue. A Hanken Grotesk 500 home headline (sentence case, tightly tracked, stacked flush left, middle phrase at 300); Spectral ExtraLight capitals for every other display line, with italic for a single phrase; Hanken Grotesk for UI; small tracked uppercase labels. Pill buttons (espresso filled, or outlined), hairline rules, square photos of timber and plaster study models in warm light.
 
 STORY: Students see a calm studio, trust that their brief leads, and press Enter the studio. Inside, the taupe rail frames cream work pages; every tool is where it was.
 

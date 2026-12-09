@@ -18,11 +18,11 @@ colors:
   selection: "#ddd3c3"
 typography:
   display:
-    fontFamily: "Spectral, Georgia, serif"
-    fontSize: "clamp(56px, 11.6vw, 210px)"
-    fontWeight: 200
-    lineHeight: 0.9
-    letterSpacing: "-0.015em"
+    fontFamily: "Hanken Grotesk, Helvetica Neue, Arial, sans-serif"
+    fontSize: "clamp(56px, 10vw, 180px)"
+    fontWeight: 500
+    lineHeight: 0.92
+    letterSpacing: "-0.05em"
   headline:
     fontFamily: "Spectral, Georgia, serif"
     fontSize: "clamp(44px, 5.8vw, 96px)"
@@ -103,7 +103,7 @@ It refuses the SaaS dashboard: no tinted cards, no icon tiles, no coloured badge
 
 **Key Characteristics:**
 - Monochrome warm palette in three bands: taupe frame, cream page, espresso close.
-- Spectral ExtraLight capitals for display, the home headline included; Hanken Grotesk for everything a person reads or presses.
+- A tightly tracked Hanken Grotesk headline on the home hero; Spectral ExtraLight capitals for every other display line; Hanken Grotesk for everything a person reads or presses.
 - Pill buttons and hairline rules; square-cornered photographs.
 - Scroll-driven reveals: text rises, photographs unclip, the hero headline lifts line by line.
 
@@ -134,10 +134,10 @@ A monochrome warm palette with no accent hue; ink carries every emphasis.
 **Display Font:** Spectral (with Georgia), self-hosted at weights 200 and 300 with italics
 **Body Font:** Hanken Grotesk (with Helvetica Neue, Arial), self-hosted variable 100–900
 
-**Character:** A thin book serif set in capitals carries the gallery voice, the home headline included, with one italic phrase for emphasis. A calm grotesk handles everything functional.
+**Character:** The home headline is the grotesk at display size, medium weight and tightly tracked, so the first thing on the site reads plain and architectural. A thin book serif set in capitals carries every other heading, and the same grotesk handles everything functional.
 
 ### Hierarchy
-- **Display** (200, clamp(56px, 11.6vw, 210px), 0.9, -0.015em; 14.4vw under 600px): the home headline only. It uses the same treatment as the home section headings ("Your process. *Room to grow.*"): Spectral ExtraLight capitals, with "for your" in italic capitals. The lines step down the page in an even diagonal: flush left, indented 1.2em (0.35em on phones), then flush right. The hero copy sits below on the left.
+- **Display** (Hanken Grotesk 500, clamp(56px, 10vw, 180px), 0.92, -0.05em; min(17vw, 80px) under 600px): the home headline only. Sentence case, stacked flush left on three lines ("A space / for your / next idea."), with "for your" at weight 300 instead of italic. The first two line masks are deepened so the p and y descenders stay whole.
 - **Headline** (200, clamp(44px, 5.8vw, 96px), 0.95): page titles (Your project board, Chat with a Tutor, My profile), uppercase. Drops to clamp(26px, 8.4vw, 44px) under 600px so long words never break.
 - **Title** (300, clamp(30px, 3vw, 46px), 1.05): card and section headings on working pages, sentence case.
 - **Body** (400, 15.5px, 1.7): working-page text; 17–22px on the home page.

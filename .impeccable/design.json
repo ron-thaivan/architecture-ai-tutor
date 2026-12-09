@@ -9,7 +9,7 @@
       "page-cream": { "role": "neutral", "displayName": "Page Cream", "canonical": "#f6f3ec", "tonalRamp": ["#b8afa1", "#ddd6c9", "#e2dbcd", "#ece6da", "#f6f3ec", "#fbf9f5", "#fdfcfa", "#ffffff"] }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Home headline only: Spectral ExtraLight capitals with one italic phrase, matching the home section headings, stepped left, indented, right." },
+      "display": { "displayName": "Display", "purpose": "Home headline only: Hanken Grotesk 500, sentence case, tightly tracked, stacked flush left, with the middle phrase at weight 300." },
       "headline": { "displayName": "Page title", "purpose": "Working-page titles, uppercase." },
       "title": { "displayName": "Section title", "purpose": "Card and section headings on working pages." },
       "body": { "displayName": "Body", "purpose": "Everything people read." },
@@ -81,7 +81,7 @@
     "overview": "The site reads like an architect's monograph laid out for student work: big thin capitals, wide margins, photographs of timber and plaster study models, and pages that unfold as you scroll. A warm taupe frame (home page, sidebar, footer) holds cream working pages, so the tools feel like rooms inside one building. The reference is Squarespace's Selene template, applied to a working app.\n\nIt refuses the SaaS dashboard: no tinted cards, no icon tiles, no coloured badges, no accent hue. Emphasis comes from scale, weight, italic and the espresso ink.",
     "keyCharacteristics": [
       "Monochrome warm palette in three bands: taupe frame, cream page, espresso close.",
-      "Spectral ExtraLight capitals for display, the home headline included; Hanken Grotesk for everything a person reads or presses.",
+      "A tightly tracked Hanken Grotesk headline on the home hero; Spectral ExtraLight capitals for every other display line; Hanken Grotesk for everything a person reads or presses.",
       "Pill buttons and hairline rules; square-cornered photographs.",
       "Scroll-driven reveals: text rises, photographs unclip, the hero headline lifts line by line."
     ],

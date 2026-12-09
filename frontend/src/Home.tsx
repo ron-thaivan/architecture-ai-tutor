@@ -53,7 +53,7 @@ export default function Home() {
     <section className="hm-hero" aria-labelledby="hm-title">
       <h1 id="hm-title" className="hm-title" data-reveal="lines">
         <span className="hm-line"><span>A space</span></span>
-        <span className="hm-line hm-line--indent"><em>for your</em></span>
+        <span className="hm-line"><em>for your</em></span>
         <span className="hm-line"><span>next idea.</span></span>
       </h1>
       <div className="hm-hero-copy" data-reveal>
