@@ -1,9 +1,10 @@
+import { MAX_BRIEF_CHARS } from "./briefLimits";
 import { expect, it } from "vitest";
 import { normalizeExplorations, parseDirections, parseRecord } from "./inspiration";
 import { COURSE_BRIEF } from "./coursePreset";
 
 it("keeps the preset within the brief limit and preserves conflicting source requirements", () => {
-  expect(COURSE_BRIEF.length).toBeLessThan(30000);
+  expect(COURSE_BRIEF.length).toBeLessThan(MAX_BRIEF_CHARS);
   expect(COURSE_BRIEF).toContain("scale TBD");
   expect(COURSE_BRIEF).toContain("35%");
   expect(COURSE_BRIEF).toContain("52,949");

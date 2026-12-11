@@ -86,8 +86,66 @@
   & :is(.left-panel-topic-bar, .section-pages-nav, .learning-reply-status) { background: #e9e3d5; color: var(--ink); }
   & :is(.left-panel-topic-bar-title, .section-pages-info, .learning-reply-status-text, .left-panel-topic-bar-pages) { color: var(--graphite); }
   & .chat-box { background: transparent; }
-  & .chat-box--with-empty:not(:has(.markdown-message)) {
-    background: url('/study-pavilion.png') center / contain no-repeat;
+  & .chat-render { margin: .75rem 0; }
+  & .chat-render img { display: block; width: min(100%, 32rem); height: auto; }
+  & .chat-render a { color: var(--pencil); }
+  & .chat-render-tools { padding: .55rem .8rem; border-bottom: 1px solid var(--hairline); }
+  & .chat-render-tools summary { color: var(--pencil); cursor: pointer; width: fit-content; }
+  & .chat-render-tools p { margin: .45rem 0; font-size: .9rem; }
+  & .chat-render-tools button { background: var(--ink); color: var(--sheet); padding: .45rem .8rem; }
+  & .chat-render-tools button:disabled { opacity: .5; }
+  & .chat-render-tools small { display: block; }
+  & .topic-reading {
+    container-type: inline-size;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 54rem;
+    margin-inline: auto;
+    padding: 1.25rem clamp(1rem, 3%, 2.5rem) 2.5rem;
+    color: var(--ink);
+    text-align: start;
+    overflow-wrap: break-word;
+  }
+  & .topic-reading h2 {
+    margin: 0 0 .55em;
+    font-size: clamp(1.85rem, 8cqi, 3.1rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  & .topic-reading :is(p, ol) {
+    margin: 0;
+    max-width: 58ch;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  & .topic-reading header p { font-size: 1.12rem; }
+  & .topic-reading section {
+    display: grid;
+    gap: .5rem 1.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline);
+  }
+  & .topic-reading h3 {
+    margin: .15rem 0 0;
+    color: var(--pencil);
+    font-size: .82rem;
+    line-height: 1.4;
+    letter-spacing: .085em;
+    text-transform: uppercase;
+  }
+  & .topic-reading ol { padding-inline-start: 1.65em; }
+  & .topic-reading li { padding-inline-start: .35em; }
+  & .topic-reading li + li { margin-top: .75em; }
+  & .topic-reading li::marker { color: var(--pencil); }
+  & .topic-reflection p { font-style: italic; }
+  & .topic-reading small {
+    display: block;
+    max-width: 60ch;
+    margin-top: 1.75rem;
+    color: var(--graphite);
+    font-size: .85rem;
+    line-height: 1.45;
   }
   & .chat-example-prompts { margin: 6px 0 12px; width: 100%; max-width: none; }
   & .chat-example-label { color: var(--pencil); font-size: 12px; }
@@ -141,14 +199,39 @@
   & .studio-card { background: transparent; border: none; border-radius: 0; padding: 16px 0; box-shadow: none; }
   & .studio-page .studio-card :is(h2, h3, label, p, li) { color: var(--ink); }
   & .studio-page .studio-card .studio-eyebrow { color: var(--pencil); }
+  & .studio-page .lesson-page {
+    container-type: inline-size;
+    min-width: 0;
+    & > h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.06; margin: 0 0 .4em; }
+    & > h3 { font-size: 1.4rem; margin: 1.4em 0 .35em; }
+    & > p:not(.studio-eyebrow) { max-width: 60ch; margin-block: 0; font-size: 1.075rem; line-height: 1.55; }
+    & > .studio-eyebrow { margin: 0 0 .75rem; }
+    & .lesson-practice {
+      display: grid; gap: 1rem 2rem; margin-block: 2rem; padding-top: 1.5rem;
+      border-top: 1px solid var(--hairline);
+    }
+    & .lesson-practice h3 { font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.1; margin: 0; }
+    & .lesson-practice p { margin: 0 0 1rem; max-width: 48ch; font-size: 1rem; line-height: 1.5; color: var(--graphite); }
+    & .lesson-practice ol { margin: 0; padding-inline-start: 1.6em; }
+    & .lesson-practice li { margin: 0; padding-inline-start: .4em; max-width: 52ch; font-size: 1.125rem; line-height: 1.5; }
+    & .lesson-practice li + li { margin-top: .8em; }
+    & .lesson-practice li::marker { color: var(--pencil); }
+  }
   & .studio-card details { padding: 12px 0; border-block: 1px solid var(--hairline); }
   & .studio-card summary { color: var(--pencil); }
   & .studio-page .studio-card textarea {
-    background: repeating-linear-gradient(transparent 0 27px, #b5ad994f 27px 28px), #fbf8ee;
+    --note-row: 1.75em;
+    padding: 8px 12px;
+    background-color: #fbf8ee;
+    background-image: linear-gradient(to bottom, transparent calc(100% - 1px), #b5ad9970 0);
+    background-size: 100% var(--note-row);
+    /* Place the rule just beneath the Times New Roman baseline. */
+    background-position: left top calc(8px - .38em);
+    background-attachment: local;
     border: 1px solid var(--hairline); border-bottom-color: var(--graphite); border-radius: 0;
-    color: var(--ink); line-height: 28px;
+    color: var(--ink); line-height: var(--note-row);
   }
-  & .studio-page .studio-card textarea::placeholder { color: var(--graphite); }
+  & .studio-page .studio-card textarea::placeholder { color: var(--graphite); font: inherit; }
   & .studio-card :is(input, textarea):focus-visible { outline: 2px solid var(--pencil); outline-offset: 2px; }
   & .studio-page .studio-small { color: var(--graphite); }
   & .my-learning-bar-page:not(.my-learning-bar-page--embed) { padding: 10px 0; }
@@ -165,7 +248,11 @@
   & .my-learning-bar-book-popover { background: var(--sheet); color: var(--ink); }
 }
 
+@container (min-width: 32rem) {
+  .topic-reading > section { grid-template-columns: 5rem minmax(0, 1fr); }
+}
 @container (min-width: 620px) {
+  [data-workspace-route="/learning"] .lesson-practice { grid-template-columns: minmax(5rem, 1fr) 4fr; }
   [data-workspace-route="/learning"] .studio-page > section:has(.studio-nav) {
     display: grid;
     grid-template-columns: minmax(145px, 24%) minmax(0,1fr);

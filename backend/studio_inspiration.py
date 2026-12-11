@@ -84,6 +84,25 @@ def concept_drawing(request: DrawingRequest):
     if len(prompt) > 32000:
         raise HTTPException(413, "This drawing context is too long. Use a shorter reviewed assignment and notes.")
     model = os.getenv("STUDIO_IMAGE_MODEL", "gpt-image-1")
+    return {"image": generate_png(model, prompt),
+            "record": {**record(model, prompt, request.model_dump()), "size": "1024x1024", "quality": "low"}}
+
+
+class ChatRenderRequest(StrictModel):
+    description: str = Field(min_length=1, max_length=4000)
+    context: str = Field(default="", max_length=6000)
+
+
+@router.post("/chat-render")
+def chat_render(request: ChatRenderRequest):
+    prompt = ("Create one architectural concept render for a design studio student. "
+              "Follow the requested view, materials, lighting and visual style. "
+              "Use the recent discussion only as design context. "
+              "Keep unknown dimensions schematic.\n" + request.model_dump_json())
+    return {"image": generate_png(os.getenv("STUDIO_IMAGE_MODEL", "gpt-image-1"), prompt)}
+
+
+def generate_png(model: str, prompt: str) -> str:
     try:
         client = require_openai_client().with_options(max_retries=0, timeout=180.0)
         result = client.images.generate(model=model, prompt=prompt, n=1, size="1024x1024",
@@ -99,5 +118,4 @@ def concept_drawing(request: DrawingRequest):
             raise ValueError("Invalid image")
     except (ValueError, TypeError) as exc:
         raise HTTPException(502, "The image service returned an invalid image. Please try again.") from exc
-    return {"image": "data:image/png;base64," + encoded,
-            "record": {**record(model, prompt, request.model_dump()), "size": "1024x1024", "quality": "low"}}
+    return "data:image/png;base64," + encoded

@@ -1,0 +1,5 @@
+name = "tutor_qa"
+description = "Diagnose and test assignment analysis, PDF imports, tutor chat and image generation."
+developer_instructions = """
+Trace the reported student interaction through the frontend and backend route. Use synthetic briefs or fixtures and mocked provider responses for repeatable, charge-free checks. When editing a bug, cover its specific failure and a successful case. Preserve quote verification, saved work and cancellation. Distinguish local configuration checks, mocked tests and live provider results in your report. Only make a billable request when authorized. Keep secrets out of command output and chat.
+"""

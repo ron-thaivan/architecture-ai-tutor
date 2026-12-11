@@ -1,3 +1,4 @@
+import { MAX_BRIEF_CHARS } from "./briefLimits";
 import type { AssignmentReviewState } from "./assignmentReview";
 
 export type Direction = { title: string; idea: string; requirement_connection: string; supporting_quotes: string[]; trade_off: string; experiment: string; unresolved: string };
@@ -30,7 +31,7 @@ export function parseDirections(value: unknown, brief: string): Direction[] | nu
 export function parseRecord(value: unknown): ProcessRecord | null {
   const r = obj(value);
   if (!str(r.created_at, 100) || !Number.isFinite(Date.parse(r.created_at)) || r.provider !== "OpenAI"
-    || !str(r.model, 200) || !str(r.prompt, 100000) || !str(r.input, 150000)) return null;
+    || !str(r.model, 200) || !str(r.prompt, 100_000 + MAX_BRIEF_CHARS) || !str(r.input, 150_000 + 2 * MAX_BRIEF_CHARS)) return null;
   return { created_at: r.created_at, provider: r.provider, model: r.model, prompt: r.prompt, input: r.input,
     ...(str(r.size, 40) ? { size: r.size } : {}), ...(str(r.quality, 40) ? { quality: r.quality } : {}) };
 }
@@ -39,11 +40,11 @@ export function normalizeExplorations(value: unknown): Exploration[] {
   if (!Array.isArray(value)) return [];
   return value.slice(-MAX_RECORDS).flatMap(v => {
     const row = obj(v); const record = parseRecord(row.record);
-    if (!record || !str(row.id, 100) || !str(row.context, 150000) || !str(row.description, 1000)
+    if (!record || !str(row.id, 100) || !str(row.context, 150_000 + 2 * MAX_BRIEF_CHARS) || !str(row.description, 1000)
       || (row.kind !== "inspiration" && row.kind !== "drawing")) return [];
     try {
       const brief = obj(JSON.parse(row.context)).brief;
-      if (!str(brief, 30000)) return [];
+      if (!str(brief, MAX_BRIEF_CHARS)) return [];
       const directions = row.kind === "inspiration" ? parseDirections(row.directions, brief) : [];
       return directions ? [{ id: row.id, kind: row.kind, context: row.context, record, directions, description: row.description } as Exploration] : [];
     } catch { return []; }
