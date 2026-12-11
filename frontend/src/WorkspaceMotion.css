@@ -73,16 +73,16 @@
 
 /* An architectural model and a cropped detail form a pair of floating prints. */
 .app-main {
-  --model-print: url('/model-vault.png');
-  --detail-print: url('/model-screen.png');
+  --model-print: url('/model-vault.webp');
+  --detail-print: url('/model-screen.webp');
 }
 .app-main:is([data-workspace-route="/learning"], [data-workspace-route="/grades"]) {
-  --model-print: url('/model-terrace.png');
-  --detail-print: url('/model-vault.png');
+  --model-print: url('/model-terrace.webp');
+  --detail-print: url('/model-vault.webp');
 }
 .app-main:is([data-workspace-route="/profile"], [data-workspace-route="/autograder"], [data-workspace-route="/learning-bar"]) {
-  --model-print: url('/model-screen.png');
-  --detail-print: url('/model-terrace.png');
+  --model-print: url('/model-screen.webp');
+  --detail-print: url('/model-terrace.webp');
 }
 
 .app-container.design-theme .content :is(.studio-simple-header, .studio-header, .learning-course-switch, .gr-head, .autograder-hero, .profile-page-header, .gr-fr-card, .my-learning-bar-page:not(.my-learning-bar-page--embed)) {
@@ -205,12 +205,12 @@
 
 /* Match the drawing on the desk to the selected stage of the studio project. */
 .studio-page:has(.studio-primary-tabs button:nth-child(2)[aria-pressed="true"]) {
-  --model-print: url('/model-screen.png');
-  --detail-print: url('/model-vault.png');
+  --model-print: url('/model-screen.webp');
+  --detail-print: url('/model-vault.webp');
 }
 .studio-page:has(.studio-primary-tabs button:nth-child(3)[aria-pressed="true"]) {
-  --model-print: url('/model-terrace.png');
-  --detail-print: url('/model-screen.png');
+  --model-print: url('/model-terrace.webp');
+  --detail-print: url('/model-screen.webp');
 }
 @media (min-width: 761px) {
   .app-container.design-theme .sb:not(.sb--collapsed) .sb-group-label {
@@ -224,12 +224,12 @@
     height: 28px;
     margin-right: 5px;
     border: 1px solid #d6d7ca;
-    background: url('/model-vault.png') center / cover;
+    background: url('/model-vault.webp') center / cover;
     transform: rotate(4deg);
     pointer-events: none;
   }
   .app-container.design-theme .sb:not(.sb--collapsed) .sb-group-label--gap::after {
-    background-image: url('/model-terrace.png');
+    background-image: url('/model-terrace.webp');
     transform: rotate(-4deg);
   }
 }

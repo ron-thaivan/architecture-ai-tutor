@@ -1,0 +1,753 @@
+/* Site theme: a minimal gallery look after Squarespace's Selene template.
+   Taupe frames the site (home, sidebar, sign-in bar, footer); working pages
+   are cream with espresso ink. No accent hue. Thin Spectral capitals for page
+   titles, Hanken Grotesk for everything else, pill buttons, hairline rules.
+
+   This file is imported last. Every rule starts at #root so it outranks the
+   older class-only theme layers (DesignTheme, DarkTheme, PinupBoard,
+   StudySketchbook, DeskSheets, WorkspaceMotion) without !important. Those
+   layers still supply layout; this one supplies colour, type and surfaces. */
+
+#root .app-container.design-theme,
+#root .app-container.design-theme :is(.content, .pinup-board, .studio-section-start, .gr-page, .autograder-page, .profile-page, .my-learning-bar-page) {
+  --site-bg: #f6f3ec;          /* cream: working pages */
+  --site-stone: #ece6da;       /* grouped items */
+  --site-stone-deep: #e2dbcd;
+  --site-ink: #2a2622;         /* espresso */
+  --site-ink-soft: #48423b;
+  --site-muted: #6b635a;
+  --site-rule: #ddd6c9;
+  --site-rule-strong: #b8afa1;
+  --site-accent: #2a2622;      /* no accent hue: ink carries emphasis */
+  --site-accent-deep: #6b635a;
+  --site-on-accent: #f6f3ec;
+  --site-field: #fbf9f5;
+  --site-taupe: #6b635a;       /* the frame: home, sidebar, footer */
+  --site-taupe-deep: #5d564e;
+  --site-on-taupe: #f6f3ec;
+  --site-on-taupe-soft: #e8e2d6;
+  --site-serif: 'Spectral', Georgia, serif;
+  --site-sans: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --site-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --site-ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --site-selection: #ddd3c3;
+
+  /* Re-point the older themes' variables at the light palette. */
+  --design-espresso: var(--site-ink);
+  --design-paper: var(--site-bg);
+  --design-cream: var(--site-bg);
+  --design-muted: var(--site-muted);
+  --design-rule: var(--site-rule);
+  --design-clay: var(--site-accent);
+  --app-page-bg: var(--site-bg);
+  --app-chat-panel-bg: var(--site-bg);
+  --night-panel: var(--site-bg);
+  --night-inset: var(--site-bg);
+  --night-line: var(--site-rule);
+  --night-text: var(--site-ink);
+  --night-muted: var(--site-muted);
+  --learn-paper: var(--site-bg);
+  --learn-surface: var(--site-bg);
+  --learn-ink: var(--site-ink);
+  --learn-muted: var(--site-muted);
+  --learn-line: var(--site-rule);
+  --learn-sage: var(--site-stone);
+  --learn-green: var(--site-ink-soft);
+  --learn-accent: var(--site-accent);
+  --desk-stock: var(--site-bg);
+  --desk-ink: var(--site-ink);
+  --desk-pencil: var(--site-accent);
+  --desk-muted: var(--site-muted);
+  --desk-rule: var(--site-rule);
+  --pin-paper: var(--site-bg);
+  --pin-ink: var(--site-ink);
+  --pin-red: var(--site-accent);
+  --pin-shade: var(--site-stone);
+  --sheet: var(--site-bg);
+  --ink: var(--site-ink);
+  --graphite: var(--site-muted);
+  --hairline: var(--site-rule);
+  --pencil: var(--site-accent);
+  --panel-font: var(--site-sans);
+  color-scheme: light;
+  color: var(--site-ink);
+}
+
+/* ---------- Page ground ---------- */
+#root .app-container.design-theme,
+#root .app-container.design-theme .app-main,
+#root .app-container.design-theme:not(.app-container--home) .content,
+#root .app-container.design-theme .app-main[data-workspace-route] .content,
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-page, .pinup-board, .gr-page, .autograder-page, .profile-page, .learning-page-wrapper, .learning-layout, .chat-panel, .my-learning-bar-page) {
+  background: var(--site-bg);
+  background-image: none;
+  color: var(--site-ink);
+  font-family: var(--site-sans);
+}
+#root .app-container.design-theme:not(.app-container--home) .content { padding: clamp(28px, 4vw, 64px) clamp(20px, 4.5vw, 72px); }
+#root .app-container.design-theme .workspace-atmosphere { display: none; }
+
+/* ---------- Type ---------- */
+#root .app-container.design-theme:not(.app-container--home) { font-weight: 400; }
+#root .app-container.design-theme:not(.app-container--home) :is(p, li, label, button, input, textarea, select, summary, td, th, span, a, div) {
+  font-family: var(--site-sans);
+}
+#root .app-container.design-theme:not(.app-container--home) .content :is(h1, h2) {
+  font-family: var(--site-serif);
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: -.01em;
+  color: var(--site-ink);
+  -webkit-text-fill-color: currentColor;
+}
+#root .app-container.design-theme:not(.app-container--home) .content h1 { font-size: clamp(40px, 4.6vw, 68px); line-height: 1.02; }
+#root .app-container.design-theme:not(.app-container--home) .content h2 { font-size: clamp(30px, 2.8vw, 42px); line-height: 1.08; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(h3, h4) {
+  font-family: var(--site-sans);
+  font-weight: 500;
+  font-size: 17px;
+  letter-spacing: 0;
+  line-height: 1.35;
+  color: var(--site-ink);
+}
+#root .app-container.design-theme:not(.app-container--home) .content :is(p, li, td, label, summary) { color: var(--site-ink-soft); letter-spacing: 0; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(p, li, td) { font-size: 15px; line-height: 1.7; font-weight: 400; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-small, #studio-brief-help, .studio-status, .studio-storage-note) { color: var(--site-muted); }
+#root .app-container.design-theme:not(.app-container--home) .content label { font-size: 13px; font-weight: 500; color: var(--site-ink); }
+#root .app-container.design-theme:not(.app-container--home) .content label span { color: var(--site-muted); font-weight: 400; }
+#root .app-container.design-theme:not(.app-container--home) .content a { color: var(--site-accent); text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 3px; }
+#root .app-container.design-theme:not(.app-container--home) .content a:hover { text-decoration-color: currentColor; }
+
+/* ---------- Surfaces: content on the page, not in boxes ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-card, .autograder-card, .profile-card, .gr-card, .gr-fr-card, .gr-goal, .autograder-panel, .autograder-result, .studio-card.pinup-brief, .right-panel, .chat-example-prompts) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--site-ink);
+}
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-card, .autograder-card, .profile-card, .studio-card.pinup-brief) { padding: 0 0 clamp(32px, 4vw, 56px); }
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-card, .pinup-title, .pinup-brief, .studio-study)::before { content: none; }
+#root .app-container.design-theme .pinup-board .studio-section-start .studio-card > h2,
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-card, .profile-card, .autograder-card) > h2 {
+  border: 0; padding: 0; margin: 0 0 20px;
+}
+
+/* Nested items: one quiet stone panel, never a box inside a box. */
+#root .app-container.design-theme:not(.app-container--home) .content .studio-section-start :is(.studio-item, .studio-exercise-fold, .studio-requirements li, .studio-export-preview, .studio-next-step, .studio-ai-availability, .lesson-practice),
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-item, .studio-exercise-fold, .studio-export-preview, .studio-next-step, .studio-ai-availability, .autograder-score-list) {
+  background: var(--site-stone);
+  color: var(--site-ink);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .studio-section-start :is(.studio-pdf-upload, .studio-brief-entry, .studio-brief-entry > *),
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-board .pinup-brief .studio-pdf-upload { background: transparent; padding: 0; border: 0; }
+#root .app-container.design-theme:not(.app-container--home) .content .studio-section-start .studio-pdf-upload,
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-board .pinup-brief .studio-pdf-upload { border-block: 1px solid var(--site-rule); padding-block: 24px; margin-block: 8px; }
+#root .app-container.design-theme:not(.app-container--home) .content .studio-upload-row > label { font-family: var(--site-serif); font-weight: 500; font-size: clamp(24px, 2.2vw, 30px); letter-spacing: 0; }
+#root .app-container.design-theme:not(.app-container--home) .content .studio-section-start .studio-item { border-left: 0; }
+
+/* Disclosure rows read as list rows divided by rules. */
+#root .app-container.design-theme:not(.app-container--home) .content :is(details.studio-help, details.studio-context, .lesson-page > details) {
+  background: transparent; border: 0; border-bottom: 1px solid var(--site-rule); border-radius: 0;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .studio-section-start :is(.studio-help > summary, .studio-context > summary),
+#root .app-container.design-theme:not(.app-container--home) .content summary { color: var(--site-ink); font-size: 14px; font-weight: 500; }
+
+/* ---------- Page headers: big serif title over one hairline ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-simple-header, .studio-header, .learning-course-switch, .gr-head, .autograder-hero, .profile-page-header, .my-learning-bar-page:not(.my-learning-bar-page--embed)) {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--site-rule);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--site-ink);
+}
+#root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-page:not(.my-learning-bar-page--embed) { border-bottom: 0; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-simple-header, .studio-header, .learning-course-switch, .gr-head, .autograder-hero, .profile-page-header, .gr-fr-card, .my-learning-bar-page:not(.my-learning-bar-page--embed))::before { content: none; }
+/* One straight image beside the title, as an image block would sit. */
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-simple-header, .studio-header, .gr-head, .autograder-hero, .profile-page-header, .gr-fr-card, .my-learning-bar-page:not(.my-learning-bar-page--embed))::after {
+  transform: none; rotate: none; translate: none; animation: none;
+  border: 0; box-shadow: none; filter: none;
+  background-color: var(--site-stone);
+  top: 50%; margin-top: 0; translate: 0 -50%;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .learning-course-switch::after { content: none; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-simple-header h1, .studio-header h1, .gr-course, .autograder-hero-title, .profile-page-title, .my-learning-bar-title) {
+  font-family: var(--site-serif); font-weight: 500; color: var(--site-ink); letter-spacing: -.01em;
+}
+
+/* Studio header: title on the left, the pavilion photograph straight on the right. */
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-title {
+  background: transparent; border: 0; box-shadow: none; padding: 0;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-title > p,
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-eyebrow, .chat-example-label) {
+  font-family: var(--site-sans); font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--site-accent);
+}
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-title h1 { font-size: clamp(44px, 5vw, 76px); line-height: 1; letter-spacing: -.015em; }
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-title .studio-project-menu > summary { border-bottom: 1px solid var(--site-ink); color: var(--site-ink); }
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-heading { padding-bottom: clamp(32px, 4vw, 56px); margin-bottom: clamp(32px, 4vw, 56px); border-bottom: 1px solid var(--site-rule); }
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-study { transform: none; rotate: none; translate: none; animation: none; background: none; padding: 0; box-shadow: none; }
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-study::before,
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-study::after { content: none; }
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-study img { height: clamp(200px, 22vw, 340px); }
+
+/* ---------- Navigation inside a page ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-tools { border-top: 1px solid var(--site-ink); padding-top: 16px; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-primary-tabs, .pinup-tools .studio-primary-tabs) {
+  background: transparent; border: 0; border-radius: 0; padding: 0; gap: 2px;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .studio-primary-tabs button,
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-tools .studio-primary-tabs button {
+  background: transparent; color: var(--site-muted); border: 0; border-radius: 0; box-shadow: none;
+  font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; padding: 10px 0;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .studio-primary-tabs button:hover { color: var(--site-ink); background: transparent; }
+#root .app-container.design-theme:not(.app-container--home) .content .studio-primary-tabs button[aria-pressed="true"],
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-tools .studio-primary-tabs button[aria-pressed="true"] {
+  color: var(--site-accent); background: transparent; box-shadow: inset 0 -2px var(--site-accent);
+}
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-tools :is(.studio-status, .studio-storage-note, .studio-storage-note summary) { color: var(--site-muted); font-size: 13px; }
+#root .app-container.design-theme:not(.app-container--home) .content .studio-activity-picker label { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--site-muted); }
+
+/* Stage and option toggles: text with an underline when chosen. */
+#root .app-container.design-theme:not(.app-container--home) .content .studio-nav button {
+  background: transparent; color: var(--site-muted); border: 0; border-bottom: 1px solid var(--site-rule); border-radius: 0; box-shadow: none;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .studio-nav button[aria-pressed="true"] { color: var(--site-ink); background: transparent; border-bottom-color: var(--site-ink); }
+#root .app-container.design-theme:not(.app-container--home) .content .studio-nav button:hover:not(:disabled) { color: var(--site-ink); background: transparent; border-bottom-color: var(--site-ink); }
+
+/* ---------- Buttons: one square pair ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content :is(button, .studio-file-picker, input[type=file]::file-selector-button) {
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--site-sans);
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 160ms var(--site-ease-out);
+}
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-card, .autograder-card, .profile-card, .gr-page, .studio-section-start, .autograder-page, .profile-page) button:where(:not(.studio-secondary, [aria-pressed], [role=tab], .chat-example-chip, .brief-analysis-trigger, .profile-locale-option, .autograder-file-choose-btn, .profile-file-choose-btn, .my-learning-bar-expand-btn, .profile-bg-swatch)),
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-board .pinup-brief button[type=submit],
+#root .app-container.design-theme:not(.app-container--home) .content :is(.auth-signin-btn, .send-btn, .autograder-submit) {
+  background: var(--site-accent);
+  color: var(--site-on-accent);
+  border: 1px solid var(--site-accent);
+  border-radius: 0;
+  min-height: 46px;
+  padding: 0 26px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .studio-section-start :is(.studio-secondary, button[aria-pressed="false"]),
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-secondary, .studio-file-picker, .gr-page button.secondary) {
+  background: transparent;
+  color: var(--site-ink);
+  border: 1px solid var(--site-ink);
+  border-radius: 0;
+  min-height: 46px;
+  padding: 0 26px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .studio-section-start button[aria-pressed="true"] {
+  background: var(--site-accent); color: var(--site-on-accent); border: 1px solid var(--site-accent); border-radius: 0;
+  min-height: 46px; padding: 0 26px; font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .studio-section-start button:hover:not(:disabled),
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-card, .autograder-card, .profile-card, .gr-page, .autograder-page, .profile-page) button:where(:not(.studio-secondary, [aria-pressed], [role=tab], .chat-example-chip, .brief-analysis-trigger, .profile-locale-option, .autograder-file-choose-btn, .profile-file-choose-btn, .my-learning-bar-expand-btn, .profile-bg-swatch)):hover:not(:disabled),
+#root .app-container.design-theme:not(.app-container--home) .content .studio-file-picker:hover {
+  background: var(--site-accent-deep); color: var(--site-on-accent); border-color: var(--site-accent-deep);
+}
+#root .app-container.design-theme:not(.app-container--home) .content button:active:not(:disabled) { transform: scale(.97); }
+#root .app-container.design-theme:not(.app-container--home) .content button:disabled { opacity: .45; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(button, a, summary, input, select, textarea):focus-visible { outline: 2px solid var(--site-accent); outline-offset: 3px; }
+#root .app-container.design-theme:not(.app-container--home) .content .studio-analysis button.brief-analysis-trigger {
+  background: var(--site-accent); color: var(--site-on-accent); border: 1px solid var(--site-accent); border-radius: 0;
+  font: 500 13px/1.2 var(--site-sans); letter-spacing: .12em; text-transform: uppercase;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .brief-analysis-plan { color: #f1d5c3; border-inline-end-color: #c47a5e; }
+
+/* ---------- Fields ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content :is(input:where(:not([type=checkbox], [type=radio], [type=file], [type=range])), textarea, select),
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-board .studio-section-start :is(textarea, input[type=text], input:not([type])),
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-board .pinup-brief :is(input:not([type=file]), textarea) {
+  background: var(--site-bg);
+  background-image: none;
+  color: var(--site-ink);
+  border: 1px solid var(--site-rule-strong);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--site-sans);
+  font-size: 15px;
+  padding: .8em 1em;
+  caret-color: var(--site-ink);
+}
+#root .app-container.design-theme:not(.app-container--home) .content :is(input, textarea)::placeholder { color: #9a958d; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(input:where(:not([type=checkbox], [type=radio], [type=file])), textarea, select):focus,
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-board .studio-section-start :is(textarea, input[type=text], input:not([type])):focus {
+  border-color: var(--site-ink); outline: 1px solid var(--site-ink); outline-offset: 0; background: var(--site-bg);
+}
+#root .app-container.design-theme:not(.app-container--home) .content select { appearance: auto; min-height: 46px; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(input[type=checkbox], input[type=radio]) { accent-color: var(--site-accent); }
+
+/* ---------- Sidebar ---------- */
+#root .app-container.design-theme .sb {
+  background: var(--site-bg);
+  color: var(--site-ink);
+  border-right: 1px solid var(--site-rule);
+  box-shadow: none;
+  --tealb: var(--site-ink);
+}
+#root .app-container.design-theme .sb :is(.sb-top, .sb-footer, .sb-nav, .sb-group-label) { background: transparent; border-color: var(--site-rule); }
+#root .app-container.design-theme .sb :is(button, a, span, p, div, h2, h3, li) { font-family: var(--site-sans); }
+#root .app-container.design-theme .sb .sb-brand-name { font-family: var(--site-serif); font-weight: 600; font-size: 26px; letter-spacing: 0; color: var(--site-ink); }
+#root .app-container.design-theme .sb .sb-group-label { font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--site-muted); }
+#root .app-container.design-theme .sb :is(.sb-link, .sb-section-head, .sb-hist-item) {
+  color: var(--site-ink-soft); background: transparent; border-color: var(--site-rule); border-radius: 0; box-shadow: none; font-size: 14px; font-weight: 400;
+}
+#root .app-container.design-theme .sb :is(.sb-link, .sb-section-head, .sb-hist-item, .sb-tour-btn, .sb-toggle):hover { color: var(--site-ink); background: var(--site-stone); }
+#root .app-container.design-theme .sb :is(.sb-link.is-active, .sb-hist-item.is-active),
+#root .app-container.design-theme .sb:not(.sb--collapsed) .sb-link.is-active {
+  color: var(--site-ink); background: var(--site-stone); box-shadow: none; font-weight: 500;
+}
+#root .app-container.design-theme .sb .sb-link.is-active::before { display: none; }
+#root .app-container.design-theme .sb :is(.sb-link-ic, .sb-caret, .sb-toggle, .sb-tour-btn, .sb-tour-ic) { color: var(--site-ink-soft); border-color: var(--site-rule); background: transparent; }
+#root .app-container.design-theme .sb :is(.sb-signin, .sb-signout) {
+  background: transparent; color: var(--site-ink); border: 1px solid var(--site-ink); border-radius: 0;
+  font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+}
+#root .app-container.design-theme .sb :is(.sb-signin, .sb-signout):hover { background: var(--site-accent); color: var(--site-on-accent); border-color: var(--site-accent); }
+#root .app-container.design-theme .sb :is(.sb-user-name, .sb-empty) { color: var(--site-ink-soft); }
+#root .app-container.design-theme .sb-progress-embed,
+#root .app-container.design-theme .sb-progress-embed * {
+  --learn-paper: var(--site-bg); --learn-surface: var(--site-bg); --learn-ink: var(--site-ink);
+  --learn-muted: var(--site-muted); --learn-line: var(--site-rule); --learn-green: var(--site-ink-soft);
+  --night-panel: var(--site-stone); --night-inset: var(--site-bg); --night-line: var(--site-rule);
+  --night-text: var(--site-ink); --night-muted: var(--site-muted); --tealb: var(--site-ink); --teal: var(--site-ink);
+}
+#root .app-container.design-theme .sb .sb-progress-embed { background: var(--site-stone); border: 0; border-radius: 0; box-shadow: none; color: var(--site-ink); }
+#root .app-container.design-theme .sb .sb-progress-embed :is(.my-learning-bar-page, .my-learning-bar-tree, .learning-bar-embed, .learning-bar-embed-scroll, .my-learning-bar-header) { background: transparent; border-color: var(--site-rule); border-radius: 0; box-shadow: none; }
+#root .app-container.design-theme .sb .sb-progress-embed :is(.my-learning-bar-title, .my-learning-bar-title a, .my-learning-bar-title span) {
+  font-family: var(--site-serif); font-size: 19px; font-weight: 600; color: var(--site-ink); -webkit-text-fill-color: currentColor; background: none;
+}
+#root .app-container.design-theme .sb .sb-progress-embed :is(.my-learning-bar-legend, .focs-node__row, .focs-node__range) { color: var(--site-ink-soft); }
+#root .app-container.design-theme .sb .sb-progress-embed .my-learning-bar-dot--learned { background: var(--site-accent); border-color: var(--site-accent); }
+#root .app-container.design-theme .sb .sb-progress-embed .my-learning-bar-dot--not { background: var(--site-bg); border: 1px solid var(--site-rule-strong); }
+#root .app-container.design-theme .sb .sb-progress-embed .my-learning-bar-expand-btn {
+  background: transparent; color: var(--site-ink); border: 1px solid var(--site-rule-strong); border-radius: 0; box-shadow: none;
+  font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none;
+}
+#root .app-container.design-theme .sb .sb-progress-embed :is(a, .my-learning-bar-book-link) {
+  color: var(--site-ink); -webkit-text-fill-color: currentColor; background: transparent; border: 0; border-bottom: 1px solid var(--site-ink); border-radius: 0;
+  font-family: var(--site-serif); font-size: 19px; font-weight: 600; padding: 0;
+}
+#root .app-container.design-theme .sb .sb-progress-embed .focs-node button:not(.focs-node__chevron) { background: transparent; border: 0; box-shadow: none; color: var(--site-ink-soft); }
+#root .app-container.design-theme .sb .sb-progress-embed .focs-node__chevron { background: transparent; border: 0; color: var(--site-muted); }
+
+/* ---------- Top sign-in prompt ---------- */
+#root .app-container.design-theme .auth-prompt { background: var(--site-stone); border-bottom: 1px solid var(--site-rule); color: var(--site-ink); }
+#root .app-container.design-theme .auth-prompt :is(.auth-prompt-text, .auth-prompt-lock, .auth-prompt-close) { color: var(--site-ink-soft); font-family: var(--site-sans); }
+#root .app-container.design-theme .auth-prompt .auth-prompt-signin {
+  background: var(--site-accent); color: var(--site-on-accent); border: 1px solid var(--site-accent); border-radius: 0;
+  font-family: var(--site-sans); font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+}
+
+/* ---------- Learning mode ---------- */
+#root .app-container.design-theme .app-main:is([data-workspace-route="/learning"], [data-workspace-route="/learning-bar"]) .content { background-image: none; }
+#root .app-container.design-theme:not(.app-container--home) .content .learning-course-switch { padding-inline: 0; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(.learning-input-shell, .learning-reply-status) {
+  background: var(--site-bg); border: 1px solid var(--site-rule-strong); border-radius: 0; box-shadow: none;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .chat-example-chip {
+  background: transparent; color: var(--site-ink); border: 0; border-bottom: 1px solid var(--site-rule); border-radius: 0;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .chat-example-chip:hover { background: var(--site-stone); }
+#root .app-container.design-theme:not(.app-container--home) .content :is(.user-message, .message.user, .chat-bubble--user) { background: var(--site-stone); color: var(--site-ink); border-radius: 0; border: 0; }
+
+/* Learning mode title sits as a page title. */
+#root .app-container.design-theme:not(.app-container--home) .content .learning-course-switch label {
+  font-family: var(--site-serif); font-weight: 500; font-size: clamp(40px, 4.6vw, 64px); line-height: 1; letter-spacing: -.01em; color: var(--site-ink);
+}
+#root .app-container.design-theme:not(.app-container--home) .content .learning-course-switch select { width: auto; min-width: 220px; }
+#root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell .chat-input-text { border: 0; outline: 0; background: transparent; }
+#root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell .chat-input-text:focus { outline: 0; border: 0; }
+#root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell .input-icon-btn { background: transparent; color: var(--site-ink-soft); border: 0; border-radius: 0; }
+#root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell:focus-within { border-color: var(--site-ink); }
+#root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell .send-btn,
+#root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell .learning-send-btn { background: var(--site-accent); color: var(--site-on-accent); border-radius: 0; border: 0; }
+
+/* Profile language choices and file pickers are secondary choices, not actions. */
+#root .app-container.design-theme:not(.app-container--home) .content .profile-page button.profile-locale-option,
+#root .app-container.design-theme:not(.app-container--home) .content :is(.autograder-page, .autograder-card) button.autograder-file-choose-btn,
+#root .app-container.design-theme:not(.app-container--home) .content .profile-page button.profile-file-choose-btn {
+  background: transparent; color: var(--site-ink); border: 1px solid var(--site-rule-strong); border-radius: 0;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .profile-page button.profile-locale-option:hover,
+#root .app-container.design-theme:not(.app-container--home) .content :is(.autograder-page, .autograder-card) button.autograder-file-choose-btn:hover,
+#root .app-container.design-theme:not(.app-container--home) .content .profile-page button.profile-file-choose-btn:hover { background: var(--site-stone); color: var(--site-ink); border-color: var(--site-ink); }
+#root .app-container.design-theme:not(.app-container--home) .content .profile-page button.profile-locale-option--active { border-color: var(--site-accent); box-shadow: inset 0 0 0 1px var(--site-accent); background: var(--site-stone); }
+#root .app-container.design-theme:not(.app-container--home) .content .profile-locale-option-label { font-size: 17px; color: var(--site-ink); letter-spacing: 0; text-transform: none; }
+#root .app-container.design-theme:not(.app-container--home) .content .profile-locale-option-code { color: var(--site-muted); }
+
+/* ---------- Sign-in modal ---------- */
+#root .app-container.design-theme .signin-modal { background: var(--site-bg); color: var(--site-ink); border-radius: 0; border: 1px solid var(--site-rule); }
+#root .app-container.design-theme .signin-modal :is(h1, h2) { font-family: var(--site-serif); font-weight: 500; color: var(--site-ink); }
+
+/* ---------- Learning progress page ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-book-link {
+  font-family: var(--site-serif); font-weight: 500; font-size: inherit; color: var(--site-ink); -webkit-text-fill-color: currentColor; text-decoration: none;
+  background: transparent; border: 0; border-bottom: 1px solid var(--site-ink); border-radius: 0; padding: 0;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-tree { border: 0; border-top: 1px solid var(--site-rule); border-radius: 0; box-shadow: none; background: transparent; }
+#root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-expand-btn {
+  color: var(--site-ink); background: transparent; border: 0; border-bottom: 1px solid var(--site-ink); border-radius: 0;
+  font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+}
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-dot--learned { background: var(--site-accent); border-color: var(--site-accent); box-shadow: none; }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-dot--not { background: var(--site-bg); border: 1px solid var(--site-rule-strong); box-shadow: none; }
+#root .app-container.design-theme:not(.app-container--home) .content .focs-node__chevron { background: transparent; border: 0; color: var(--site-muted); }
+
+/* ---------- Narrow widths ---------- */
+@container (max-width: 740px) {
+  #root .app-container.design-theme:not(.app-container--home) .content .pinup-tools .studio-primary-tabs { gap: 24px; }
+}
+@container (max-width: 530px) {
+  #root .app-container.design-theme:not(.app-container--home) .content .pinup-study { width: 100%; justify-self: stretch; margin: 0 0 24px; }
+  #root .app-container.design-theme:not(.app-container--home) .content .pinup-study img { height: 200px; }
+  #root .app-container.design-theme:not(.app-container--home) .content .pinup-title { width: 100%; padding: 0; }
+}
+
+/* Leftover cool-blue rules from the dark theme. */
+#root .app-container.design-theme:not(.app-container--home) .content :is(details, hr, .studio-ai-availability *) { border-color: var(--site-rule); }
+
+/* ---------- Architecture topics checklist (ArchitectureProgress) ---------- */
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > header strong {
+  display: block; font-family: var(--site-serif); font-weight: 500; color: var(--site-ink); letter-spacing: -.01em; line-height: 1.05;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-page:not(.my-learning-bar-page--embed) > header strong { font-size: clamp(40px, 4.6vw, 64px); margin-bottom: 16px; }
+#root .app-container.design-theme .sb .my-learning-bar-page > header strong { font-size: 21px; margin-bottom: 4px; }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > header p { color: var(--site-ink-soft); margin: 0; }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > header small {
+  display: block; color: var(--site-muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin-top: 4px;
+}
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > ul.focs-node { list-style: none; padding: 0; margin: 16px 0; border: 0; }
+#root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-page > ul.focs-node > li { border-bottom: 1px solid var(--site-rule); }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page .focs-node__row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+#root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-page .focs-node__row { padding: 14px 0; }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page .focs-node__row input[type=checkbox] { margin: 0; width: 16px; height: 16px; flex: none; accent-color: var(--site-accent); }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page .focs-node__row :is(a, .focs-node__label) {
+  color: var(--site-ink); text-decoration: none; background: transparent; border: 0; padding: 0; text-align: left; font-size: 15px;
+}
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page .focs-node__row :is(a, .focs-node__label):hover { color: var(--site-accent); }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > a {
+  color: var(--site-accent); text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+  border-bottom: 1px solid currentColor; padding-bottom: 2px;
+}
+
+/* =====================================================================
+   Polish pass: browser surfaces, interaction feedback and alignment.
+   Visual only. No markup or behaviour depends on anything below.
+   ===================================================================== */
+
+/* ---------- Browser surfaces carry the palette ---------- */
+#root .app-container.design-theme ::selection { background: var(--site-selection); color: var(--site-ink); }
+#root .app-container.design-theme :is(input, textarea) { caret-color: var(--site-accent); }
+#root .app-container.design-theme :is(.content, .sb, .sb *, .learning-bar-embed-scroll) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--site-rule-strong) transparent;
+}
+#root .app-container.design-theme :is(.sb, .auth-prompt, .signin-modal) :is(button, a, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--site-accent); outline-offset: 2px;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell .chat-input-text:focus-visible { outline: 0; }
+#root .app-container.design-theme:not(.app-container--home) .content a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+/* ---------- Selects: a drawn chevron instead of the OS arrow ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%2324251e' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 12px 8px;
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+#root .app-container.design-theme:not(.app-container--home) .content select:hover { border-color: var(--site-ink); }
+
+/* ---------- Disclosures: one quiet chevron that turns when open ---------- */
+#root .app-container.design-theme :is(.content, .sb) summary { list-style: none; cursor: pointer; }
+#root .app-container.design-theme :is(.content, .sb) summary::-webkit-details-marker { display: none; }
+#root .app-container.design-theme :is(.content, .sb) summary::before {
+  content: "";
+  display: inline-block;
+  width: 6px; height: 6px;
+  margin: 0 12px 2px 2px;
+  border-right: 1.4px solid currentColor;
+  border-bottom: 1.4px solid currentColor;
+  rotate: -45deg;
+  vertical-align: middle;
+  transition: rotate 200ms var(--site-ease-out);
+}
+#root .app-container.design-theme :is(.content, .sb) details[open] > summary::before { rotate: 45deg; }
+#root .app-container.design-theme :is(.content, .sb) summary:hover { color: var(--site-accent); }
+#root .app-container.design-theme:not(.app-container--home) .content details > summary { border-color: var(--site-rule); }
+
+/* ---------- Sidebar: active page is a tint with a clay icon ---------- */
+#root .app-container.design-theme .sb :is(.sb-link, .sb-section-head, .sb-hist-item) { transition: background-color 150ms ease, color 150ms ease; }
+#root .app-container.design-theme .sb .sb-link.is-active .sb-link-ic { color: var(--site-accent); }
+#root .app-container.design-theme .sb :is(.sb-signin, .sb-signout) { transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 160ms var(--site-ease-out); }
+#root .app-container.design-theme :is(.sb, .auth-prompt) button:active:not(:disabled) { transform: scale(.97); }
+#root .app-container.design-theme .auth-prompt .auth-prompt-signin { transition: background-color 150ms ease, transform 160ms var(--site-ease-out); }
+#root .app-container.design-theme .auth-prompt .auth-prompt-signin:hover { background: var(--site-accent-deep); border-color: var(--site-accent-deep); }
+
+/* Topics checklist inside the sidebar: small type, not a page title. */
+#root .app-container.design-theme .sb .sb-progress-embed .my-learning-bar-page > a {
+  display: inline-block; margin-top: 4px;
+  font-family: var(--site-sans); font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--site-accent); -webkit-text-fill-color: currentColor; border-bottom: 1px solid currentColor; padding: 0 0 2px;
+}
+#root .app-container.design-theme .sb .sb-progress-embed .my-learning-bar-page .focs-node__row :is(a, .focs-node__label) {
+  font-family: var(--site-sans); font-size: 14px; font-weight: 400; border: 0; color: var(--site-ink-soft);
+}
+#root .app-container.design-theme .sb .sb-progress-embed :is(.learning-bar-embed, .learning-bar-embed-scroll) { border-color: var(--site-rule); }
+#root .app-container.design-theme .sb .sb-progress-resize { background: var(--site-stone); border-top: 1px solid var(--site-rule); transition: background-color 150ms ease; }
+#root .app-container.design-theme .sb .sb-progress-resize::after { background: var(--site-rule-strong); transition: background-color 150ms ease; }
+#root .app-container.design-theme .sb .sb-progress-resize:is(:hover, :focus-visible) { background: var(--site-stone-deep); }
+#root .app-container.design-theme .sb .sb-progress-resize:is(:hover, :focus-visible)::after { background: var(--site-accent); }
+
+/* ---------- Page headers line up with the content column ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-heading { padding-inline: 0; }
+#root .app-container.design-theme:not(.app-container--home) .content .profile-page-header {
+  padding-left: 0; padding-top: 0; padding-bottom: clamp(32px, 4vw, 48px); margin-bottom: clamp(36px, 4.5vw, 64px);
+}
+#root .app-container.design-theme:not(.app-container--home) .content .profile-page-header::after { top: calc(50% - clamp(16px, 2vw, 24px)); }
+@media (max-width: 760px) {
+  /* Phones: the header image sits under the title instead of over the text. */
+  #root .app-container.design-theme:not(.app-container--home) .content .profile-page .profile-page-header { padding-right: 0; }
+  #root .app-container.design-theme:not(.app-container--home) .content .profile-page .profile-page-header::after {
+    position: static; display: block; width: 100%; height: 160px; margin-top: 24px; translate: none; inset: auto;
+  }
+}
+
+/* ---------- Profile: appearance presets read as swatches ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content .profile-page button.profile-bg-swatch {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  min-height: 0; padding: 14px 18px 12px;
+  background: transparent; color: var(--site-ink);
+  border: 1px solid var(--site-rule-strong); border-radius: 0;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 160ms var(--site-ease-out);
+}
+#root .app-container.design-theme:not(.app-container--home) .content .profile-page button.profile-bg-swatch:hover { border-color: var(--site-ink); background: var(--site-stone); }
+#root .app-container.design-theme:not(.app-container--home) .content .profile-page button.profile-bg-swatch--active { border-color: var(--site-accent); box-shadow: inset 0 0 0 1px var(--site-accent); background: var(--site-stone); }
+#root .app-container.design-theme:not(.app-container--home) .content .profile-bg-swatch-dot { border-radius: 50%; box-shadow: 0 0 0 1px var(--site-rule-strong); }
+#root .app-container.design-theme:not(.app-container--home) .content .profile-bg-swatch-label { font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--site-ink-soft); }
+#root .app-container.design-theme:not(.app-container--home) .content .profile-page button.profile-locale-option { transition: border-color 150ms ease, background-color 150ms ease, transform 160ms var(--site-ease-out); }
+
+/* ---------- Learning: composer and examples share one column ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content .chat-example-prompts { max-width: 760px; margin-inline: auto; padding-inline: 0; }
+#root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell { max-width: 760px; width: 100%; margin-inline: auto; transition: border-color 150ms ease; }
+#root .app-container.design-theme:not(.app-container--home) .content .chat-example-chip { transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--site-ease-out); }
+#root .app-container.design-theme:not(.app-container--home) .content .chat-example-chip:hover { color: var(--site-accent); }
+
+/* ---------- Reduced motion: keep colour changes, drop movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #root .app-container.design-theme :is(button, a) { transition-property: background-color, color, border-color; }
+  #root .app-container.design-theme summary::before { transition: none; }
+  #root .app-container.design-theme :is(button, a):active { transform: none; }
+}
+
+/* =====================================================================
+   Selene world: taupe frame, cream pages, thin capitals, pill buttons.
+   ===================================================================== */
+
+/* ---------- The frame flips the tokens: cream on taupe ---------- */
+#root .app-container.design-theme .sb,
+#root .app-container.design-theme .sb :is(.my-learning-bar-page, .content),
+#root .app-container.design-theme .auth-prompt {
+  --site-bg: var(--site-taupe, #6b635a);
+  --site-stone: #5d564e;
+  --site-stone-deep: #544d46;
+  --site-ink: #f6f3ec;
+  --site-ink-soft: #ede8de;
+  --site-muted: #e8e2d6;
+  --site-rule: rgba(246, 243, 236, .22);
+  --site-rule-strong: rgba(246, 243, 236, .5);
+  --site-accent: #f6f3ec;
+  --site-accent-deep: #ffffff;
+  --site-on-accent: #2a2622;
+  --site-selection: #8a8176;
+  color-scheme: dark;
+}
+#root .app-container.design-theme .sb { background: #6b635a; border-right: 0; }
+#root .app-container.design-theme .sb .sb-brand-name { font-family: var(--site-serif); font-weight: 300; font-size: 22px; letter-spacing: .08em; text-transform: uppercase; }
+#root .app-container.design-theme .sb .sb-group-label { color: var(--site-muted); font-family: var(--site-sans); font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; }
+#root .app-container.design-theme .sb .sb-group-label::before,
+#root .app-container.design-theme .sb .sb-group-label::after { content: none; }
+#root .app-container.design-theme .sb :is(.sb-link, .sb-section-head, .sb-hist-item) { font-size: 14px; border-color: var(--site-rule); }
+#root .app-container.design-theme .sb :is(.sb-link.is-active, .sb-hist-item.is-active),
+#root .app-container.design-theme .sb:not(.sb--collapsed) .sb-link.is-active { background: var(--site-stone-deep); color: var(--site-ink); }
+#root .app-container.design-theme .sb .sb-link.is-active .sb-link-ic { color: var(--site-ink); }
+#root .app-container.design-theme .sb :is(.sb-signin, .sb-signout) {
+  border-radius: 999px; border-color: var(--site-ink); color: var(--site-ink); font-size: 11px; letter-spacing: .14em;
+}
+#root .app-container.design-theme .sb :is(.sb-signin, .sb-signout):hover { background: var(--site-ink); color: #2a2622; border-color: var(--site-ink); }
+#root .app-container.design-theme .sb .sb-progress-embed .my-learning-bar-page > a,
+#root .app-container.design-theme .sb .sb-progress-embed .my-learning-bar-page > header strong { color: var(--site-ink); }
+#root .app-container.design-theme .sb .sb-progress-embed :is(input[type=checkbox]) { accent-color: #f6f3ec; }
+#root .app-container.design-theme .sb .sb-progress-resize { background: var(--site-stone); }
+#root .app-container.design-theme .sb .sb-progress-resize::after { background: var(--site-rule-strong); }
+#root .app-container.design-theme .sb .sb-progress-resize:is(:hover, :focus-visible)::after { background: #f6f3ec; }
+
+#root .app-container.design-theme .auth-prompt { background: #5d564e; border-bottom: 0; }
+#root .app-container.design-theme .auth-prompt .auth-prompt-signin {
+  border-radius: 999px; background: #f6f3ec; color: #2a2622; border-color: #f6f3ec; padding: 6px 18px; letter-spacing: .14em;
+}
+#root .app-container.design-theme .auth-prompt .auth-prompt-signin:hover { background: #ffffff; border-color: #ffffff; }
+
+/* ---------- Type: page titles in thin capitals ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content :is(.pinup-title h1, .studio-simple-header h1, .studio-header h1, .profile-page-title, .my-learning-bar-title, .gr-course, .autograder-hero-title),
+#root .app-container.design-theme:not(.app-container--home) .content .learning-course-switch label,
+#root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-page:not(.my-learning-bar-page--embed) > header strong {
+  font-family: var(--site-serif);
+  font-weight: 200;
+  font-style: normal;
+  text-transform: uppercase;
+  font-size: clamp(44px, 5.8vw, 96px);
+  line-height: .95;
+  letter-spacing: -.01em;
+  color: var(--site-ink);
+  text-wrap: balance;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .learning-course-switch label { font-size: clamp(40px, 5vw, 80px); }
+@media (max-width: 600px) {
+  #root .app-container.design-theme:not(.app-container--home) .content :is(.pinup-title h1, .studio-simple-header h1, .studio-header h1, .profile-page-title, .my-learning-bar-title, .gr-course, .autograder-hero-title),
+  #root .app-container.design-theme:not(.app-container--home) .content .learning-course-switch label,
+  #root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-page:not(.my-learning-bar-page--embed) > header strong {
+    font-size: clamp(26px, 8.4vw, 44px);
+    overflow-wrap: break-word;
+  }
+}
+#root .app-container.design-theme:not(.app-container--home) .content h2 { font-weight: 300; letter-spacing: -.005em; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-card, .profile-card, .autograder-card) > h2,
+#root .app-container.design-theme .pinup-board .studio-section-start .studio-card > h2 { font-size: clamp(30px, 3vw, 46px); line-height: 1.05; margin-bottom: 24px; }
+#root .app-container.design-theme:not(.app-container--home) .content .studio-upload-row > label { font-weight: 300; }
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-title > p,
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-eyebrow, .chat-example-label) { color: var(--site-muted); font-size: 11px; letter-spacing: .18em; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(p, li, td) { font-size: 15.5px; line-height: 1.7; }
+#root .app-container.design-theme:not(.app-container--home) .content .profile-page-subtitle { font-size: 17px; color: var(--site-muted); }
+#root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-page > header p { font-size: 17px; }
+
+/* ---------- Buttons: pills ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-card, .autograder-card, .profile-card, .gr-page, .studio-section-start, .autograder-page, .profile-page) button:where(:not(.studio-secondary, [aria-pressed], [role=tab], .chat-example-chip, .brief-analysis-trigger, .profile-locale-option, .autograder-file-choose-btn, .profile-file-choose-btn, .my-learning-bar-expand-btn, .profile-bg-swatch)),
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-board .pinup-brief button[type=submit],
+#root .app-container.design-theme:not(.app-container--home) .content :is(.auth-signin-btn, .autograder-submit),
+#root .app-container.design-theme:not(.app-container--home) .content .studio-section-start :is(.studio-secondary, button[aria-pressed="false"]),
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-secondary, .studio-file-picker, .gr-page button.secondary),
+#root .app-container.design-theme:not(.app-container--home) .content .studio-section-start button[aria-pressed="true"],
+#root .app-container.design-theme:not(.app-container--home) .content .studio-analysis button.brief-analysis-trigger,
+#root .app-container.design-theme:not(.app-container--home) .content .profile-page button.profile-file-choose-btn,
+#root .app-container.design-theme:not(.app-container--home) .content :is(.autograder-page, .autograder-card) button.autograder-file-choose-btn {
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 26px;
+  font-size: 11.5px;
+  letter-spacing: .14em;
+}
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-secondary, .studio-file-picker):hover:not(:disabled),
+#root .app-container.design-theme:not(.app-container--home) .content .studio-section-start :is(.studio-secondary, button[aria-pressed="false"]):hover:not(:disabled) {
+  background: var(--site-ink); color: var(--site-on-accent); border-color: var(--site-ink);
+}
+#root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell :is(.send-btn, .learning-send-btn) { border-radius: 50%; }
+#root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell :is(.send-btn, .learning-send-btn):hover:not(:disabled) { background: var(--site-accent-deep); }
+
+/* ---------- Fields ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content :is(input:where(:not([type=checkbox], [type=radio], [type=file], [type=range])), textarea, select),
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-board .studio-section-start :is(textarea, input[type=text], input:not([type])),
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-board .pinup-brief :is(input:not([type=file]), textarea) {
+  background-color: var(--site-field);
+  border-color: var(--site-rule-strong);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+#root .app-container.design-theme:not(.app-container--home) .content :is(input, textarea)::placeholder { color: #7a7268; }
+#root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell { background: var(--site-field); border-radius: 28px; padding-inline: 14px 8px; }
+#root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell .chat-input-text { background: transparent; }
+
+/* ---------- Tabs and rules ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-tools { border-top-color: var(--site-rule-strong); }
+#root .app-container.design-theme:not(.app-container--home) .content .studio-primary-tabs button[aria-pressed="true"],
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-tools .studio-primary-tabs button[aria-pressed="true"] { color: var(--site-ink); box-shadow: inset 0 -1px var(--site-ink); }
+#root .app-container.design-theme:not(.app-container--home) .content .studio-primary-tabs button { font-size: 12px; letter-spacing: .16em; }
+
+/* ---------- Header photos sit straight, full colour, no frame ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-simple-header, .studio-header, .gr-head, .autograder-hero, .profile-page-header, .gr-fr-card, .my-learning-bar-page:not(.my-learning-bar-page--embed))::before { content: none; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(.studio-simple-header, .studio-header, .gr-head, .autograder-hero, .profile-page-header, .gr-fr-card)::after {
+  background: #e2dbcd var(--model-print) center / cover no-repeat; border: 0; box-shadow: none; animation: none; rotate: none;
+}
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-study img { object-fit: cover; }
+
+/* ---------- Selection on cream ---------- */
+#root .app-container.design-theme:not(.app-container--home) .content ::selection { background: var(--site-selection); color: var(--site-ink); }
+
+/* =====================================================================
+   Scroll motion (driven by components/WorkspaceAtmosphere.tsx).
+   Nothing is hidden unless the script marks it; reduced motion skips it.
+   ===================================================================== */
+@keyframes site-rise { from { opacity: 0; translate: 0 32px; } }
+@keyframes site-unclip { from { clip-path: inset(0 0 100% 0); } }
+@keyframes site-settle { from { scale: 1.14; } }
+@keyframes site-line { from { translate: 0 105%; } }
+
+/* Fade up: the default */
+#root .app-container.design-theme [data-reveal-state="pending"] { opacity: 0; translate: 0 32px; }
+#root .app-container.design-theme [data-reveal-state="in"] {
+  opacity: 1; translate: 0 0;
+  transition: opacity 900ms var(--site-ease-reveal) var(--reveal-delay, 0ms), translate 1100ms var(--site-ease-reveal) var(--reveal-delay, 0ms);
+}
+#root .app-container.design-theme [data-reveal-state="load"] { animation: site-rise 1000ms var(--site-ease-reveal) var(--reveal-delay, 0ms) both; }
+
+/* Photographs unclip from the top edge down while the picture settles */
+#root .app-container.design-theme [data-reveal="clip"]:is([data-reveal-state="pending"], [data-reveal-state="in"], [data-reveal-state="load"]) { opacity: 1; translate: none; animation: none; }
+#root .app-container.design-theme [data-reveal="clip"][data-reveal-state="pending"] { clip-path: inset(0 0 100% 0); }
+#root .app-container.design-theme [data-reveal="clip"][data-reveal-state="pending"] img { scale: 1.14; }
+#root .app-container.design-theme [data-reveal="clip"][data-reveal-state="in"] {
+  clip-path: inset(0 0 0 0); transition: clip-path 1300ms cubic-bezier(0.77, 0, 0.175, 1) var(--reveal-delay, 0ms);
+}
+#root .app-container.design-theme [data-reveal="clip"][data-reveal-state="in"] img { scale: 1; transition: scale 1700ms var(--site-ease-reveal) var(--reveal-delay, 0ms); }
+#root .app-container.design-theme [data-reveal="clip"][data-reveal-state="load"] { animation: site-unclip 1300ms cubic-bezier(0.77, 0, 0.175, 1) var(--reveal-delay, 0ms) both; }
+#root .app-container.design-theme [data-reveal="clip"][data-reveal-state="load"] img { animation: site-settle 1700ms var(--site-ease-reveal) var(--reveal-delay, 0ms) both; }
+
+/* Headlines: each line rises out of its own mask */
+#root .app-container.design-theme [data-reveal="lines"]:is([data-reveal-state="pending"], [data-reveal-state="in"], [data-reveal-state="load"]) { opacity: 1; translate: none; animation: none; }
+#root .app-container.design-theme [data-reveal="lines"][data-reveal-state="pending"] .hm-line > * { translate: 0 105%; }
+#root .app-container.design-theme [data-reveal="lines"][data-reveal-state="in"] .hm-line > * {
+  translate: 0 0; transition: translate 1200ms var(--site-ease-reveal) calc(var(--reveal-delay, 0ms) + var(--line-delay, 0ms));
+}
+#root .app-container.design-theme [data-reveal="lines"][data-reveal-state="load"] .hm-line > * {
+  animation: site-line 1200ms var(--site-ease-reveal) calc(var(--reveal-delay, 0ms) + var(--line-delay, 0ms)) both;
+}
+#root .app-container.design-theme [data-reveal="lines"] .hm-line:nth-child(2) > * { --line-delay: 120ms; }
+#root .app-container.design-theme [data-reveal="lines"] .hm-line:nth-child(3) > * { --line-delay: 240ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  #root .app-container.design-theme [data-reveal-state],
+  #root .app-container.design-theme [data-reveal-state] :is(img, .hm-line > *) {
+    opacity: 1 !important; translate: none !important; scale: none !important; clip-path: none !important; animation: none !important;
+  }
+}
+
+/* Printing never scrolls, so anything still waiting to reveal is shown as is. */
+@media print {
+  [data-reveal-state] { opacity: 1 !important; transform: none !important; clip-path: none !important; animation: none !important; }
+}
+
+/* The sidebar already names the page, so the studio's small label above the title stays for screen readers only. */
+#root .app-container.design-theme:not(.app-container--home) .content .pinup-title > p {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}

@@ -140,7 +140,7 @@ function StudioWorkspace({ ownerId }: { ownerId: string }) {
         </details>
         </div>
         <figure className="pinup-study" aria-hidden="true">
-          <img src="/board-pavilion.webp" alt="" width="1280" height="853" />
+          <img src="/board-pavilion.webp" alt="" width="1536" height="864" />
         </figure>
       </header>
       <div className="pinup-desk">

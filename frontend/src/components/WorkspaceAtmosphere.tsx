@@ -1,17 +1,28 @@
 import { useEffect, type RefObject } from "react";
 
-const panels = [
-  ".pinup-title", ".studio-card", ".studio-item", ".lesson-practice",
-  ".learning-course-switch", ".chat-example-prompts", ".my-learning-bar-title",
+/* Panels that reveal as they scroll into view, plus anything marked data-reveal. */
+const targets = [
+  ".pinup-title", ".pinup-study", ".studio-card", ".lesson-practice",
+  ".learning-course-switch", ".chat-example-prompts",
   ".autograder-hero", ".autograder-panel", ".autograder-result",
   ".gr-head", ".gr-fr-card", ".gr-card", ".gr-goal",
-  ".profile-page-header", ".profile-card", ".ph-tool", ".ph-process", ".ph-footer",
-  ".studio-pdf-upload", ".pinup-brief > .studio-help", ".studio-exercise-fold",
-  ".studio-brief-entry", ".studio-section-start .studio-requirements > li",
-  ".lesson-page > details", ".autograder-score-list", ".ph-section-heading",
+  ".profile-page-header", ".profile-card",
+  ".my-learning-bar-page:not(.my-learning-bar-page--embed) > header",
+  ".my-learning-bar-page:not(.my-learning-bar-page--embed) > ul > li",
+  "[data-reveal]",
 ].join(", ");
 
-/** Decorative motion follows the app's nested scrollers, without moving controls. */
+const STATE = "revealState";
+const STAGGER_MS = 90;
+const MAX_STAGGER = 5;
+
+/**
+ * Scroll motion in the manner of a Squarespace template: blocks fade up as they
+ * enter, photographs unclip, headline lines rise, a photo drifts (parallax) and
+ * the home header steps aside while reading down. Content is only ever hidden
+ * after this runs, never by default, and reduced motion turns all of it off.
+ * Elements that appear because of a click are never delayed.
+ */
 export default function WorkspaceAtmosphere({ content, route }: {
   content: RefObject<HTMLDivElement | null>;
   route: string;
@@ -21,74 +32,111 @@ export default function WorkspaceAtmosphere({ content, route }: {
     const shell = root?.parentElement;
     if (!root || !shell) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const scrollLinked = CSS.supports("animation-timeline: view()") &&
-      CSS.supports("animation-range: entry 0% entry min(85%, 96px)");
-    let frame = 0;
-    let scrollTop = 0;
-    const animations = new Set<Animation>();
+    if (reduced.matches || typeof IntersectionObserver === "undefined") return;
+
     const seen = new WeakSet<Element>();
-    const update = () => {
-      frame = 0;
-      const distance = reduced.matches ? 0 : Math.min(scrollTop, 1000);
-      shell.style.setProperty("--scene-depth", `${distance * .065}px`);
-      shell.style.setProperty("--scene-turn", `${distance * .007}deg`);
+    const reveal = (element: HTMLElement, order = 0) => {
+      element.style.setProperty("--reveal-delay", `${Math.min(order, MAX_STAGGER) * STAGGER_MS}ms`);
+      element.dataset[STATE] = "in";
     };
-    const onScroll = (event: Event) => {
-      if (event.target instanceof HTMLElement) scrollTop = event.target.scrollTop;
-      if (!frame) frame = requestAnimationFrame(update);
-    };
+
     const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
+      const entering = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      entering.forEach((entry, order) => {
         observer.unobserve(entry.target);
-        if (reduced.matches || entry.target.contains(document.activeElement)) continue;
-        const animation = entry.target.animate([
-          { opacity: route === "/" ? .72 : .4, translate: "0 18px" },
-          { opacity: 1, translate: "0 0" },
-        ], { duration: 650, easing: "cubic-bezier(.2,.65,.3,1)" });
-        animations.add(animation);
-        animation.onfinish = () => animations.delete(animation);
-      }
-    }, { root, threshold: 0, rootMargin: "0px 0px -20px 0px" });
-    const observe = (node: Element) => {
-      const candidates = [...(node.matches(panels) ? [node] : []), ...node.querySelectorAll(panels)];
-      for (const element of candidates) {
-        if (seen.has(element)) continue;
-        seen.add(element);
-        if (scrollLinked) element.classList.add("workspace-scroll-reveal");
-        else observer.observe(element);
+        reveal(entry.target as HTMLElement, order);
+      });
+    }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
+
+    const fold = () => window.innerHeight * .92;
+    const prepare = (nodes: Element[], onLoad: boolean) => {
+      let loadOrder = 0;
+      for (const node of nodes) {
+        if (!(node instanceof HTMLElement) || seen.has(node)) continue;
+        seen.add(node);
+        if (node.contains(document.activeElement)) continue;
+        const box = node.getBoundingClientRect();
+        if (box.width === 0 && box.height === 0) continue;
+        if (box.top < fold()) {
+          // Already on screen: animate only on arrival at the page, never after a click.
+          if (onLoad) {
+            node.style.setProperty("--reveal-delay", `${Math.min(loadOrder++, MAX_STAGGER) * STAGGER_MS}ms`);
+            node.dataset[STATE] = "load";
+          }
+          continue;
+        }
+        node.dataset[STATE] = "pending";
+        observer.observe(node);
       }
     };
-    observe(root);
+    const collect = (node: Element) => [...(node.matches(targets) ? [node] : []), ...node.querySelectorAll(targets)];
+    prepare(collect(root), true);
+
     const mutations = new MutationObserver(records => {
+      const added: Element[] = [];
       for (const record of records) for (const node of record.addedNodes) {
-        if (node instanceof Element) observe(node);
+        if (node instanceof Element) added.push(...collect(node));
       }
+      if (added.length) prepare(added, false);
     });
     mutations.observe(root, { childList: true, subtree: true });
-    const preferenceChanged = () => {
-      for (const animation of animations) animation.cancel();
-      animations.clear();
-      update();
+
+    // Keyboard users never land inside something still hidden.
+    const onFocus = (event: FocusEvent) => {
+      const pending = (event.target as Element | null)?.closest?.(`[data-reveal-state="pending"]`);
+      if (pending instanceof HTMLElement) { observer.unobserve(pending); reveal(pending); }
     };
+    document.addEventListener("focusin", onFocus);
+
+    // Parallax photographs and the hide-on-scroll header.
+    let frame = 0;
+    let lastY = 0;
+    const scrollY = () => Math.max(root.scrollTop, window.scrollY);
+    const update = () => {
+      frame = 0;
+      const y = scrollY();
+      if (Math.abs(y - lastY) > 6) {
+        shell.dataset.scrollDir = y > lastY ? "down" : "up";
+        lastY = y;
+      }
+      shell.dataset.scrolled = y > 80 ? "true" : "false";
+      const height = window.innerHeight;
+      for (const image of root.querySelectorAll<HTMLElement>("[data-parallax]")) {
+        const box = (image.parentElement ?? image).getBoundingClientRect();
+        if (box.bottom < -200 || box.top > height + 200) continue;
+        const speed = Number(image.dataset.parallax) || .12;
+        const offset = (box.top + box.height / 2 - height / 2) * -speed;
+        image.style.setProperty("--parallax", `${offset.toFixed(1)}px`);
+      }
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
     root.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    // If the visitor switches to reduced motion mid-visit, show everything at once.
+    const preferenceChanged = () => {
+      if (!reduced.matches) return;
+      for (const element of root.querySelectorAll<HTMLElement>("[data-reveal-state]")) element.dataset[STATE] = "in";
+    };
     reduced.addEventListener("change", preferenceChanged);
+
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       mutations.disconnect();
+      document.removeEventListener("focusin", onFocus);
       root.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       reduced.removeEventListener("change", preferenceChanged);
-      for (const animation of animations) animation.cancel();
-      shell.style.removeProperty("--scene-depth");
-      shell.style.removeProperty("--scene-turn");
+      delete shell.dataset.scrollDir;
+      delete shell.dataset.scrolled;
     };
   }, [content, route]);
 
-  return <div className="workspace-atmosphere" aria-hidden="true">
-    <div className="atmosphere-orbit" />
-    <div className="atmosphere-plane" />
-    <div className="atmosphere-grid" />
-  </div>;
+  return null;
 }
