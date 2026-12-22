@@ -166,3 +166,11 @@ frontend/build/
 .playwright-cli/
 # design-taste-frontend skill is ~40 MB; reinstall from skills-lock.json
 .claude/skills/design-taste-frontend/
+
+# ==========================================
+# Student data written by a running backend
+# ==========================================
+backend/data/student_bars/
+backend/data/student_grades/
+backend/data/user_textbooks/
+backend/data/memory/

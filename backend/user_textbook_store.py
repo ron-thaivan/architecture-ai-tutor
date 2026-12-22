@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -16,7 +17,11 @@ _BOOK_ID_RE = re.compile(r"^user_[A-Za-z0-9_-]{4,64}$")
 
 def _safe_email_segment(email: str) -> str:
     e = (email or "").strip().lower()
-    return re.sub(r"[^a-z0-9@._-]", "_", e)[:200] or "unknown"
+    safe = re.sub(r"[^a-z0-9@._-]", "_", e)[:200] or "unknown"
+    if safe == e:
+        return safe
+    # Two addresses can look the same once cleaned ("a+b@" and "a_b@"), so keep them apart.
+    return f"{safe[:180]}-{hashlib.sha256(e.encode()).hexdigest()[:16]}"
 
 
 def user_dir(email: str) -> str:

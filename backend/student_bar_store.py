@@ -5,12 +5,16 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import learning_resources as lr
 import database
+from json_files import write_json
 
+# Requests run in parallel, and changing a progress file means reading it first.
+_file_lock = threading.Lock()
 
 STUDENT_BAR_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "student_bars")
 
@@ -114,8 +118,16 @@ def save_bar(student_id: str, bar: Dict[str, Any], textbook_id: str = "focs") ->
     bar["student_id"] = _safe_student_id(student_id)
     bar["textbook_id"] = textbook_id or "focs"
     bar["updated_at"] = _now_iso()
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(bar, f, ensure_ascii=False, indent=2)
+    write_json(path, bar)
+
+
+def set_learned_sections(student_id: str, sections: List[str], textbook_id: str = "focs") -> Dict[str, Any]:
+    """Replace the learned sections and keep everything else in the progress file."""
+    with _file_lock:
+        bar = load_bar(student_id, textbook_id)
+        bar["learned_sections"] = sort_learned_section_list(list(set(sections)))
+        save_bar(student_id, bar, textbook_id)
+        return bar
 
 
 def load_bar_mongo(user_email: str, textbook_id: str = "focs") -> Dict[str, Any]:
@@ -326,7 +338,11 @@ def update_bar_from_message(
     student_id: str, message: str, textbook_id: str = "focs", user_email: Optional[str] = None
 ) -> Dict[str, Any]:
     """Heuristic update: parse progress mentions from user's message."""
-    tid = textbook_id or "focs"
+    with _file_lock:
+        return _update_bar_file(student_id, message, textbook_id or "focs", user_email)
+
+
+def _update_bar_file(student_id: str, message: str, tid: str, user_email: Optional[str]) -> Dict[str, Any]:
     bar = load_bar(student_id, tid)
     raw = lr.load_outline_dict(tid, user_email)
     token_map = _load_tree_token_map_from_raw(raw)

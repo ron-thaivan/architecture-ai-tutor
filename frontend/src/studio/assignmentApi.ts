@@ -1,12 +1,22 @@
 import { apiUrl } from "../apiBase";
+import { auth } from "../firebase";
 import { parseAnalysis, parseReply, type AssignmentReviewState } from "./assignmentReview";
 import type { HelpTopic } from "./focusedHelp";
 
+/** Signed-in students have their own AI allowance, so the backend needs to know who is asking. */
+async function withSignIn(user: { getIdToken: () => Promise<string> }, headers: Record<string, string>) {
+  const token = await user.getIdToken().catch(() => null);
+  return token ? { ...headers, Authorization: `Bearer ${token}` } : headers;
+}
+
 export async function request(path: string, body: unknown, signal: AbortSignal): Promise<unknown> {
   let response: Response;
+  let headers: Record<string, string> = { "Content-Type": "application/json" };
+  const user = auth?.currentUser;
+  if (user) headers = await withSignIn(user, headers);
   try {
     response = await fetch(apiUrl(`/api/studio/${path}`), {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal,
+      method: "POST", headers, body: JSON.stringify(body), signal,
     });
   } catch (error) {
     if (signal.aborted) throw error;

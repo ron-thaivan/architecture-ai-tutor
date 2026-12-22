@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 import database
+from json_files import write_json
 
 GRADE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "student_grades")
 
@@ -78,8 +79,7 @@ def _load_course_file(user_email: str, course_id: str) -> Optional[Dict[str, Any
 
 def _save_course_file(user_email: str, course_id: str, stored: Dict[str, Any]) -> None:
     path = _grade_path(user_email, course_id)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(stored, f, ensure_ascii=False, indent=2)
+    write_json(path, stored)
 
 
 def _delete_course_file(user_email: str, course_id: str) -> bool:

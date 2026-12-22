@@ -199,14 +199,14 @@ from contextlib import nullcontext  # noqa: E402
 def _chat_client(monkeypatch, *, email="u@e.com"):
     captured = {}
 
-    def fake_tutor(messages, **kwargs):
+    def fake_tutor(messages):
         captured["system"] = messages[0]["content"]
         return "CANNED ANSWER"
 
     monkeypatch.setattr(api_routes, "verify_token", lambda auth: email if auth else None)
     monkeypatch.setattr(api_routes, "_is_simple_definition_question", lambda m: False)
     monkeypatch.setattr(api_routes, "_should_compute_confidence", lambda *a, **k: False)
-    monkeypatch.setattr(api_routes, "run_tutor_with_optional_memory_tool", fake_tutor)
+    monkeypatch.setattr(api_routes, "ask_tutor", fake_tutor)
     # Neutralize learning_resources network / book state
     monkeypatch.setattr(learning_resources, "request_book", lambda *a, **k: nullcontext())
     monkeypatch.setattr(learning_resources, "match_topic_with_llm", lambda m: None)

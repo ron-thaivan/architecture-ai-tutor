@@ -7,6 +7,8 @@ from fastapi import HTTPException
 from dotenv import load_dotenv
 from openai import OpenAI, AuthenticationError, OpenAIError
 
+from usage_limits import charge
+
 # 从 main.py 同级目录加载 .env，避免从项目根启动时读不到 backend/.env
 _env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
 load_dotenv(dotenv_path=_env_path)
@@ -36,9 +38,7 @@ def _normalize_api_key(raw: str | None) -> str | None:
     return cleaned or None
 
 
-API_KEY_SOURCE = "OPENAI_API_KEY" if os.getenv("OPENAI_API_KEY") else ("API_KEY" if os.getenv("API_KEY") else None)
 API_KEY = _normalize_api_key(os.getenv("OPENAI_API_KEY") or os.getenv("API_KEY"))
-MASKED_KEY = f"{API_KEY[:7]}...{API_KEY[-4:]}" if API_KEY and len(API_KEY) >= 12 else "<missing>"
 client = OpenAI(api_key=API_KEY) if API_KEY else None
 
 
@@ -53,6 +53,7 @@ def require_openai_client() -> OpenAI:
 
 def create_chat_completion(**kwargs):
     api_client = require_openai_client()
+    charge("text")
     if "timeout" not in kwargs:
         kwargs["timeout"] = 90.0
     try:
@@ -60,7 +61,7 @@ def create_chat_completion(**kwargs):
     except AuthenticationError as exc:
         raise HTTPException(
             status_code=503,
-            detail=f"OpenAI authentication failed. source={API_KEY_SOURCE or 'none'}, key={MASKED_KEY}. Please verify the key is valid and not revoked.",
+            detail="OpenAI did not accept the backend's API key. Check that the key is valid and not revoked.",
         ) from exc
     except OpenAIError as exc:
         raise HTTPException(

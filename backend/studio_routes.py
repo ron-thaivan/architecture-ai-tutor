@@ -9,6 +9,8 @@ from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from deps import create_chat_completion, require_openai_client
+from pdf_lock import one_pdf_at_a_time
+from usage_limits import UsageLimitReached
 
 router = APIRouter(prefix="/api/studio", tags=["studio"])
 
@@ -16,6 +18,7 @@ router = APIRouter(prefix="/api/studio", tags=["studio"])
 MAX_BRIEF_CHARS = 100_000
 
 
+@one_pdf_at_a_time
 def extract_assignment_pdf(data: bytes) -> dict:
     import fitz
     if not data.startswith(b"%PDF-"):
@@ -207,9 +210,10 @@ def structured_reply(schema: type[T], instructions: str, payload: dict) -> T:
             max_completion_tokens=6000,
             store=False,
         )
+    except UsageLimitReached:
+        raise
     except HTTPException as exc:
-        # The shared helper can include key fragments in authentication errors.
-        # Keep credentials and provider details out of studio responses.
+        # Keep provider details out of studio responses.
         message = ("Studio AI is not configured. Set a valid OPENAI_API_KEY on the backend."
                    if exc.status_code == 503 else "Studio AI is temporarily unavailable. Please try again.")
         raise HTTPException(status_code=exc.status_code, detail=message) from exc

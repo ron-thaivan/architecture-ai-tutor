@@ -692,7 +692,7 @@ export default function LearningModel() {
           setRefreshTrigger((n) => n + 1);
         }
         if (!resp.ok) {
-          addAIMessage(`Backend error: ${apiErrorMessage(data)}`);
+          addAIMessage(apiErrorMessage(data));
           return;
         }
 
@@ -904,7 +904,7 @@ export default function LearningModel() {
         setRefreshTrigger((n) => n + 1);
       }
       if (!resp.ok) {
-        addAIMessage(`Backend error: ${apiErrorMessage(data)}`);
+        addAIMessage(apiErrorMessage(data));
         return;
       }
       if (!data) { addAIMessage(t("learning.errEmptyResponse")); return; }

@@ -30,12 +30,13 @@ router = APIRouter(prefix="/api/eval", tags=["eval"])
 
 
 def _eval_enabled() -> bool:
-    return os.getenv("EVAL_MODE", "1").strip().lower() not in {"0", "false", "no", "off"}
+    """Off unless EVAL_MODE=1: these endpoints make many AI calls and are for developers."""
+    return os.getenv("EVAL_MODE", "").strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _require_eval_mode() -> None:
     if not _eval_enabled():
-        raise HTTPException(status_code=404, detail="Eval endpoints are disabled (EVAL_MODE=0).")
+        raise HTTPException(status_code=404, detail="Not found")
 
 
 MemoryMode = Literal["none", "read_only", "isolated_write"]
@@ -207,7 +208,7 @@ def _call_eval_llm(prompt: str, *, temperature: float = 0.0) -> tuple[str, int]:
 
 
 @router.get("/health")
-async def eval_health():
+def eval_health():
     _require_eval_mode()
     return {
         "status": "ok",
@@ -217,7 +218,7 @@ async def eval_health():
 
 
 @router.post("/tutor/chat")
-async def eval_tutor_chat(body: EvalTutorChatRequest):
+def eval_tutor_chat(body: EvalTutorChatRequest):
     """Side-effect-free tutor chat for simulation and manual eval."""
     _require_eval_mode()
 
@@ -245,7 +246,7 @@ async def eval_tutor_chat(body: EvalTutorChatRequest):
 
 
 @router.post("/tutor/chat/completions")
-async def eval_tutor_chat_completions(body: OpenAIChatCompletionsRequest):
+def eval_tutor_chat_completions(body: OpenAIChatCompletionsRequest):
     """OpenAI-compatible endpoint for ArkSim chat_completions adapter."""
     _require_eval_mode()
 
@@ -265,7 +266,7 @@ async def eval_tutor_chat_completions(body: OpenAIChatCompletionsRequest):
         message=turns[-1].content if turns else None,
         context=context,
     )
-    result = await eval_tutor_chat(req)
+    result = eval_tutor_chat(req)
     return {
         "id": f"chatcmpl-{uuid.uuid4().hex[:24]}",
         "object": "chat.completion",
@@ -281,7 +282,7 @@ async def eval_tutor_chat_completions(body: OpenAIChatCompletionsRequest):
 
 
 @router.post("/practice/grade")
-async def eval_practice_grade(body: EvalPracticeGradeRequest):
+def eval_practice_grade(body: EvalPracticeGradeRequest):
     """Grade a free-response practice attempt (T1 eval core)."""
     _require_eval_mode()
 
@@ -299,7 +300,7 @@ async def eval_practice_grade(body: EvalPracticeGradeRequest):
 
 
 @router.post("/practice/hint")
-async def eval_practice_hint(body: EvalPracticeHintRequest):
+def eval_practice_hint(body: EvalPracticeHintRequest):
     """Return a rung-constrained practice hint."""
     _require_eval_mode()
 
@@ -317,14 +318,14 @@ async def eval_practice_hint(body: EvalPracticeHintRequest):
 
 
 @router.post("/practice/run_t1")
-async def eval_practice_run_t1():
+def eval_practice_run_t1():
     """Run all T1 practice grading fixtures and return pass/fail summary."""
     _require_eval_mode()
     return run_practice_t1_eval()
 
 
 @router.get("/practice/fixtures/t1")
-async def eval_practice_fixtures_t1():
+def eval_practice_fixtures_t1():
     """List T1 fixture cases (without running LLM)."""
     _require_eval_mode()
     cases = load_practice_t1_cases()
@@ -345,17 +346,15 @@ async def eval_practice_fixtures_t1():
 class SimulateEvaluateRequest(BaseModel):
     smoke: bool = True
     scenario_ids: Optional[list[str]] = None
-    output_dir: Optional[str] = None
 
 
 @router.post("/simulate-evaluate")
-async def eval_simulate_evaluate(body: SimulateEvaluateRequest):
+def eval_simulate_evaluate(body: SimulateEvaluateRequest):
     """Run ArkSim-style simulate → evaluate → report pipeline."""
     _require_eval_mode()
     config = EvalPipelineConfig.from_yaml()
     result = run_simulate_evaluate(
         config,
-        output_dir=body.output_dir,
         scenario_ids=body.scenario_ids,
         smoke=body.smoke,
     )
@@ -366,15 +365,13 @@ class PersonaReviewRequest(BaseModel):
     smoke: bool = True
     include_ta: bool = False
     scenario_ids: Optional[list[str]] = None
-    output_dir: Optional[str] = None
 
 
 @router.post("/persona-review")
-async def eval_persona_review(body: PersonaReviewRequest):
+def eval_persona_review(body: PersonaReviewRequest):
     """Run multi-persona product critique + comparative report."""
     _require_eval_mode()
     return run_persona_product_review(
-        output_dir=body.output_dir,
         scenario_ids=body.scenario_ids,
         smoke=body.smoke,
         include_ta=body.include_ta,

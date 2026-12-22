@@ -2,6 +2,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import shutil
 import tempfile
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -225,9 +226,9 @@ class AutoGraderEntry:
             rubric_version=str(attempt.metadata.get("rubric_version", "initial")),
         )
 
-    @staticmethod
-    def _save_pairs_to_temp_dir(paper_id: str, pairs: list[QuestionAnswerPdfPair]) -> Path:
-        temp_root = Path(tempfile.mkdtemp(prefix=f"autograder_{paper_id}_"))
+    def _save_pairs_to_temp_dir(self, paper_id: str, pairs: list[QuestionAnswerPdfPair]) -> Path:
+        temp_root = Path(tempfile.mkdtemp(prefix="autograder_"))
+        self._paper_temp_dirs[paper_id] = temp_root
         for index, pair in enumerate(pairs, start=1):
             normalized_label = QuestionDetector.normalize_question_label(pair.question_label)
             question_path = temp_root / f"pair_{index:02d}_q_{normalized_label}.pdf"
@@ -236,9 +237,9 @@ class AutoGraderEntry:
             answer_path.write_bytes(pair.answer_pdf)
         return temp_root
 
-    @staticmethod
-    def _save_question_parts_to_temp_dir(paper_id: str, parts: list[tuple[str, bytes]]) -> Path:
-        temp_root = Path(tempfile.mkdtemp(prefix=f"autograder_{paper_id}_"))
+    def _save_question_parts_to_temp_dir(self, paper_id: str, parts: list[tuple[str, bytes]]) -> Path:
+        temp_root = Path(tempfile.mkdtemp(prefix="autograder_"))
+        self._paper_temp_dirs[paper_id] = temp_root
         for index, (label, question_pdf) in enumerate(parts, start=1):
             normalized_label = QuestionDetector.normalize_question_label(label)
             question_path = temp_root / f"question_{index:02d}_{normalized_label}.pdf"
@@ -269,7 +270,6 @@ class AutoGraderEntry:
             },
         )
         self._papers[paper_id] = record
-        self._paper_temp_dirs[paper_id] = temp_dir
         return record
 
     async def pair_question_paper(self, paper_id: str, question_source: str | Path) -> PaperQuestionAnswerPairs:
@@ -305,7 +305,6 @@ class AutoGraderEntry:
             },
         )
         self._papers[paper_id] = record
-        self._paper_temp_dirs[paper_id] = temp_dir
         return record
 
     async def _prepare_paper_scoring(
@@ -537,6 +536,12 @@ class AutoGraderEntry:
             "scores": scores,
             "grading_mode": record.metadata.get("grading_mode", "question_answer"),
         }
+
+    def remove_temp_dirs(self) -> None:
+        """Delete the cropped pages of every paper, for when grading could not finish."""
+        for temp_dir in self._paper_temp_dirs.values():
+            shutil.rmtree(temp_dir, ignore_errors=True)
+        self._paper_temp_dirs.clear()
 
     def get_paper(self, paper_id: str) -> PaperQuestionAnswerPairs:
         return self._papers.get(

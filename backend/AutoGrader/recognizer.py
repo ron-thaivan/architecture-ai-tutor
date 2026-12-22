@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 from typing import Any
@@ -87,7 +88,8 @@ class QuestionAnswerRecognizer:
             user_parts.append({"type": "text", "text": f"PAIR {label} ANSWER"})
             user_parts.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{self._pdf_first_page_to_b64(pair.answer_pdf)}"}})
 
-        resp = create_chat_completion(
+        resp = await asyncio.to_thread(
+            create_chat_completion,
             model="gpt-5.2",
             messages=[
                 {"role": "system", "content": system_msg},

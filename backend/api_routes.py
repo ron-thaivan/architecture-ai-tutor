@@ -9,7 +9,6 @@ import tempfile
 import time
 from typing import Any, Dict, List, Optional
 
-import fitz  # PyMuPDF
 from fastapi import APIRouter, File, Form, Header, HTTPException, Query, UploadFile
 from pydantic import BaseModel
 
@@ -35,123 +34,11 @@ import grades_math as g_math
 import grades_report as g_report
 import grades_syllabus as g_syllabus
 
-try:
-    from memory import open_memory, Status
-    _MEMORY_AVAILABLE = True
-except ImportError:
-    _MEMORY_AVAILABLE = False
-
-MEMORY_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "memory")
-FOCS_BOOK_ID = "focs"  # legacy constant; chat uses lr.effective_memory_book_id()
-
-
 router = APIRouter()
 
-# 与本 subtopic 相关的 memory：summary 进 prompt；完整 events 通过 tool 按需拉取
-MAX_SUMMARY_IN_PROMPT_CHARS = 12000
-MAX_EVENTS_TOOL_CHARS = 120000
-TUTOR_TOOL_ROUNDS_MAX = 8
-
-MEMORY_TOOL_DEFS: List[dict[str, Any]] = [
-    {
-        "type": "function",
-        "function": {
-            "name": "get_subtopic_memory_full",
-            "description": (
-                "Load the complete past Q&A transcript (full event log) for the current textbook subtopic. "
-                "Call this when the summary lines in the system prompt are not enough, or when the student "
-                "refers to something from a previous session and you need exact prior wording."
-            ),
-            "parameters": {"type": "object", "properties": {}, "additionalProperties": False},
-        },
-    }
-]
-
-
-def _format_summary_records_for_prompt(records: List[dict[str, Any]]) -> str:
-    if not records:
-        return ""
-    lines: List[str] = []
-    for i, rec in enumerate(records, start=1):
-        c = (rec.get("content") or "").strip()
-        if not c:
-            continue
-        ts = rec.get("ts") or ""
-        lines.append(f"[{i}] ({ts}) {c}")
-    text = "\n".join(lines)
-    if len(text) > MAX_SUMMARY_IN_PROMPT_CHARS:
-        text = text[: MAX_SUMMARY_IN_PROMPT_CHARS] + "\n...[truncated]"
-    return text
-
-
-def _format_events_for_tool(events: List[dict[str, Any]]) -> str:
-    if not events:
-        return "（暂无完整问答记录）"
-    parts: List[str] = []
-    for i, ev in enumerate(events, start=1):
-        c = (ev.get("content") or "").strip()
-        if not c:
-            continue
-        parts.append(f"--- 第 {i} 轮 ({ev.get('ts', '')}) ---\n{c}")
-    return "\n\n".join(parts)
-
-
-def run_tutor_with_optional_memory_tool(
-    messages: List[dict[str, Any]],
-    *,
-    memory_addr: Optional[str],
-    mem: Any,
-    enable_memory_tool: bool,
-) -> str:
-    """
-    若 enable_memory_tool 且 mem/addr 有效，则注册 get_subtopic_memory_full，
-    模型可多次调用以读取该 subtopic 下 events.jsonl 的完整历史（有长度上限）。
-    """
-    for _ in range(TUTOR_TOOL_ROUNDS_MAX):
-        kwargs: dict[str, Any] = {
-            "model": "gpt-5.2",
-            "messages": messages,
-        }
-        if enable_memory_tool and mem is not None and memory_addr:
-            kwargs["tools"] = MEMORY_TOOL_DEFS
-            kwargs["tool_choice"] = "auto"
-            kwargs["parallel_tool_calls"] = False
-        resp = create_chat_completion(**kwargs)
-        msg = resp.choices[0].message
-        tool_calls = getattr(msg, "tool_calls", None)
-        if tool_calls:
-            messages.append(
-                {
-                    "role": "assistant",
-                    "content": msg.content or None,
-                    "tool_calls": [
-                        {
-                            "id": tc.id,
-                            "type": "function",
-                            "function": {
-                                "name": tc.function.name,
-                                "arguments": tc.function.arguments or "{}",
-                            },
-                        }
-                        for tc in tool_calls
-                    ],
-                }
-            )
-            for tc in tool_calls:
-                fn = tc.function.name
-                tid = tc.id
-                if fn == "get_subtopic_memory_full" and mem is not None and memory_addr:
-                    st_ev, ev_recs = mem.read(memory_addr)
-                    # Status.OK == 1（避免 memory 未安装时 NameError）
-                    full_text = _format_events_for_tool(ev_recs if st_ev == 1 else [])
-                    if len(full_text) > MAX_EVENTS_TOOL_CHARS:
-                        full_text = full_text[:MAX_EVENTS_TOOL_CHARS] + "\n\n...[truncated]"
-                else:
-                    full_text = "（工具不可用）"
-                messages.append({"role": "tool", "tool_call_id": tid, "content": full_text})
-            continue
-        return msg.content or ""
-    return ""
+def ask_tutor(messages: List[dict[str, Any]]) -> str:
+    resp = create_chat_completion(model="gpt-5.2", messages=messages)
+    return resp.choices[0].message.content or ""
 
 
 class ChatMessage(BaseModel):
@@ -163,7 +50,7 @@ class ChatMessage(BaseModel):
     session_id: Optional[str] = None
     textbook_id: Optional[str] = None  # "focs" 或 "user_<id>"（后者需登录且为本人教材）
     section_hint: Optional[str] = None  # 前端当前打开的小节（如 9.1）；有则直接答疑，不再列可选小节
-    silent: bool = False  # 不写会话/Memory/进度条；用于仅拉书页的降级请求
+    silent: bool = False  # 不写会话/进度条；用于仅拉书页的降级请求
 
 
 # 教材整本 PDF 上限（聊天附件与 /api/user_textbooks/from_pdf 共用）；可用环境变量 MAX_USER_PDF_MB（1–512，默认 100）
@@ -183,6 +70,7 @@ def _max_user_pdf_mb() -> int:
 MAX_USER_PDF_MB = _max_user_pdf_mb()
 MAX_USER_PDF_BYTES = MAX_USER_PDF_MB * 1024 * 1024
 MAX_USER_PDF_PAGES_RENDER = 8
+TEXTBOOK_PAGES_READ = 10  # Pages read to find the table of contents of an uploaded textbook.
 # Learning Mode: sidebar outline → PDF preview (max pages per request)
 MAX_TEXTBOOK_PREVIEW_PAGES = 72
 
@@ -513,7 +401,7 @@ def _force_one_sentence(answer: str) -> str:
 
 
 @router.get("/api/version")
-async def api_version():
+def api_version():
     """
     Deploy probe for Render (or any host): returns build identifiers if available.
     - Render sets RENDER_GIT_COMMIT for the deployed revision.
@@ -526,7 +414,7 @@ async def api_version():
 
 
 @router.post("/api/chat")
-async def chat(chat_message: ChatMessage, authorization: Optional[str] = Header(None)):
+def chat(chat_message: ChatMessage, authorization: Optional[str] = Header(None)):
     print("[Chat] request received", flush=True)
     chat_history = _sanitize_chat_history(chat_message.history)
     has_prior_user_messages = any((m.get("sender") == "user") for m in chat_history)
@@ -708,19 +596,6 @@ async def chat(chat_message: ChatMessage, authorization: Optional[str] = Header(
                     if not page_context:
                         page_context = mt_context
 
-        # 与写入 memory 时相同的 subtopic 地址：优先小节名，否则 LLM 匹配的 topic 名
-        memory_addr: Optional[str] = None
-        if matched_topic and section_info and (matched_topic.get("name") or "") != section_info[2]:
-            memory_addr = lr.topic_name_to_memory_address(matched_topic["name"])
-        elif section_hint and section_info:
-            memory_addr = lr.topic_name_to_memory_address(section_info[2])
-        elif matched_topic:
-            memory_addr = lr.topic_name_to_memory_address(matched_topic["name"])
-
-        mem: Any = None
-        enable_memory_tool = False
-        # Memory summaries often contain legacy intake replies; do not inject into the tutor prompt.
-
         if chat_message.pdf_b64 and not is_simple_def:
             system_content += (
                 "\n\nThe student attached a PDF file. Their message may include up to "
@@ -744,12 +619,7 @@ async def chat(chat_message: ChatMessage, authorization: Optional[str] = Header(
                 parts.append({"type": "image_url", "image_url": {"url": url}})
             messages.append({"role": "user", "content": parts})
 
-        answer = run_tutor_with_optional_memory_tool(
-            messages,
-            memory_addr=memory_addr,
-            mem=mem,
-            enable_memory_tool=enable_memory_tool,
-        )
+        answer = ask_tutor(messages)
 
         result: dict[str, Any] = {"reply": answer}
         if _should_compute_confidence(
@@ -809,20 +679,6 @@ async def chat(chat_message: ChatMessage, authorization: Optional[str] = Header(
                     pages_b64 = lr.render_pdf_page_range_to_base64(_pdf, start_pdf, end_pdf)
                     if pages_b64:
                         result["reference_section_pages_b64"] = pages_b64
-                if _MEMORY_AVAILABLE and not chat_message.silent:
-                    try:
-                        if mem is None:
-                            mem = open_memory(MEMORY_ROOT, lr.effective_memory_book_id())
-                        addr = lr.topic_name_to_memory_address(name)
-                        event_content = f"Q: {chat_message.message}\nA: {answer}"
-                        if mem.write(addr, event_content) == Status.OK:
-                            summary_line = (
-                                f"Q: {chat_message.message[:100]}{'...' if len(chat_message.message) > 100 else ''} | "
-                                f"A: {answer[:200]}{'...' if len(answer) > 200 else ''}"
-                            )
-                            mem.write(f"{addr}/__summary__", summary_line)
-                    except Exception as e:
-                        print(f"[Memory] write failed for topic {name}: {e}")
         elif matched_topic:
             start_pdf = matched_topic["start"] + lr.effective_pdf_page_offset()
             end_pdf = matched_topic["end"] + lr.effective_pdf_page_offset()
@@ -844,21 +700,6 @@ async def chat(chat_message: ChatMessage, authorization: Optional[str] = Header(
                 if pages_b64:
                     result["reference_section_pages_b64"] = pages_b64
 
-            # 按 FOCS topic 写入 memory：事件（完整 Q&A，带时间）+ summary 流
-            if _MEMORY_AVAILABLE and matched_topic and not chat_message.silent:
-                try:
-                    if mem is None:
-                        mem = open_memory(MEMORY_ROOT, lr.effective_memory_book_id())
-                    addr = lr.topic_name_to_memory_address(matched_topic["name"])
-                    event_content = f"Q: {chat_message.message}\nA: {answer}"
-                    if mem.write(addr, event_content) == Status.OK:
-                        summary_line = (
-                            f"Q: {chat_message.message[:100]}{'...' if len(chat_message.message) > 100 else ''} | "
-                            f"A: {answer[:200]}{'...' if len(answer) > 200 else ''}"
-                        )
-                        mem.write(f"{addr}/__summary__", summary_line)
-                except Exception as e:
-                    print(f"[Memory] write failed for topic {matched_topic.get('name')}: {e}")
         _persist_chat_messages(chat_message, user_email, answer, result)
 
         print("[Chat] response sent", flush=True)
@@ -866,7 +707,7 @@ async def chat(chat_message: ChatMessage, authorization: Optional[str] = Header(
 
 
 @router.get("/api/focs_tree")
-async def focs_tree():
+def focs_tree():
     """FOCS 教材目录树（与 learning_resources.FOCS.json 一致）。"""
     if not os.path.exists(lr.FOCS_JSON_PATH):
         return {}
@@ -958,7 +799,7 @@ NOT_TEXTBOOK_UPLOAD_DETAIL = (
 
 
 @router.get("/api/user_textbooks")
-async def list_my_textbooks(authorization: Optional[str] = Header(None)):
+def list_my_textbooks(authorization: Optional[str] = Header(None)):
     email = verify_token(authorization)
     if not email:
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -969,7 +810,7 @@ async def list_my_textbooks(authorization: Optional[str] = Header(None)):
 
 
 @router.get("/api/user_textbooks/{book_id}/tree")
-async def get_user_textbook_tree(book_id: str, authorization: Optional[str] = Header(None)):
+def get_user_textbook_tree(book_id: str, authorization: Optional[str] = Header(None)):
     email = verify_token(authorization)
     if not email:
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -985,7 +826,7 @@ async def get_user_textbook_tree(book_id: str, authorization: Optional[str] = He
 
 
 @router.get("/api/textbook_pages")
-async def render_textbook_pages(
+def render_textbook_pages(
     textbook_id: str = Query("focs"),
     start_book: int = Query(..., ge=1, le=10000),
     end_book: int = Query(..., ge=1, le=10000),
@@ -1031,9 +872,7 @@ async def render_textbook_pages(
             }
 
         try:
-            doc = fitz.open(stream=pdf, filetype="pdf")
-            doc_len = len(doc)
-            doc.close()
+            doc_len = lr.pdf_page_count(pdf)
         except Exception:
             return {
                 "pages_b64": [],
@@ -1090,7 +929,7 @@ def _delete_user_textbook_core(email: str, book_id: str) -> Dict[str, Any]:
 
 
 @router.delete("/api/user_textbooks/{book_id}")
-async def delete_my_user_textbook(book_id: str, authorization: Optional[str] = Header(None)):
+def delete_my_user_textbook(book_id: str, authorization: Optional[str] = Header(None)):
     """Permanently delete an uploaded textbook (not FCOS). Also drops learning-bar data for that book."""
     email = verify_token(authorization)
     if not email:
@@ -1099,7 +938,7 @@ async def delete_my_user_textbook(book_id: str, authorization: Optional[str] = H
 
 
 @router.post("/api/user_textbooks/{book_id}/delete")
-async def delete_my_user_textbook_post(book_id: str, authorization: Optional[str] = Header(None)):
+def delete_my_user_textbook_post(book_id: str, authorization: Optional[str] = Header(None)):
     """Same as DELETE /api/user_textbooks/{book_id}; POST for proxies that block DELETE."""
     email = verify_token(authorization)
     if not email:
@@ -1108,7 +947,7 @@ async def delete_my_user_textbook_post(book_id: str, authorization: Optional[str
 
 
 @router.post("/api/user_textbooks/from_pdf")
-async def create_user_textbook_from_pdf(
+def create_user_textbook_from_pdf(
     authorization: Optional[str] = Header(None),
     file: UploadFile = File(...),
     label: str = Form("My textbook"),
@@ -1117,23 +956,17 @@ async def create_user_textbook_from_pdf(
     email = verify_token(authorization)
     if not email:
         raise HTTPException(status_code=401, detail="Not authenticated")
-    pdf_bytes = await file.read()
+    pdf_bytes = file.file.read()
     if len(pdf_bytes) > MAX_USER_PDF_BYTES:
         raise HTTPException(
             status_code=400,
             detail=f"PDF too large (max {MAX_USER_PDF_MB} MB).",
         )
-
-    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-    pages_b64: List[str] = []
     try:
-        for page in doc[:10]:
-            pix = page.get_pixmap(dpi=120)
-            img_bytes = pix.tobytes("png")
-            b64 = base64.b64encode(img_bytes).decode("utf-8")
-            pages_b64.append(b64)
-    finally:
-        doc.close()
+        pages_b64 = lr.render_user_pdf_first_pages_to_base64(pdf_bytes, max_pages=TEXTBOOK_PAGES_READ)
+    except Exception as e:
+        print(f"[user_textbooks] PDF render failed: {e}", flush=True)
+        raise HTTPException(status_code=400, detail="Could not open this PDF. Try another copy.")
 
     ocr_text = ""
     for b64_img in pages_b64:
@@ -1211,7 +1044,7 @@ class StudentBarUpdate(BaseModel):
 
 
 @router.get("/api/student_bar")
-async def get_student_bar(
+def get_student_bar(
     student_id: Optional[str] = Query(None),
     textbook_id: Optional[str] = Query("focs"),
     authorization: Optional[str] = Header(None),
@@ -1227,7 +1060,7 @@ async def get_student_bar(
 
 
 @router.put("/api/student_bar")
-async def put_student_bar(body: StudentBarUpdate, authorization: Optional[str] = Header(None)):
+def put_student_bar(body: StudentBarUpdate, authorization: Optional[str] = Header(None)):
     tid = (body.textbook_id or "focs").strip() or "focs"
     email = verify_token(authorization)
     if email:
@@ -1239,11 +1072,7 @@ async def put_student_bar(body: StudentBarUpdate, authorization: Optional[str] =
     if tid.startswith("user_"):
         tid = "focs"
     sid = body.student_id or "default_student"
-    bar = sbs.load_bar(sid, tid)
-    bar["learned_sections"] = sbs.sort_learned_section_list(list(set(body.learned_sections)))
-    bar["textbook_id"] = tid
-    sbs.save_bar(sid, bar, tid)
-    return bar
+    return sbs.set_learned_sections(sid, body.learned_sections, tid)
 
 
 # ============================================================
@@ -1263,7 +1092,7 @@ class GradeStandingBody(BaseModel):
 
 
 @router.get("/api/grades")
-async def get_grades(authorization: Optional[str] = Header(None)):
+def get_grades(authorization: Optional[str] = Header(None)):
     email = verify_token(authorization)
     if not email:
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -1271,7 +1100,7 @@ async def get_grades(authorization: Optional[str] = Header(None)):
 
 
 @router.put("/api/grades")
-async def put_grades(body: GradeSaveBody, authorization: Optional[str] = Header(None)):
+def put_grades(body: GradeSaveBody, authorization: Optional[str] = Header(None)):
     email = verify_token(authorization)
     if not email:
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -1285,7 +1114,7 @@ async def put_grades(body: GradeSaveBody, authorization: Optional[str] = Header(
 
 
 @router.delete("/api/grades")
-async def delete_grades(authorization: Optional[str] = Header(None)):
+def delete_grades(authorization: Optional[str] = Header(None)):
     email = verify_token(authorization)
     if not email:
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -1293,7 +1122,7 @@ async def delete_grades(authorization: Optional[str] = Header(None)):
 
 
 @router.post("/api/grades/standing")
-async def grades_standing(body: GradeStandingBody, authorization: Optional[str] = Header(None)):
+def grades_standing(body: GradeStandingBody, authorization: Optional[str] = Header(None)):
     email = verify_token(authorization)
     if not email:
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -1304,7 +1133,7 @@ async def grades_standing(body: GradeStandingBody, authorization: Optional[str] 
 
 
 @router.post("/api/grades/parse_syllabus")
-async def parse_syllabus(
+def parse_syllabus(
     file: UploadFile = File(...),
     authorization: Optional[str] = Header(None),
 ):
@@ -1313,7 +1142,7 @@ async def parse_syllabus(
     email = verify_token(authorization)
     if not email:
         raise HTTPException(status_code=401, detail="Not authenticated")
-    pdf_bytes = await file.read()
+    pdf_bytes = file.file.read()
     if not pdf_bytes:
         raise HTTPException(status_code=400, detail="Empty file.")
     if len(pdf_bytes) > MAX_USER_PDF_BYTES:
@@ -1330,8 +1159,7 @@ async def parse_syllabus(
     # often past the first rendered pages. Best-effort; images still carry the layout.
     syllabus_text = ""
     try:
-        with fitz.open(stream=pdf_bytes, filetype="pdf") as _doc:
-            syllabus_text = "\n".join(p.get_text() for p in _doc)
+        syllabus_text = lr.extract_all_pdf_text(pdf_bytes)
     except Exception as e:
         print(f"[Syllabus] text extract failed (using images only): {e}", flush=True)
 
@@ -1356,8 +1184,14 @@ async def parse_syllabus(
 # Chat session endpoints (requires auth)
 # ============================================================
 
+def _session_key(session_id: str) -> ObjectId:
+    if not ObjectId.is_valid(session_id):
+        raise HTTPException(status_code=404, detail="Session not found")
+    return ObjectId(session_id)
+
+
 @router.get("/api/sessions")
-async def list_sessions(authorization: Optional[str] = Header(None)):
+def list_sessions(authorization: Optional[str] = Header(None)):
     email = verify_token(authorization)
     if not email:
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -1380,14 +1214,14 @@ async def list_sessions(authorization: Optional[str] = Header(None)):
 
 
 @router.get("/api/sessions/{session_id}")
-async def get_session(session_id: str, authorization: Optional[str] = Header(None)):
+def get_session(session_id: str, authorization: Optional[str] = Header(None)):
     email = verify_token(authorization)
     if not email:
         raise HTTPException(status_code=401, detail="Not authenticated")
     col = database.chat_sessions()
     if col is None:
         raise HTTPException(status_code=503, detail="Database not available")
-    doc = col.find_one({"_id": ObjectId(session_id), "user_email": email})
+    doc = col.find_one({"_id": _session_key(session_id), "user_email": email})
     if not doc:
         raise HTTPException(status_code=404, detail="Session not found")
     return {
@@ -1400,46 +1234,17 @@ async def get_session(session_id: str, authorization: Optional[str] = Header(Non
 
 
 @router.delete("/api/sessions/{session_id}")
-async def delete_session(session_id: str, authorization: Optional[str] = Header(None)):
+def delete_session(session_id: str, authorization: Optional[str] = Header(None)):
     email = verify_token(authorization)
     if not email:
         raise HTTPException(status_code=401, detail="Not authenticated")
     col = database.chat_sessions()
     if col is None:
         raise HTTPException(status_code=503, detail="Database not available")
-    result = col.delete_one({"_id": ObjectId(session_id), "user_email": email})
+    result = col.delete_one({"_id": _session_key(session_id), "user_email": email})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Session not found")
     return {"ok": True}
-
-
-@router.post("/api/grade")
-async def grade(prompt: str = Form(...), text: str = Form(""), files: List[UploadFile] | None = None):
-    user_content: List[dict[str, Any]] = []
-
-    if text.strip():
-        user_content.append({"type": "text", "text": text})
-
-    if files:
-        for f in files:
-            img_bytes = await f.read()
-            b64 = base64.b64encode(img_bytes).decode("utf-8")
-            user_content.append(
-                {
-                    "type": "image_url",
-                    "image_url": {"url": f"data:image/png;base64,{b64}"},
-                }
-            )
-
-    resp = create_chat_completion(
-        model="gpt-5.2",
-        messages=[
-            {"role": "system", "content": prompt},
-            {"role": "user", "content": user_content},
-        ],
-    )
-
-    return {"reply": resp.choices[0].message.content}
 
 
 def _suffix_from_upload(upload: UploadFile) -> str:
@@ -1668,94 +1473,3 @@ async def autograder_grade_batch(
                     shutil.rmtree(temp_dir, ignore_errors=True)
                 except OSError:
                     pass
-
-
-@router.post("/api/upload_textbook")
-async def upload_textbook(subject: str = Form(""), file: UploadFile = File(...)):
-    import re as _re
-
-    pdf_bytes = await file.read()
-
-    # 1) parse paragraphs (for later retrieval / matching)
-    lr.TEXTBOOK_PARAGRAPHS = lr.extract_paragraphs_from_pdf(pdf_bytes)
-    print(f"📚 Parsed paragraphs: {len(lr.TEXTBOOK_PARAGRAPHS)}")
-
-    # 2) render first pages to images and OCR via model
-    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-    pages_b64: List[str] = []
-    for page in doc[:10]:
-        pix = page.get_pixmap(dpi=120)
-        img_bytes = pix.tobytes("png")
-        b64 = base64.b64encode(img_bytes).decode("utf-8")
-        pages_b64.append(b64)
-
-    ocr_text = ""
-    for b64_img in pages_b64:
-        ocr_resp = create_chat_completion(
-            model="gpt-5.2",
-            messages=[
-                {
-                    "role": "system",
-                    "content": "Extract clean textbook text for curriculum structure analysis.",
-                },
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "image_url",
-                            "image_url": {"url": f"data:image/png;base64,{b64_img}"},
-                        }
-                    ],
-                },
-            ],
-        )
-        ocr_text += ocr_resp.choices[0].message.content + "\n"
-
-    if len(ocr_text.strip()) < 20:
-        return {"error": "OCR failed. Try another file."}
-
-    tree_prompt = f"""
-    You must return ONLY valid JSON. No markdown code block.
-
-    Structure:
-    {{
-        "subject": "{subject}",
-        "topics": [
-            {{
-                "topic": "...",
-                "chapters": [
-                    {{
-                        "chapter": "...",
-                        "key_points": ["...", "..."]
-                    }}
-                ]
-            }}
-        ]
-    }}
-
-    Based ONLY on this textbook text:
-    {ocr_text[:10000]}
-    Please use exactly the tree of topic from textbook if they have one.
-    You must treat section labels such as 1A, 1B, 1C, 2A, 2B, 2C as top-level chapter identifiers.
-    Even if they appear on the next page, they belong to the main tree structure and should not be nested under previous chapters.
-
-    """
-
-    tree_resp = create_chat_completion(
-        model="gpt-5.2",
-        messages=[{"role": "user", "content": tree_prompt}],
-        temperature=0.0,
-    )
-
-    raw = tree_resp.choices[0].message.content
-    cleaned = _re.sub(r"```(json)?|```", "", raw).strip()
-    cleaned = cleaned.replace("\\n", "\n")
-
-    try:
-        tree = json.loads(cleaned)
-    except Exception as e:
-        print("JSON parse failed:", e)
-        tree = {"raw": raw}
-
-    return {"tree": tree, "paragraph_count": len(lr.TEXTBOOK_PARAGRAPHS)}
-

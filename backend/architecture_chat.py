@@ -8,6 +8,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from deps import create_chat_completion
+from usage_limits import UsageLimitReached
 from studio_routes import extract_assignment_pdf
 
 router = APIRouter(prefix="/api/studio")
@@ -64,6 +65,8 @@ def learning_chat(body: LearningChatRequest):
     messages.append({"role": "user", "content": content})
     try:
         result = create_chat_completion(model=os.getenv("STUDIO_MODEL", "gpt-5.2"), messages=messages, max_completion_tokens=4000, store=False)
+    except UsageLimitReached:
+        raise
     except HTTPException as exc:
         provider = exc.__cause__
         status = getattr(provider, "status_code", None)

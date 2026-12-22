@@ -2,12 +2,14 @@
 
 import json
 import os
+import threading
 from typing import Optional
 
 import firebase_admin
 from firebase_admin import auth as firebase_auth, credentials
 
 _initialized = False
+_init_lock = threading.Lock()
 
 
 def _ensure_init() -> bool:
@@ -18,16 +20,19 @@ def _ensure_init() -> bool:
     if not sa_json:
         print("[Auth] FIREBASE_SERVICE_ACCOUNT not set — auth disabled", flush=True)
         return False
-    try:
-        sa_dict = json.loads(sa_json)
-        cred = credentials.Certificate(sa_dict)
-        firebase_admin.initialize_app(cred)
-        _initialized = True
-        print("[Auth] Firebase Admin initialized", flush=True)
-        return True
-    except Exception as e:
-        print(f"[Auth] Firebase init failed: {e}", flush=True)
-        return False
+    with _init_lock:
+        if _initialized:  # Another request got here first.
+            return True
+        try:
+            sa_dict = json.loads(sa_json)
+            cred = credentials.Certificate(sa_dict)
+            firebase_admin.initialize_app(cred)
+            _initialized = True
+            print("[Auth] Firebase Admin initialized", flush=True)
+            return True
+        except Exception as e:
+            print(f"[Auth] Firebase init failed: {e}", flush=True)
+            return False
 
 
 def verify_token(authorization: Optional[str]) -> Optional[str]:
