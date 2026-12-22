@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "./context/AuthContext";
 import type { AuthMethod } from "./context/AuthContext";
 import { useLocale } from "./i18n/LocaleContext";
+import { authErrorCode } from "./utils/authErrorCode";
 import "./SignInModal.css";
 
 function GoogleIcon() {
@@ -68,8 +69,8 @@ export default function SignInModal() {
     setBusy(true);
     try {
       await loginWithProvider(method);
-    } catch (e: any) {
-      setError(e?.message || t("signin.failed"));
+    } catch (e) {
+      setError((e instanceof Error && e.message) || t("signin.failed"));
     } finally {
       setBusy(false);
     }
@@ -81,8 +82,8 @@ export default function SignInModal() {
     setBusy(true);
     try {
       await loginWithEmail(email, password, isSignUp);
-    } catch (err: any) {
-      const code = err?.code || "";
+    } catch (err) {
+      const code = authErrorCode(err);
       if (code === "auth/user-not-found" || code === "auth/invalid-credential") {
         setError(t("signin.invalidCredentials"));
       } else if (code === "auth/email-already-in-use") {
@@ -90,7 +91,7 @@ export default function SignInModal() {
       } else if (code === "auth/weak-password") {
         setError(t("signin.weakPassword"));
       } else {
-        setError(err?.message || t("signin.failed"));
+        setError((err instanceof Error && err.message) || t("signin.failed"));
       }
     } finally {
       setBusy(false);

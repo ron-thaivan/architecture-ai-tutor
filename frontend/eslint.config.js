@@ -20,4 +20,10 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // Each context exports its provider and its hook from one file. Editing one of these
+    // files reloads the page in development instead of hot-swapping it, which is fine.
+    files: ['src/context/*.tsx', 'src/i18n/LocaleContext.tsx', 'src/TextbookSectionNote.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])

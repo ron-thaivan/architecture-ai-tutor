@@ -55,9 +55,7 @@ function firstSectionToken(title: string): string | null {
 
 /** 与 Python len(str) 对齐：Unicode 码位个数（非 UTF-16 长度） */
 function pathStringLen(path: string): number {
-  let n = 0;
-  for (const _ of path) n++;
-  return n;
+  return Array.from(path).length;
 }
 
 /** 与 backend student_bar_store._path_section_token 一致：FNV-1a / UTF-8 */

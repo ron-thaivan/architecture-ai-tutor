@@ -79,7 +79,7 @@ export default function AssignmentTutorPanel({ brief, review, onChange, question
         <span>{busy === "analysis" ? "Analyzing assignment…" : "Analyze assignment"}</span>
         <span className="brief-analysis-arrow" aria-hidden="true">↗</span>
       </button>
-      <p className="studio-small" role="status">{busy === "analysis" ? "Reading the assignment requirements…" : "Find requirements and deadlines."}</p>
+      <p className="studio-small" aria-live="polite" role={busy === "analysis" ? "status" : undefined}>{busy === "analysis" ? "Reading the assignment requirements…" : "Find requirements and deadlines."}</p>
     </div>}
     {busy && <p aria-live="polite">{busy === "answer" && "Answering using your reviewed assignment… "}
       <button className="studio-secondary" type="button" onClick={() => {

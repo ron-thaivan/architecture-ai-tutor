@@ -8,18 +8,19 @@ export default function ArchitectureProgress(props: LearningBarPanelProps) {
   return <Progress key={user?.uid || "guest"} owner={user?.uid || "guest"} {...props} />;
 }
 
+function readCompleted(key: string): string[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value.filter(id => STUDIO_LESSONS.some(l => l.id === id)) : [];
+  } catch { return []; }
+}
+
 function Progress({ owner, variant, onOutlineSectionPreview, embedHeaderEnd }: LearningBarPanelProps & { owner: string }) {
   const key = `architecture-topic-progress:v1:${owner}`;
-  function read(): string[] {
-    try {
-      const value: unknown = JSON.parse(localStorage.getItem(key) || "[]");
-      return Array.isArray(value) ? value.filter(id => STUDIO_LESSONS.some(l => l.id === id)) : [];
-    } catch { return []; }
-  }
-  const [completed, setCompleted] = useState(read);
+  const [completed, setCompleted] = useState(() => readCompleted(key));
   const [error, setError] = useState("");
   useEffect(() => {
-    const sync = () => setCompleted(read());
+    const sync = () => setCompleted(readCompleted(key));
     window.addEventListener("architecture-progress-changed", sync);
     window.addEventListener("storage", sync);
     return () => {
@@ -28,7 +29,7 @@ function Progress({ owner, variant, onOutlineSectionPreview, embedHeaderEnd }: L
     };
   }, [key]);
   function toggle(id: string) {
-    const current = read();
+    const current = readCompleted(key);
     const next = current.includes(id) ? current.filter(x => x !== id) : [...current, id];
     try {
       localStorage.setItem(key, JSON.stringify(next));

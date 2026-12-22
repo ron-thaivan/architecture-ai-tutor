@@ -1,14 +1,20 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+
+export type MatchedCurriculumSection = { topic: string; chapter: string; key_points: string[] };
+
+export type CurriculumTree = {
+  topics?: { topic: string; chapters?: { chapter: string; key_points: string[] }[] }[];
+};
 
 type CurriculumContextType = {
-  curriculumTree: any;
-  setCurriculumTree: (tree: any) => void;
+  curriculumTree: CurriculumTree | null;
+  setCurriculumTree: (tree: CurriculumTree | null) => void;
 };
 
 const CurriculumContext = createContext<CurriculumContextType | null>(null);
 
-export function CurriculumProvider({ children }: { children: any }) {
-  const [curriculumTree, setCurriculumTree] = useState<any>(null);
+export function CurriculumProvider({ children }: { children: ReactNode }) {
+  const [curriculumTree, setCurriculumTree] = useState<CurriculumTree | null>(null);
 
   // Load from localStorage on mount
   useEffect(() => {

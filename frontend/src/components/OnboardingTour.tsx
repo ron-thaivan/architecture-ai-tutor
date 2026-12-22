@@ -121,7 +121,7 @@ export default function OnboardingTour() {
       window.removeEventListener(ONBOARDING_NOTE_READY_EVENT, measure);
       window.removeEventListener(ONBOARDING_PROBLEMS_READY_EVENT, measure);
     };
-  }, [active, measure, stepIndex]);
+  }, [active, measure, step]);
 
   useEffect(() => {
     if (!active) return;

@@ -99,7 +99,8 @@ export default function MarkdownMessage({
     if (!onPickLine) return undefined;
 
     const Li = (props: ComponentProps<"li"> & { node?: unknown }) => {
-      const { children: liChildren, className: liClass, node: _node, ...rest } = props;
+      const { children: liChildren, className: liClass, node, ...rest } = props;
+      void node; // the parser's syntax-tree node must not reach the DOM element
       return (
         <li {...rest} className={["markdown-pickable-li", liClass].filter(Boolean).join(" ")}>
           <span

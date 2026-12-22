@@ -2,8 +2,8 @@ import { STUDIO_LESSONS } from "./studio/lessons";
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import "./Chat.css";
-import { apiUrl } from "./apiBase";
-import { useCurriculum } from "./context/CurriculumContext";
+import { apiErrorMessage, apiUrl } from "./apiBase";
+import { useCurriculum, type MatchedCurriculumSection } from "./context/CurriculumContext";
 import {
   fetchTextbookTreeForId,
   focsOutlineToCurriculum,
@@ -118,6 +118,37 @@ const PRACTICE_SPLIT_DEFAULT = 62;
 const INTAKE_REPLY_RE =
   /intake|pick one section|please answer all|study plan|closest match|new topic or review|可选小节|学习前/i;
 
+type ChatEntry = {
+  sender: string;
+  text: string;
+  images?: string[];
+  progressive?: boolean;
+  render?: string;
+  description?: string;
+};
+
+type MatchedTopicPayload = {
+  name: string;
+  start_book?: number;
+  startBook?: number;
+  start?: number;
+  end_book?: number;
+  endBook?: number;
+  end?: number;
+};
+
+type ChatReplyPayload = {
+  matched_topic?: MatchedTopicPayload;
+  reply?: string;
+  confidence?: number;
+  reference_page_image_b64?: string;
+  reference_page_snippets_b64?: string[];
+  reference_section_pages_b64?: string[];
+  session_id?: string;
+  detail?: unknown;
+  error?: unknown;
+};
+
 function buildChatApiHistory(msgs: { sender: string; text: string }[]) {
   return msgs.filter((m) => {
     if (m.text === WELCOME_MSG_SENTINEL) return false;
@@ -169,13 +200,13 @@ export default function LearningModel() {
   }, [token]);
 
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<any[]>([]);
+  const [messages, setMessages] = useState<ChatEntry[]>([]);
   const { curriculumTree, setCurriculumTree } = useCurriculum();
   const [textbookId, setTextbookId] = useState(() => readSelectedTextbookId());
 
   const [architectureTopic, setArchitectureTopic] = useState<string | null>(() => new URLSearchParams(location.search).get("topic"));
   const architectureLesson = STUDIO_LESSONS.find(lesson => lesson.id === architectureTopic);
-  const [matchedSection, setMatchedSection] = useState<any>(null);
+  const [matchedSection, setMatchedSection] = useState<MatchedCurriculumSection | null>(null);
   const [dataMatchedTopic, setDataMatchedTopic] = useState<{
     name: string;
     startBook: number;
@@ -655,24 +686,13 @@ export default function LearningModel() {
         if (timeoutId) clearTimeout(timeoutId);
         timeoutId = null;
 
-        const data = (await resp.json()) as {
-          matched_topic?: any;
-          reply?: string;
-          confidence?: number;
-          reference_page_image_b64?: string;
-          reference_page_snippets_b64?: string[];
-          reference_section_pages_b64?: string[];
-          session_id?: string;
-          detail?: string;
-          error?: string;
-        };
+        const data = (await resp.json()) as ChatReplyPayload;
         if (data?.session_id && !sessionId) {
           setSessionId(data.session_id);
           setRefreshTrigger((n) => n + 1);
         }
         if (!resp.ok) {
-          const detail = data?.detail || data?.error || "Backend request failed.";
-          addAIMessage(`Backend error: ${detail}`);
+          addAIMessage(`Backend error: ${apiErrorMessage(data)}`);
           return;
         }
 
@@ -680,8 +700,8 @@ export default function LearningModel() {
         const conf = typeof data.confidence === "number" ? data.confidence : null;
 
         if (data.matched_topic) {
-          const sb = data.matched_topic.start_book ?? data.matched_topic.startBook ?? data.matched_topic.start;
-          const eb = data.matched_topic.end_book ?? data.matched_topic.endBook ?? data.matched_topic.end;
+          const sb = data.matched_topic.start_book ?? data.matched_topic.startBook ?? data.matched_topic.start ?? 0;
+          const eb = data.matched_topic.end_book ?? data.matched_topic.endBook ?? data.matched_topic.end ?? 0;
           setDataMatchedTopic({
             name: data.matched_topic.name,
             startBook: sb,
@@ -739,6 +759,7 @@ export default function LearningModel() {
       chatLanguageSuffix,
       t,
       dataMatchedTopic,
+      architectureTopic,
     ]
   );
 
@@ -828,17 +849,7 @@ export default function LearningModel() {
         )
       : undefined;
 
-    let data:
-      | {
-          matched_topic?: any;
-          reply?: string;
-          confidence?: number;
-          reference_page_image_b64?: string;
-          reference_page_snippets_b64?: string[];
-          reference_section_pages_b64?: string[];
-          session_id?: string;
-        }
-      | undefined;
+    let data: ChatReplyPayload | undefined;
     const CHAT_TIMEOUT_MS = renderImage ? 195000 : 120000;
     const controller = new AbortController();
     let timeoutId: ReturnType<typeof setTimeout> | null = setTimeout(() => controller.abort(), CHAT_TIMEOUT_MS);
@@ -893,8 +904,7 @@ export default function LearningModel() {
         setRefreshTrigger((n) => n + 1);
       }
       if (!resp.ok) {
-        const detail = (data as any)?.detail || (data as any)?.error || "Backend request failed.";
-        addAIMessage(`Backend error: ${detail}`);
+        addAIMessage(`Backend error: ${apiErrorMessage(data)}`);
         return;
       }
       if (!data) { addAIMessage(t("learning.errEmptyResponse")); return; }
@@ -903,8 +913,8 @@ export default function LearningModel() {
       const conf = typeof data.confidence === "number" ? data.confidence : null;
 
       if (data.matched_topic) {
-        const sb = data.matched_topic.start_book ?? data.matched_topic.startBook ?? data.matched_topic.start;
-        const eb = data.matched_topic.end_book ?? data.matched_topic.endBook ?? data.matched_topic.end;
+        const sb = data.matched_topic.start_book ?? data.matched_topic.startBook ?? data.matched_topic.start ?? 0;
+        const eb = data.matched_topic.end_book ?? data.matched_topic.endBook ?? data.matched_topic.end ?? 0;
         setDataMatchedTopic({
           name: data.matched_topic.name,
           startBook: sb,
@@ -963,21 +973,15 @@ export default function LearningModel() {
   // MATCH CURRICULUM SECTION
   // ============================
   const matchCurriculum = (question: string) => {
-    if (
-      !curriculumTree ||
-      typeof curriculumTree !== "object" ||
-      !Array.isArray(curriculumTree.topics)
-    ) {
-      return;
-    }
+    if (!Array.isArray(curriculumTree?.topics)) return;
 
-    let best: any = null;
+    let best: MatchedCurriculumSection | null = null;
     let score = 0;
 
-    curriculumTree.topics.forEach((t: any) => {
-      if (!Array.isArray(t.chapters)) return;
+    for (const t of curriculumTree.topics) {
+      if (!Array.isArray(t.chapters)) continue;
 
-      t.chapters.forEach((c: any) => {
+      for (const c of t.chapters) {
         const text = (c.chapter + " " + c.key_points.join(" ")).toLowerCase();
         const q = question.toLowerCase();
 
@@ -990,8 +994,8 @@ export default function LearningModel() {
           score = s;
           best = { topic: t.topic, chapter: c.chapter, key_points: c.key_points };
         }
-      });
-    });
+      }
+    }
 
     setMatchedSection(best);
   };
@@ -1028,7 +1032,7 @@ export default function LearningModel() {
       });
       if (!resp.ok) return;
       const data = await resp.json();
-      const msgs = (data.messages || []).map((m: any) => ({
+      const msgs = (data.messages || []).map((m: ChatEntry) => ({
         sender: m.sender,
         text: m.text,
       }));
@@ -1072,6 +1076,7 @@ export default function LearningModel() {
     : "";
 
   const sectionNoteToggle = useSectionNoteToggle(sectionNoteLabel);
+  const setSectionNoteOpen = sectionNoteToggle.setOpen;
 
   closeSectionNoteRef.current = () => {
     sectionNoteToggle.setOpen(false);
@@ -1086,12 +1091,12 @@ export default function LearningModel() {
         void (async () => {
           await handleOutlineSectionPreview(ONBOARDING_NOTE_SECTION);
           window.setTimeout(() => {
-            sectionNoteToggle.setOpen(true);
+            setSectionNoteOpen(true);
             emitOnboardingNoteReady();
           }, 0);
         })();
       } else if (stepId === "problems") {
-        sectionNoteToggle.setOpen(false);
+        setSectionNoteOpen(false);
         setPracticeViewNote(false);
         emitOnboardingExpandPaths(ONBOARDING_INDUCTION_EXPAND_PATHS);
         void (async () => {
@@ -1102,7 +1107,7 @@ export default function LearningModel() {
     };
     window.addEventListener(ONBOARDING_STEP_EVENT, onTourStep);
     return () => window.removeEventListener(ONBOARDING_STEP_EVENT, onTourStep);
-  }, [handleOutlineSectionPreview, sectionNoteToggle.setOpen]);
+  }, [handleOutlineSectionPreview, setSectionNoteOpen]);
 
   useEffect(() => {
     const onFinished = () => closeSectionNoteRef.current();
@@ -1597,9 +1602,9 @@ export default function LearningModel() {
               >
                 {m.text}
               </Bubble>
-              {m.images?.length > 0 && (
+              {!!m.images?.length && (
                 <div className="msg-user-images">
-                  {m.images.map((src: string, j: number) => (
+                  {m.images.map((src, j) => (
                     <img key={j} src={src} alt="" className="msg-user-thumb" />
                   ))}
                 </div>

@@ -10,7 +10,7 @@ const raw = import.meta.env.VITE_API_URL?.trim() ?? "";
  * - Same-origin deploy: reverse-proxy /api to FastAPI, or serve dist from the backend (see backend main.py).
  */
 function normalizeBase(built: string): string {
-  let b = built.replace(/\/$/, "").trim() || "";
+  const b = built.replace(/\/$/, "").trim() || "";
   // In production, never keep a loopback API URL—remote users would hit their own machine.
   const loopback =
     /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(b) ||
@@ -48,4 +48,23 @@ export function apiBlockedByMixedContent(): boolean {
   return (
     window.location.protocol === "https:" && API_BASE.startsWith("http://")
   );
+}
+
+/**
+ * Readable text for a failed API response. FastAPI sends `detail` as a string for errors we raise
+ * and as a list of `{ msg }` objects when a request fails validation.
+ */
+export function apiErrorMessage(data: unknown, fallback = "Backend request failed."): string {
+  if (!data || typeof data !== "object") return fallback;
+  const { detail, error } = data as { detail?: unknown; error?: unknown };
+  if (Array.isArray(detail)) {
+    const messages = detail
+      .map((item) => (item && typeof item === "object" ? (item as { msg?: unknown }).msg : null))
+      .filter((msg): msg is string => typeof msg === "string" && msg.length > 0);
+    if (messages.length) return messages.join(" ");
+  }
+  for (const value of [detail, error]) {
+    if (typeof value === "string" && value.trim()) return value;
+  }
+  return fallback;
 }

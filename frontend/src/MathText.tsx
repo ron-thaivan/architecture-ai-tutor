@@ -11,7 +11,7 @@ type Segment = { type: "text" | "inline" | "block"; content: string };
  */
 function parseMathSegments(text: string): Segment[] {
   const segments: Segment[] = [];
-  let remaining = text;
+  const remaining = text;
 
   // Order: $$...$$, then \\(...\\) / \\[...\\], then $...$ (avoid splitting $$ as two $)
   const regex = /(\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|\$\$[\s\S]*?\$\$|\$(?!\$)([^$]*?)\$(?!\$))/g;
