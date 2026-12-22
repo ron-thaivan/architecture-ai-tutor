@@ -68,7 +68,15 @@ export default function Home() {
 
     <figure className="hm-feature" data-reveal="clip">
       <div className="hm-feature-frame">
-        <img src="/board-pavilion.webp" alt="Timber study model of a pavilion with a tree in its courtyard" data-parallax="0.14" />
+        <img
+          src="/hero-ring-pavilion.webp"
+          srcSet="/hero-ring-pavilion-1200.webp 1200w, /hero-ring-pavilion.webp 2400w"
+          sizes="(max-width: 600px) 210vw, 96vw"
+          width="2400"
+          height="1600"
+          alt="Timber study model of a ring-shaped pavilion around a stepped courtyard with a tree"
+          data-parallax="0.14"
+        />
       </div>
     </figure>
 
