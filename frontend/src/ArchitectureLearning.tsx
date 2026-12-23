@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import StudioLessons from "./studio/StudioLessons";
 import { normalizeDraft } from "./studio/model";
@@ -40,16 +41,16 @@ function LearningWorkspace({ ownerId }: { ownerId: string }) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  return <main className="studio-page">
+  return <div className="studio-page">
     <header className="studio-header"><div className="studio-header-copy">
       <p className="studio-eyebrow">Chat with a Tutor</p>
       <h1>Learn architecture</h1>
       <p>Explore a topic, try a small exercise, and reflect. No project or assignment needed.</p>
-      <a href="/studio">Open Studio for project help →</a>
+      <Link to="/studio">Open Studio for project help →</Link>
     </div></header>
     <StudioLessons notes={notes} onChange={save} />
     <p className="studio-small">Learning notes stay in this browser, separate from your Studio projects. Earlier project reflections remain in project exports.</p>
     {error && <p role="alert">{error}</p>}
     <button type="button" className="studio-secondary" onClick={download}>Download learning notes</button>
-  </main>;
+  </div>;
 }

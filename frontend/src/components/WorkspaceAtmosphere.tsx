@@ -24,7 +24,7 @@ const MAX_STAGGER = 5;
  * Elements that appear because of a click are never delayed.
  */
 export default function WorkspaceAtmosphere({ content, route }: {
-  content: RefObject<HTMLDivElement | null>;
+  content: RefObject<HTMLElement | null>;
   route: string;
 }) {
   useEffect(() => {
@@ -73,13 +73,16 @@ export default function WorkspaceAtmosphere({ content, route }: {
     };
     const collect = (node: Element) => [...(node.matches(targets) ? [node] : []), ...node.querySelectorAll(targets)];
     prepare(collect(root), true);
+    // A page that is still downloading arrives a moment later, and still counts as arrival.
+    let arriving = root.querySelector("[data-page-loading]") !== null;
 
     const mutations = new MutationObserver(records => {
       const added: Element[] = [];
       for (const record of records) for (const node of record.addedNodes) {
         if (node instanceof Element) added.push(...collect(node));
       }
-      if (added.length) prepare(added, false);
+      if (added.length) prepare(added, arriving);
+      if (!root.querySelector("[data-page-loading]")) arriving = false;
     });
     mutations.observe(root, { childList: true, subtree: true });
 

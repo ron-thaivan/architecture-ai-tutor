@@ -81,7 +81,7 @@
 .app-main[data-scrolled="true"] .hm-nav { box-shadow: 0 1px 0 rgba(246, 243, 236, .14); }
 .app-main[data-scroll-dir="down"][data-scrolled="true"] .hm-nav { transform: translateY(-100%); }
 .hm-nav:focus-within { transform: none !important; }
-.hm .hm-brand { font: 300 20px/1 var(--hm-serif); letter-spacing: .12em; text-transform: uppercase; }
+.hm .hm-brand { display: inline-flex; align-items: center; min-height: 28px; font: 300 20px/1 var(--hm-serif); letter-spacing: .12em; text-transform: uppercase; }
 .hm-nav-links { display: flex; align-items: center; gap: clamp(18px, 3vw, 40px); }
 
 /* ---------- Hero ---------- */

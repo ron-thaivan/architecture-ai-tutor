@@ -3,17 +3,17 @@
   --panel-font: 'Times New Roman', Times, serif;
   font-family: var(--panel-font);
 }
-.app-container.design-theme :is(.studio-card, .studio-item, .studio-project-controls, .chat-panel, .right-panel, .gr-page, .autograder-card, .profile-card, .my-learning-bar-page, .signin-form, .signin-modal) {
+.app-container.design-theme :is(.studio-card, .studio-item, .studio-project-controls, .chat-panel, .right-panel, .gr-page, .autograder-card, .profile-card, .my-learning-bar-page) {
   font-family: var(--panel-font);
   font-size: 16px;
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: -.01em;
 }
-.app-container.design-theme :is(.studio-card, .studio-item, .studio-project-controls, .chat-panel, .right-panel, .gr-page, .autograder-card, .profile-card, .my-learning-bar-page, .signin-modal) :is(p, li, label, button, input, textarea, select, summary, h1, h2, h3, h4, th, td) {
+.app-container.design-theme :is(.studio-card, .studio-item, .studio-project-controls, .chat-panel, .right-panel, .gr-page, .autograder-card, .profile-card, .my-learning-bar-page) :is(p, li, label, button, input, textarea, select, summary, h1, h2, h3, h4, th, td) {
   font-family: var(--panel-font);
 }
-.app-container.design-theme :is(.studio-card, .studio-item, .autograder-card, .profile-card, .my-learning-bar-page, .signin-modal) :is(h2, h3) {
+.app-container.design-theme :is(.studio-card, .studio-item, .autograder-card, .profile-card, .my-learning-bar-page) :is(h2, h3) {
   font-weight: 400;
   font-style: normal;
   letter-spacing: -.04em;
@@ -23,8 +23,8 @@
 .app-container.design-theme :is(.studio-card, .autograder-card, .profile-card, .my-learning-bar-page) h2 { font-size: clamp(27px, 2.5vw, 34px); margin-bottom: 24px; }
 .app-container.design-theme :is(.studio-card, .studio-item, .autograder-card, .profile-card) h3 { font-size: 22px; margin-bottom: 14px; }
 .app-container.design-theme :is(.studio-card, .studio-item, .autograder-card, .profile-card) :is(p, li, td) { font-size: 15px; font-weight: 400; line-height: 1.6; letter-spacing: 0; }
-.app-container.design-theme :is(.studio-card, .studio-project-controls, .autograder-card, .profile-card, .signin-modal) label { font-size: 13px; font-weight: 500; letter-spacing: .01em; line-height: 1.4; color: #2a3336; }
-.app-container.design-theme :is(.studio-card, .studio-project-controls, .autograder-card, .profile-card, .signin-modal) :is(input, textarea, select),
+.app-container.design-theme :is(.studio-card, .studio-project-controls, .autograder-card, .profile-card) label { font-size: 13px; font-weight: 500; letter-spacing: .01em; line-height: 1.4; color: #2a3336; }
+.app-container.design-theme :is(.studio-card, .studio-project-controls, .autograder-card, .profile-card) :is(input, textarea, select),
 .app-container.design-theme .content .studio-page .studio-card :is(input, textarea, select),
 .app-container.design-theme .chat-input-text {
   font-family: var(--panel-font);
@@ -36,7 +36,7 @@
   color: #202628;
 }
 .app-container.design-theme .content :is(input, textarea)::placeholder { font-family: var(--panel-font); font-size: 14px; font-weight: 400; font-style: normal; letter-spacing: 0; color: #57686e; }
-.app-container.design-theme :is(.studio-card, .autograder-card, .profile-card, .signin-modal) button { font-size: 13px; font-weight: 500; letter-spacing: .025em; line-height: 1.4; }
+.app-container.design-theme :is(.studio-card, .autograder-card, .profile-card) button { font-size: 13px; font-weight: 500; letter-spacing: .025em; line-height: 1.4; }
 .app-container.design-theme :is(.studio-help, .studio-context, .studio-exercise-fold) > summary { font-family: var(--panel-font); font-size: 17px; font-weight: 400; letter-spacing: -.02em; line-height: 1.4; }
 .app-container.design-theme .markdown-message { font-family: var(--panel-font); font-size: 16px; font-weight: 400; letter-spacing: 0; line-height: 1.65; }
 .app-container.design-theme .chat-example-chip { font-family: var(--panel-font); font-size: 15px; font-weight: 400; letter-spacing: 0; line-height: 1.5; }

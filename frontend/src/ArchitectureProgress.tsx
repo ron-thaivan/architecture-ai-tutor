@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import { STUDIO_LESSONS } from "./studio/lessons";
 import type { LearningBarPanelProps } from "./LearningBarPanel";
@@ -38,7 +39,7 @@ function Progress({ owner, variant, onOutlineSectionPreview, embedHeaderEnd }: L
     } catch { setError("Progress could not be saved in this browser."); }
   }
   return <section className={`my-learning-bar-page ${variant === "embed" ? "my-learning-bar-page--embed" : ""}`}>
-    <header><strong>Architecture topics</strong>{embedHeaderEnd}
+    <header>{variant === "page" ? <h1>Architecture topics</h1> : <strong>Architecture topics</strong>}{embedHeaderEnd}
       <p>{completed.length} / {STUDIO_LESSONS.length} reviewed</p>
       <small>Self-tracked · saved in this browser</small>
     </header>
@@ -46,11 +47,11 @@ function Progress({ owner, variant, onOutlineSectionPreview, embedHeaderEnd }: L
       {STUDIO_LESSONS.map(lesson => <li key={lesson.id} className="focs-node">
         <div className="focs-node__row">
           <input type="checkbox" checked={completed.includes(lesson.id)} onChange={() => toggle(lesson.id)} aria-label={`Reviewed ${lesson.title}`} />
-          {onOutlineSectionPreview ? <button className="focs-node__label" onClick={() => onOutlineSectionPreview({ sectionTitle: lesson.title, sectionHint: lesson.id, path: lesson.id, startBook: 0, endBook: 0 })}>{lesson.title}</button> : <a href={`/learning?topic=${lesson.id}`}>{lesson.title}</a>}
+          {onOutlineSectionPreview ? <button className="focs-node__label" onClick={() => onOutlineSectionPreview({ sectionTitle: lesson.title, sectionHint: lesson.id, path: lesson.id, startBook: 0, endBook: 0 })}>{lesson.title}</button> : <Link to={`/learning?topic=${lesson.id}`}>{lesson.title}</Link>}
         </div>
       </li>)}
     </ul>
     {error && <p role="alert">{error}</p>}
-    <a href="/learning?course=architecture">Practice with exercises →</a>
+    <Link to="/learning?course=architecture">Practice with exercises →</Link>
   </section>;
 }

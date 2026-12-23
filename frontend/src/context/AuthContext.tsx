@@ -58,6 +58,8 @@ function toAuthUser(user: User): AuthUser {
   };
 }
 
+const signInNotSetUp = () => Object.assign(new Error("Sign-in is not set up on this site."), { code: "auth/not-set-up" });
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -133,7 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const loginWithProvider = async (method: AuthMethod) => {
-    if (!auth) return;
+    if (!auth) throw signInNotSetUp();
     try {
       if (method === "anonymous") {
         await signInAnonymously(auth);
@@ -144,7 +146,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       setShowSignIn(false);
     } catch (e) {
-      if (authErrorCode(e) !== "auth/popup-closed-by-user") {
+      // Closing the Google window, or opening a second one, is a change of mind and not a failure.
+      if (!["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(authErrorCode(e))) {
         console.error("[Auth] Sign-in failed:", e);
         throw e;
       }
@@ -152,7 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const loginWithEmail = async (email: string, password: string, isSignUp: boolean) => {
-    if (!auth) return;
+    if (!auth) throw signInNotSetUp();
     try {
       if (isSignUp) {
         await createUserWithEmailAndPassword(auth, email, password);

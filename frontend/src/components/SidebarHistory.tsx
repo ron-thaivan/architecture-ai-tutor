@@ -63,6 +63,7 @@ export default function SidebarHistory() {
   const navigate = useNavigate();
   const location = useLocation();
   const [sessions, setSessions] = useState<Session[]>([]);
+  const [problem, setProblem] = useState<string | null>(null);
 
   const onLearning = location.pathname.startsWith("/learning");
 
@@ -73,11 +74,14 @@ export default function SidebarHistory() {
     }
     try {
       const resp = await fetch(apiUrl("/api/sessions"), { headers: { Authorization: `Bearer ${token}` } });
-      if (resp.ok) setSessions(await resp.json());
+      if (!resp.ok) throw new Error(`sessions ${resp.status}`);
+      setSessions(await resp.json());
+      setProblem(null);
     } catch (e) {
       console.error("Failed to fetch sessions", e);
+      setProblem(t("sidebar.loadFailed"));
     }
-  }, [token]);
+  }, [t, token]);
 
   useEffect(() => {
     fetchSessions();
@@ -91,15 +95,18 @@ export default function SidebarHistory() {
     bridge.newChat();
     if (!onLearning) navigate("/learning");
   };
-  const remove = async (e: React.MouseEvent, sid: string) => {
-    e.stopPropagation();
-    if (!token) return;
+  const remove = async ({ id, title }: Session) => {
+    if (!token || !window.confirm(t("sidebar.deleteConfirm", { title }))) return;
+    setProblem(null);
     try {
-      await fetch(apiUrl(`/api/sessions/${sid}`), { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
-      setSessions((prev) => prev.filter((s) => s.id !== sid));
-      if (bridge.activeSessionId === sid) bridge.newChat();
+      const resp = await fetch(apiUrl(`/api/sessions/${id}`), { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+      // 404: already deleted, for example in another tab.
+      if (!resp.ok && resp.status !== 404) throw new Error(`delete ${resp.status}`);
+      setSessions((prev) => prev.filter((s) => s.id !== id));
+      if (bridge.activeSessionId === id) bridge.newChat();
     } catch (err) {
       console.error("Failed to delete session", err);
+      setProblem(t("sidebar.deleteFailed"));
     }
   };
 
@@ -114,29 +121,26 @@ export default function SidebarHistory() {
         <span>{t("sidebar.newChat")}</span>
       </button>
 
+      {problem && <p className="sb-empty" role="alert">{problem}</p>}
       {groups.length === 0 ? (
-        <div className="sb-empty">{t("sidebar.noChats")}</div>
+        !problem && <div className="sb-empty">{t("sidebar.noChats")}</div>
       ) : (
         groups.map((g) => (
           <div className="sb-hist-group" key={g.label}>
             <div className="sb-hist-label">{g.label}</div>
             {g.items.map((s) => (
-              <div
-                key={s.id}
-                className={`sb-hist-item${bridge.activeSessionId === s.id ? " is-active" : ""}`}
-                role="button"
-                tabIndex={0}
-                onClick={() => select(s.id)}
-                onKeyDown={(e) => e.key === "Enter" && select(s.id)}
-                title={s.title}
-              >
-                <span className="sb-hist-title">{s.title}</span>
-                <span className="sb-hist-time">{timeAgo(s.updated_at, t)}</span>
+              <div key={s.id} className={`sb-hist-item${bridge.activeSessionId === s.id ? " is-active" : ""}`}>
+                <button type="button" className="sb-hist-open" onClick={() => select(s.id)} title={s.title}
+                  aria-current={bridge.activeSessionId === s.id ? "true" : undefined}>
+                  <span className="sb-hist-title">{s.title}</span>
+                  <span className="sb-hist-time">{timeAgo(s.updated_at, t)}</span>
+                </button>
                 <button
+                  type="button"
                   className="sb-hist-del"
-                  onClick={(e) => remove(e, s.id)}
+                  onClick={() => void remove(s)}
                   title={t("sidebar.deleteChat")}
-                  aria-label={t("sidebar.deleteChat")}
+                  aria-label={`${t("sidebar.deleteChat")}: ${s.title}`}
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />

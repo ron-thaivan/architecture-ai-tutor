@@ -125,7 +125,7 @@ function StudioWorkspace({ ownerId }: { ownerId: string }) {
 
   const group = (Object.keys(GROUPS) as (keyof typeof GROUPS)[]).find(key => (GROUPS[key] as readonly string[]).includes(section))!;
   return (
-    <main className="studio-page pinup-board">
+    <div className="studio-page pinup-board">
       <header className="pinup-heading">
         <div className="pinup-title"><p>Studio Brainstorm</p><h1>{draft.title.trim() || "Your project board"}</h1>
         <details className="studio-project-menu"><summary>Projects</summary>
@@ -213,6 +213,6 @@ function StudioWorkspace({ ownerId }: { ownerId: string }) {
       {section === "Export" && <ProjectExport draft={draft} />}
       </div>
       </div>
-    </main>
+    </div>
   );
 }

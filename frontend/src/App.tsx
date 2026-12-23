@@ -1,18 +1,32 @@
-import { useRef, useState } from "react";
+// Every stylesheet loads up front and in this order: later files override earlier ones,
+// so a page that brought its own styles along would change how other pages look.
+import "./Home.css";
+import "./Chat.css";
+import "katex/dist/katex.min.css";
+import "./MyLearningBar.css";
+import "./practice/Practice.css";
+import "./StudioBrainstorm.css";
+import "./LearningMode.css";
+import "./UserProfile.css";
+import "./SignInModal.css";
+import "./components/Sidebar.css";
+import "./components/OnboardingTour.css";
+
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { BrowserRouter as Router, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { API_BASE, apiBlockedByMixedContent } from "./apiBase";
 import Home from "./Home";
-import LearningMode from "./LearningMode";
-import MyLearningBar from "./MyLearningBar";
-import UserProfile from "./UserProfile";
-import StudioBrainstorm from "./StudioBrainstorm";
 import SignInModal from "./SignInModal";
 import Sidebar from "./components/Sidebar";
 import WorkspaceAtmosphere from "./components/WorkspaceAtmosphere";
 import OnboardingTour from "./components/OnboardingTour";
+import { NotFound, PageErrorBoundary, PageLoading } from "./components/PageStates";
 import { OnboardingProvider } from "./context/OnboardingContext";
 import { useAuth } from "./context/AuthContext";
+import { useLocale } from "./i18n/LocaleContext";
+import { pageTitle } from "./pageTitle";
 
+// The shared look comes last.
 import "./App.css";
 import "./LearningTheme.css";
 import "./DesignTheme.css";
@@ -26,13 +40,22 @@ import "./TabTypography.css";
 import "./Fonts.css";
 import "./SiteTheme.css";
 
+// Each page downloads when it is first opened. Home stays in the first download.
+const LearningMode = lazy(() => import("./LearningMode"));
+const MyLearningBar = lazy(() => import("./MyLearningBar"));
+const UserProfile = lazy(() => import("./UserProfile"));
+const StudioBrainstorm = lazy(() => import("./StudioBrainstorm"));
+
 function AppShell() {
   const showDeployWarning = apiBlockedByMixedContent();
   const { user, loading, setShowSignIn } = useAuth();
+  const { t } = useLocale();
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const location = useLocation();
   const isHome = location.pathname === "/";
-  const contentRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
+  const title = pageTitle(location.pathname, location.search, t);
+  useEffect(() => { document.title = title; }, [title]);
 
   return (
     <div className={`app-container design-theme app-container--studio-theme${isHome ? " app-container--home" : ""}`}>
@@ -49,7 +72,7 @@ function AppShell() {
           </div>
         ) : null}
         {!isHome && !loading && !user && !bannerDismissed && (
-          <div className="auth-prompt">
+          <aside className="auth-prompt" aria-label="Sign-in reminder">
             <div className="auth-prompt-inner">
               <div className="auth-prompt-content">
                 <svg className="auth-prompt-lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -68,10 +91,12 @@ function AppShell() {
                 </svg>
               </button>
             </div>
-          </div>
+          </aside>
         )}
 
-        <div className="content" ref={contentRef}>
+        <main className="content" ref={contentRef}>
+          <PageErrorBoundary key={location.pathname}>
+          <Suspense fallback={<PageLoading />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/autograder" element={<Navigate to="/studio" replace />} />
@@ -79,9 +104,12 @@ function AppShell() {
             <Route path="/learning-bar" element={<MyLearningBar />} />
             <Route path="/profile" element={<UserProfile />} />
             <Route path="/grades" element={<Navigate to="/studio" replace />} />
-            <Route path="/studio" element={loading ? <p>Loading studio…</p> : <StudioBrainstorm key={user?.uid || "guest"} ownerId={user?.uid || "guest"} />} />
+            <Route path="/studio" element={loading ? <PageLoading /> : <StudioBrainstorm key={user?.uid || "guest"} ownerId={user?.uid || "guest"} />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
-        </div>
+          </Suspense>
+          </PageErrorBoundary>
+        </main>
 
         <SignInModal />
         <OnboardingTour />
