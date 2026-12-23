@@ -46,9 +46,8 @@ const EN = {
   "profile.errCatalogLoad":
     "Could not load your textbook list from the server (network or sign-in). Your local list was not changed.",
   "profile.appearance": "Appearance",
-  "profile.appearanceDesc":
-    "Page background and Chat with a Tutor chat panel — each preset updates both so text stays easy to read.",
-  "profile.appearanceGroup": "Page and chat panel colors",
+  "profile.appearanceDesc": "The background of your pages. Saved in this browser.",
+  "profile.appearanceGroup": "Page background",
 
   "theme.default": "Default",
   "theme.mint": "Mint",
@@ -56,7 +55,7 @@ const EN = {
   "theme.warm": "Warm",
   "theme.white": "White",
   "theme.black": "Black",
-  "theme.titleSuffix": "page + chat panel",
+  "theme.titleSuffix": "page background",
 
   "page.loading": "Loading page…",
   "page.home": "Architecture studio companion",
@@ -426,8 +425,8 @@ const ZH: Record<MessageKey, string> = {
   "profile.errDeleteFailed": "删除失败。",
   "profile.errCatalogLoad": "无法从服务器加载教材列表（网络或登录问题），本地列表未更改。",
   "profile.appearance": "外观",
-  "profile.appearanceDesc": "页面背景与学习模式聊天面板 — 每个预设会同时更新两者，保证文字易读。",
-  "profile.appearanceGroup": "页面与聊天面板颜色",
+  "profile.appearanceDesc": "页面背景颜色。保存在此浏览器中。",
+  "profile.appearanceGroup": "页面背景",
 
   "theme.default": "默认",
   "theme.mint": "薄荷",
@@ -435,7 +434,7 @@ const ZH: Record<MessageKey, string> = {
   "theme.warm": "暖色",
   "theme.white": "白色",
   "theme.black": "黑色",
-  "theme.titleSuffix": "页面 + 聊天面板",
+  "theme.titleSuffix": "页面背景",
 
   "page.loading": "正在加载页面…",
   "page.home": "建筑设计学习伙伴",
@@ -799,9 +798,8 @@ const ES: Record<MessageKey, string> = {
   "profile.errCatalogLoad":
     "No se pudo cargar la lista del servidor (red o inicio de sesión). La lista local no cambió.",
   "profile.appearance": "Apariencia",
-  "profile.appearanceDesc":
-    "Fondo de página y panel de chat del Modo de aprendizaje — cada preset actualiza ambos para mantener el texto legible.",
-  "profile.appearanceGroup": "Colores de página y panel de chat",
+  "profile.appearanceDesc": "El fondo de tus páginas. Se guarda en este navegador.",
+  "profile.appearanceGroup": "Fondo de página",
 
   "theme.default": "Predeterminado",
   "theme.mint": "Menta",
@@ -809,7 +807,7 @@ const ES: Record<MessageKey, string> = {
   "theme.warm": "Cálido",
   "theme.white": "Blanco",
   "theme.black": "Negro",
-  "theme.titleSuffix": "página + panel de chat",
+  "theme.titleSuffix": "fondo de página",
 
   "page.loading": "Cargando página…",
   "page.home": "Compañero de taller de arquitectura",
@@ -1183,9 +1181,8 @@ const TE: Record<MessageKey, string> = {
   "profile.errCatalogLoad":
     "సర్వర్ నుంచి పాఠ్యపుస్తకాల జాబితాను లోడ్ చేయలేకపోయాం (నెట్‌వర్క్ లేదా సైన్ ఇన్). మీ స్థానిక జాబితా మారలేదు.",
   "profile.appearance": "రూపం",
-  "profile.appearanceDesc":
-    "పేజీ నేపథ్యం మరియు Chat with a Tutor చాట్ ప్యానెల్ — ప్రతి ప్రీసెట్ రెండింటినీ నవీకరిస్తుంది, తద్వారా టెక్స్ట్ సులభంగా చదవబడుతుంది.",
-  "profile.appearanceGroup": "పేజీ మరియు చాట్ ప్యానెల్ రంగులు",
+  "profile.appearanceDesc": "మీ పేజీల నేపథ్యం. ఈ బ్రౌజర్‌లో సేవ్ అవుతుంది.",
+  "profile.appearanceGroup": "పేజీ నేపథ్యం",
 
   "theme.default": "డిఫాల్ట్",
   "theme.mint": "మింట్",
@@ -1193,7 +1190,7 @@ const TE: Record<MessageKey, string> = {
   "theme.warm": "వార్మ్",
   "theme.white": "వైట్",
   "theme.black": "బ్లాక్",
-  "theme.titleSuffix": "పేజీ + చాట్ ప్యానెల్",
+  "theme.titleSuffix": "పేజీ నేపథ్యం",
 
   "page.loading": "పేజీ లోడ్ అవుతోంది…",
   "page.home": "ఆర్కిటెక్చర్ స్టూడియో సహచరుడు",

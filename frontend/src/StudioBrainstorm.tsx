@@ -192,7 +192,7 @@ function StudioWorkspace({ ownerId }: { ownerId: string }) {
           <button type="submit">Continue</button>
         </form>
       </>}
-      {section === "Brief review" && <><CoursePreset brief={draft.brief} onApply={value => update("brief", value)} /><AssignmentTutorPanel brief={draft.brief.trim()} review={draft.assignmentReview} onChange={value => update("assignmentReview", value)} /></>}
+      {section === "Brief review" && <><CoursePreset brief={draft.brief} onApply={value => update("brief", value)} /><div className="studio-card"><AssignmentTutorPanel brief={draft.brief.trim()} review={draft.assignmentReview} onChange={value => update("assignmentReview", value)} /></div></>}
       {section === "Exercises" && <PromptExplorer notes={draft.promptNotes} onChange={value => update("promptNotes", value)} images={draft.promptImages}
             onAddImage={(promptId, image) => {
               const images = currentDraft.current.promptImages || {};

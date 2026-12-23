@@ -87,11 +87,11 @@ describe("assignment tutor workflow", () => {
   });
 
   it("shows configuration errors without pretending the assignment was analyzed", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ detail: "Studio AI is not configured. Set a valid OPENAI_API_KEY on the backend." }, 503)));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ detail: "The AI tutor is not set up on this site yet. You can keep working without it." }, 503)));
     render(<StudioBrainstorm ownerId="guest" />);
     enterBrief();
     fireEvent.click(screen.getByRole("button", { name: "Analyze assignment" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Studio AI is not configured");
+    expect(await screen.findByRole("alert")).toHaveTextContent("The AI tutor is not set up on this site yet.");
     expect(screen.queryByText("Assignment summary")).not.toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("button", { name: "Analyze assignment" })).toBeEnabled());
   });

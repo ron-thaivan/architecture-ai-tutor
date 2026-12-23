@@ -84,9 +84,9 @@ it("checks AI configuration without sending project data and distinguishes an un
   const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ configured: false }))).mockRejectedValueOnce(new Error("Offline"));
   vi.stubGlobal("fetch", fetchMock);
   render(<AiAvailability />); click("Check AI connection");
-  expect(await screen.findByText(/AI is not configured yet/)).toBeInTheDocument();
+  expect(await screen.findByText(/AI is not set up on this site yet/)).toBeInTheDocument();
   expect(fetchMock.mock.calls[0][0]).toContain("/api/studio/availability");
   expect(fetchMock.mock.calls[0][1].body).toBeUndefined();
   click("Check AI connection");
-  expect(await screen.findByText(/Could not check the AI service/)).toBeInTheDocument();
+  expect(await screen.findByText(/Could not reach the site's server/)).toBeInTheDocument();
 });

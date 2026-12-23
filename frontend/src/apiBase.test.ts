@@ -13,7 +13,7 @@ describe("apiErrorMessage", () => {
   });
 
   it("falls back when there is nothing readable", () => {
-    expect(apiErrorMessage(null)).toBe("Backend request failed.");
+    expect(apiErrorMessage(null)).toBe("Something went wrong. Please try again.");
     expect(apiErrorMessage({ detail: [{}] }, "Try again.")).toBe("Try again.");
   });
 });

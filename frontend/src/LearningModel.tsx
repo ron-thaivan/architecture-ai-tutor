@@ -1268,7 +1268,7 @@ export default function LearningModel() {
         <div className="learning-input-shell" data-onboarding="chat-input">
           {textbookId === "architecture" && <details className="chat-render-tools">
             <summary>Create a render</summary>
-            <p>Describe a view in the message box. One image generation may incur an API charge.</p>
+            <p>Describe a view in the message box. Each image counts toward your daily limit.</p>
             <button type="button" disabled={isAwaitingReply || !input.trim() || input.trim().length > 4000 || !!pdfAttachment || attachedImages.length > 0}
               onClick={() => void handleSend(undefined, true)}>Generate image</button>
             {(!!pdfAttachment || attachedImages.length > 0) && <small>Remove attachments to generate from text.</small>}

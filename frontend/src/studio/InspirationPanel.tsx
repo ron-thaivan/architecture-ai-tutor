@@ -68,7 +68,7 @@ export default function InspirationPanel({ draft, onChange, onOpenBrief }: {
     onChange("concepts", [...draft.concepts, { id: crypto.randomUUID(), title: direction.title,
       premise: `[AI starting point — develop in your own words]\n${direction.idea}\n${direction.requirement_connection}`,
       moves: `Trade-off: ${direction.trade_off}\nStill to resolve: ${direction.unresolved}`, experiment: direction.experiment }]);
-    setNotice("Added to your concept board below. Edit and compare it with your other concepts.");
+    setNotice("Added to your concept board. Open Concept cards to edit it, or Compare concepts to weigh it against others.");
   }
   return <section className="studio-card studio-section" aria-label="Design inspiration">
     <h2>Concept image generator</h2>
@@ -99,7 +99,7 @@ export default function InspirationPanel({ draft, onChange, onOpenBrief }: {
       </select>
       <label htmlFor="drawing-refinement">Refinement for this drawing (optional)</label>
       <textarea id="drawing-refinement" rows={2} maxLength={1000} disabled={busy} value={refinement} onChange={e => setRefinement(e.target.value)} placeholder="Try a more open courtyard connection." />
-      <p className="studio-small">Uses your reviewed brief and concept. Requires a configured API key and billing. Each image may incur charges and take several minutes.</p>
+      <p className="studio-small">Uses your reviewed brief and concept. Each image counts toward your daily limit and can take several minutes.</p>
       <button type="button" disabled={busy || !valid || !chosen} onClick={() => void generate(true)}>{busy ? "Generating…" : "Generate concept drawing"}</button>
     </section>
     {image && <figure>
@@ -108,7 +108,7 @@ export default function InspirationPanel({ draft, onChange, onOpenBrief }: {
       <a className="studio-source-link" href={image.src} download={`studio-concept-${image.id}.png`}>Download concept drawing (PNG)</a>
     </figure>}
 
-    {busy && <button type="button" className="studio-secondary" onClick={() => { active.current?.abort(); active.current = null; setBusy(false); setNotice("Canceled locally. The provider may still process and charge for this request."); }}>Cancel generation</button>}
+    {busy && <button type="button" className="studio-secondary" onClick={() => { active.current?.abort(); active.current = null; setBusy(false); setNotice("Stopped. This request may still count toward your daily limit."); }}>Cancel generation</button>}
     {error && <p role="alert" className="studio-error">{error}</p>}
     <p aria-live="polite">{notice}</p>
     <details><summary>Need a starting point? Explore AI ideas</summary>
@@ -116,7 +116,7 @@ export default function InspirationPanel({ draft, onChange, onOpenBrief }: {
     <textarea id="inspiration-focus" maxLength={2000} rows={3} value={focus} disabled={busy}
       placeholder="For example: connect public space to the waterfront while keeping pool circulation clear."
       onChange={e => setFocus(e.target.value)} />
-    <p className="studio-small">Generation sends your brief, reviewed requirements, corrections, clarification answers, and this focus to OpenAI. Drawings also send the selected direction and refinement. Each request may incur API charges.</p>
+    <p className="studio-small">Generation sends your brief, reviewed requirements, corrections, clarification answers, and this focus to OpenAI. Drawings also send the selected direction and refinement. Each request counts toward your daily limit.</p>
     <button type="button" disabled={!valid || busy} onClick={() => void generate(false)}>{busy ? "Generating…" : "Generate three directions"}</button>
     {directions.length > 0 && <>
       <div className="studio-grid">{directions.map((d, i) => <article key={`${run!.id}-${i}`} className="studio-item">

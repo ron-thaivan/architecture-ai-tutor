@@ -31,6 +31,9 @@
   --site-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --site-ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
   --site-selection: #ddd3c3;
+  --site-danger: #6f2417;
+  --site-hint: #7a7268;
+  --site-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%2324251e' stroke-width='1.4'/%3E%3C/svg%3E");
 
   /* Re-point the older themes' variables at the light palette. */
   --design-espresso: var(--site-ink);
@@ -71,6 +74,76 @@
   --panel-font: var(--site-sans);
   color-scheme: light;
   color: var(--site-ink);
+}
+
+/* ---------- Page background chosen on the profile page ----------
+   Each choice only replaces tokens. The home page and the taupe frame stay as they are. */
+:where(html[data-page-background="mint"]) #root .app-container.design-theme:where(:not(.app-container--home)),
+:where(html[data-page-background="mint"]) #root .app-container.design-theme:where(:not(.app-container--home)) :is(.content, .pinup-board, .studio-section-start, .gr-page, .autograder-page, .profile-page, .my-learning-bar-page) {
+  --site-bg: #edf3ee;
+  --site-stone: #dce8df;
+  --site-stone-deep: #cddccf;
+  --site-rule: #cbdacf;
+  --site-rule-strong: #9fb3a5;
+  --site-field: #f7faf7;
+  --site-muted: #5a6359;
+}
+:where(html[data-page-background="warm"]) #root .app-container.design-theme:where(:not(.app-container--home)),
+:where(html[data-page-background="warm"]) #root .app-container.design-theme:where(:not(.app-container--home)) :is(.content, .pinup-board, .studio-section-start, .gr-page, .autograder-page, .profile-page, .my-learning-bar-page) {
+  --site-bg: #f3e8d8;
+  --site-stone: #e8d9c3;
+  --site-stone-deep: #dccab0;
+  --site-rule: #dccdb6;
+  --site-rule-strong: #b5a182;
+  --site-field: #faf3e8;
+  --site-muted: #655a4a;
+}
+:where(html[data-page-background="white"]) #root .app-container.design-theme:where(:not(.app-container--home)),
+:where(html[data-page-background="white"]) #root .app-container.design-theme:where(:not(.app-container--home)) :is(.content, .pinup-board, .studio-section-start, .gr-page, .autograder-page, .profile-page, .my-learning-bar-page) {
+  --site-bg: #ffffff;
+  --site-stone: #f3f1ed;
+  --site-stone-deep: #e8e5df;
+  --site-rule: #e2ded7;
+  --site-rule-strong: #b5afa6;
+  --site-field: #ffffff;
+}
+:where(html[data-page-background="dark"]) #root .app-container.design-theme:where(:not(.app-container--home)),
+:where(html[data-page-background="dark"]) #root .app-container.design-theme:where(:not(.app-container--home)) :is(.content, .pinup-board, .studio-section-start, .gr-page, .autograder-page, .profile-page, .my-learning-bar-page) {
+  --site-bg: #38332e;
+  --site-stone: #443e38;
+  --site-stone-deep: #514a43;
+  --site-rule: #575048;
+  --site-rule-strong: #857b6f;
+  --site-field: #302b27;
+  --site-ink: #f6f3ec;
+  --site-ink-soft: #e4ddd0;
+  --site-muted: #c9c0b2;
+  --site-accent: #f6f3ec;
+  --site-accent-deep: #ffffff;
+  --site-on-accent: #2a2622;
+  --site-danger: #f2b5a2;
+  --site-hint: #b0a799;
+  --site-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23f6f3ec' stroke-width='1.4'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+:where(html[data-page-background="black"]) #root .app-container.design-theme:where(:not(.app-container--home)),
+:where(html[data-page-background="black"]) #root .app-container.design-theme:where(:not(.app-container--home)) :is(.content, .pinup-board, .studio-section-start, .gr-page, .autograder-page, .profile-page, .my-learning-bar-page) {
+  --site-bg: #131110;
+  --site-stone: #22201e;
+  --site-stone-deep: #302d2a;
+  --site-rule: #34302c;
+  --site-rule-strong: #6d655c;
+  --site-field: #1a1816;
+  --site-ink: #f6f3ec;
+  --site-ink-soft: #e4ddd0;
+  --site-muted: #c9c0b2;
+  --site-accent: #f6f3ec;
+  --site-accent-deep: #ffffff;
+  --site-on-accent: #2a2622;
+  --site-danger: #f2b5a2;
+  --site-hint: #b0a799;
+  --site-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23f6f3ec' stroke-width='1.4'/%3E%3C/svg%3E");
+  color-scheme: dark;
 }
 
 /* ---------- Page ground ---------- */
@@ -288,7 +361,6 @@
   padding: .8em 1em;
   caret-color: var(--site-ink);
 }
-#root .app-container.design-theme:not(.app-container--home) .content :is(input, textarea)::placeholder { color: #9a958d; }
 #root .app-container.design-theme:not(.app-container--home) .content :is(input:where(:not([type=checkbox], [type=radio], [type=file])), textarea, select):focus,
 #root .app-container.design-theme:not(.app-container--home) .content .pinup-board .studio-section-start :is(textarea, input[type=text], input:not([type])):focus {
   border-color: var(--site-ink); outline: 1px solid var(--site-ink); outline-offset: 0; background: var(--site-bg);
@@ -469,7 +541,7 @@
   appearance: none;
   -webkit-appearance: none;
   padding-right: 44px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%2324251e' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-image: var(--site-arrow);
   background-repeat: no-repeat;
   background-position: right 16px center;
   background-size: 12px 8px;
@@ -674,7 +746,7 @@
   border-color: var(--site-rule-strong);
   transition: border-color 150ms ease, background-color 150ms ease;
 }
-#root .app-container.design-theme:not(.app-container--home) .content :is(input, textarea)::placeholder { color: #7a7268; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(input, textarea)::placeholder { color: var(--site-hint); }
 #root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell { background: var(--site-field); border-radius: 28px; padding-inline: 14px 8px; }
 #root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell .chat-input-text { background: transparent; }
 @media (max-width: 600px) { #root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell .chat-input-text { padding-inline: 6px; } }
@@ -769,4 +841,21 @@
 #root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page .focs-node__row :is(a, .focs-node__label) { display: flex; align-items: center; min-height: 28px; }
 #root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > a { display: inline-block; min-height: 26px; }
 #root .app-container.design-theme .content .studio-header-copy > a { display: inline-block; min-height: 28px; }
-#root .app-container.design-theme .content .learning-attachment-error { margin: 0 0 12px; color: #6f2417; }
+#root .app-container.design-theme .content .learning-attachment-error { margin: 0 0 12px; color: var(--site-danger); }
+
+/* ---------- Chat: numbered answers and attachments ---------- */
+#root .app-container.design-theme .markdown-message:not(.markdown-message--user) ol > li::before {
+  font: 500 13px/1 var(--site-sans); color: var(--site-ink); background: transparent; border-color: var(--site-rule-strong);
+}
+#root .app-container.design-theme .markdown-message--pickable .markdown-pickable-hit { border-radius: 0; text-decoration-color: var(--site-rule-strong); }
+#root .app-container.design-theme .markdown-message--pickable .markdown-pickable-hit:hover { background: var(--site-stone); text-decoration-color: currentColor; }
+#root .app-container.design-theme .markdown-message--pickable .markdown-pickable-hit:focus-visible { outline-color: var(--site-accent); }
+#root .app-container.design-theme .chat-panel .attached-images-row { max-width: 760px; margin-block: 8px 12px; }
+
+/* One-line answers (a name, a link) start one line tall. */
+#root .app-container.design-theme .content .studio-card textarea[rows="1"] { min-height: 50px; }
+#root .app-container.design-theme .content .studio-card :is(blockquote, .studio-category) { color: var(--site-muted); border-color: var(--site-rule-strong); }
+#root .app-container.design-theme .content .studio-analysis { border-color: var(--site-rule); }
+#root .app-container.design-theme .markdown-message--user { background: var(--site-stone-deep); color: var(--site-ink); }
+/* The sidebar is narrower here; keep the whole name in view. */
+@media (max-width: 1432px) { #root .app-container.design-theme .sb .sb-brand-name { font-size: 17px; letter-spacing: .04em; } }

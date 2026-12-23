@@ -54,7 +54,7 @@ export function apiBlockedByMixedContent(): boolean {
  * Readable text for a failed API response. FastAPI sends `detail` as a string for errors we raise
  * and as a list of `{ msg }` objects when a request fails validation.
  */
-export function apiErrorMessage(data: unknown, fallback = "Backend request failed."): string {
+export function apiErrorMessage(data: unknown, fallback = "Something went wrong. Please try again."): string {
   if (!data || typeof data !== "object") return fallback;
   const { detail, error } = data as { detail?: unknown; error?: unknown };
   if (Array.isArray(detail)) {

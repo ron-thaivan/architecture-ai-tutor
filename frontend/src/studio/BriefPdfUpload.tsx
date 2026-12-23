@@ -22,7 +22,7 @@ export default function BriefPdfUpload({ hasBrief, onImport }: { hasBrief: boole
       if (typeof result?.text !== "string" || !result.text.trim() || result.text.length > MAX_BRIEF_CHARS) throw new Error("Invalid extracted text. Try pasting the brief.");
       if (active.current === controller && !controller.signal.aborted) setPreview({ text: result.text, name: file.name, warning: typeof result.warning === "string" ? result.warning : "" });
     } catch (failure) {
-      if (active.current === controller) setError(controller.signal.aborted ? "PDF reading timed out. Try again or paste the text." : failure instanceof Error ? failure.message : "Could not read the PDF. Check the backend connection.");
+      if (active.current === controller) setError(controller.signal.aborted ? "PDF reading timed out. Try again or paste the text." : failure instanceof Error && !(failure instanceof TypeError) ? failure.message : "Could not reach the site's server. Check your connection, or paste the text instead.");
     } finally { clearTimeout(timer); if (active.current === controller) { active.current = null; setBusy(false); } }
   }
   return <section className="studio-pdf-upload" aria-label="Import assignment PDF">

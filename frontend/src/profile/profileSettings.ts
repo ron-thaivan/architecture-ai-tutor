@@ -2,14 +2,14 @@ export type PageBackgroundId = "default" | "mint" | "dark" | "warm" | "white" | 
 
 const STORAGE_KEY = "ai_tutor_profile_settings";
 
-/** Outer page chrome + Learning Mode chat panel (dialog) surface — paired for readability. */
+/** Page and grouped-item colors, shown as a preview. SiteTheme.css holds the full palette of each choice. */
 const THEME: Record<PageBackgroundId, { page: string; chat: string }> = {
-  default: { page: "#151d20", chat: "#222c30" },
-  mint: { page: "#e0f2f0", chat: "#f5fdfb" },
-  dark: { page: "#1e293b", chat: "#fefefe" },
-  warm: { page: "#f5f0e8", chat: "#fffdf9" },
-  white: { page: "#ffffff", chat: "#fafafa" },
-  black: { page: "#0a0a0a", chat: "#f3f4f6" },
+  default: { page: "#f6f3ec", chat: "#ece6da" },
+  mint: { page: "#edf3ee", chat: "#dce8df" },
+  dark: { page: "#38332e", chat: "#443e38" },
+  warm: { page: "#f3e8d8", chat: "#e8d9c3" },
+  white: { page: "#ffffff", chat: "#f3f1ed" },
+  black: { page: "#131110", chat: "#22201e" },
 };
 
 const LABELS: Record<PageBackgroundId, string> = {
@@ -24,7 +24,7 @@ const LABELS: Record<PageBackgroundId, string> = {
 export const PAGE_BACKGROUND_OPTIONS: {
   id: PageBackgroundId;
   label: string;
-  /** Swatch: page + chat split preview */
+  /** Two-color preview: page and grouped items */
   page: string;
   chat: string;
 }[] = (Object.keys(THEME) as PageBackgroundId[]).map((id) => ({
@@ -35,9 +35,9 @@ export const PAGE_BACKGROUND_OPTIONS: {
 }));
 
 export function applyPageBackground(id: PageBackgroundId): void {
-  const t = THEME[id] ?? THEME.default;
-  document.documentElement.style.setProperty("--app-page-bg", t.page);
-  document.documentElement.style.setProperty("--app-chat-panel-bg", t.chat);
+  const root = document.documentElement;
+  root.dataset.pageBackground = id;
+  root.style.setProperty("--app-page-bg", (THEME[id] ?? THEME.default).page);
 }
 
 export function readPageBackground(): PageBackgroundId {

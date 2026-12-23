@@ -38,7 +38,7 @@ export default function FocusedHelpPanel({ draft, onChange, onOpenBrief }: {
         {topic.id === "programming" && <p className="studio-small">Space programming means rooms, activities, areas, and adjacencies.</p>}
       </section>
       <section className="studio-card">
-        <p>AI receives your brief, concept, and note excerpts. API charges may apply.</p>
+        <p>AI receives your brief, concept, and note excerpts. Each question counts toward your daily limit.</p>
         {(topic.id === "zoning" || topic.id === "accessibility") && <p className="studio-small">Provide the applicable source. No live code lookup or compliance approval.</p>}
         <details><summary>Notes shared with AI</summary><pre className="studio-export-preview">{context}</pre></details>
         {!draft.assignmentReview?.reviewed ? <>

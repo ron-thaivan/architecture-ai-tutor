@@ -20,11 +20,11 @@ export async function request(path: string, body: unknown, signal: AbortSignal):
     });
   } catch (error) {
     if (signal.aborted) throw error;
-    throw new Error("Could not reach the assignment tutor. Check that the backend is running and try again.");
+    throw new Error("Could not reach the tutor. Check your connection, then try again. Your work is saved.");
   }
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    if (response.status === 404) throw new Error("Assignment analysis is not available on this backend yet. Run the updated backend and try again.");
+    if (response.status === 404) throw new Error("This tool is not available on this site yet. Your work is saved.");
     throw new Error(typeof payload?.detail === "string" ? payload.detail : "The assignment tutor could not complete the request. Please try again.");
   }
   return payload;
