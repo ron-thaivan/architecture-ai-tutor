@@ -7,7 +7,7 @@ import base64
 import json
 from typing import Any
 
-import fitz
+import pymupdf
 
 from deps import create_chat_completion
 from .models import QuestionAnswerPdfPair
@@ -19,7 +19,7 @@ class QuestionAnswerRecognizer:
 
     @staticmethod
     def _pdf_first_page_to_b64(pdf_bytes: bytes, dpi: int = 150) -> str:
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
         try:
             page = doc[0]
             pix = page.get_pixmap(dpi=dpi)

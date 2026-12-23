@@ -20,11 +20,11 @@ MAX_BRIEF_CHARS = 100_000
 
 @one_pdf_at_a_time
 def extract_assignment_pdf(data: bytes) -> dict:
-    import fitz
+    import pymupdf
     if not data.startswith(b"%PDF-"):
         raise HTTPException(422, "Choose a valid PDF file.")
     try:
-        with fitz.open(stream=data, filetype="pdf") as document:
+        with pymupdf.open(stream=data, filetype="pdf") as document:
             if document.needs_pass:
                 raise HTTPException(422, "This PDF is password-protected. Upload an unlocked copy.")
             if len(document) > 40:

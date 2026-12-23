@@ -4,7 +4,7 @@ import sys
 import os
 from pathlib import Path
 
-import fitz
+import pymupdf
 from PIL import Image
 from PIL import ImageDraw
 
@@ -21,7 +21,7 @@ SAVE_PREVIEWS = os.getenv("AUTOGRADER_SAVE_CROP_DEBUG") == "1"
 
 
 def pdf_size(pdf_bytes: bytes) -> tuple[float, float]:
-    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     try:
         page = doc[0]
         return round(page.rect.width, 1), round(page.rect.height, 1)
@@ -30,7 +30,7 @@ def pdf_size(pdf_bytes: bytes) -> tuple[float, float]:
 
 
 def save_pdf_preview(pdf_bytes: bytes, output_path: Path) -> None:
-    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     try:
         pix = doc[0].get_pixmap(dpi=100)
         output_path.parent.mkdir(parents=True, exist_ok=True)

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-import fitz
+import pymupdf
 
 CURRENT_DIR = Path(__file__).resolve().parent
 BACKEND_DIR = CURRENT_DIR.parent
@@ -39,7 +39,7 @@ from AutoGrader.public_api import AutoGraderScoreItem
 
 
 def _pdf_bytes(text: str) -> bytes:
-    doc = fitz.open()
+    doc = pymupdf.open()
     try:
         page = doc.new_page()
         page.insert_text((72, 72), text)

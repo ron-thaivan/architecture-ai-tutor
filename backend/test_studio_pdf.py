@@ -1,9 +1,9 @@
-import fitz
+import pymupdf
 from test_studio_routes import client  # noqa: F401
 
 
 def pdf(text="Design a courtyard pavilion.", pages=1):
-    with fitz.open() as doc:
+    with pymupdf.open() as doc:
         for _ in range(pages):
             page = doc.new_page()
             if text:
@@ -24,7 +24,7 @@ def test_unreadable_and_oversized_files(client):
 
 
 def test_warns_about_missing_page_text(client):
-    with fitz.open(stream=pdf(), filetype="pdf") as doc:
+    with pymupdf.open(stream=pdf(), filetype="pdf") as doc:
         doc.new_page()
         response = client.post("/api/studio/import-pdf", content=doc.tobytes())
     assert response.status_code == 200

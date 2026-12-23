@@ -1,7 +1,7 @@
 """Generate fixed test PDF files for AutoGrader testing."""
 
 from pathlib import Path
-import fitz  # PyMuPDF
+import pymupdf
 
 
 def create_test_pdfs():
@@ -10,7 +10,7 @@ def create_test_pdfs():
     test_dir.mkdir(exist_ok=True)
     
     # Student paper 1
-    doc = fitz.open()
+    doc = pymupdf.open()
     page = doc.new_page()
     page.insert_text((50, 50), "Student Answer Sheet 1")
     page.insert_text((50, 100), "Subject: Mathematics")
@@ -23,7 +23,7 @@ def create_test_pdfs():
     print(f"Created: {student_pdf_1}")
     
     # Student paper 2
-    doc = fitz.open()
+    doc = pymupdf.open()
     page = doc.new_page()
     page.insert_text((50, 50), "Student Answer Sheet 2")
     page.insert_text((50, 100), "Subject: Physics")
@@ -36,7 +36,7 @@ def create_test_pdfs():
     print(f"Created: {student_pdf_2}")
     
     # Answer key
-    doc = fitz.open()
+    doc = pymupdf.open()
     page = doc.new_page()
     page.insert_text((50, 50), "Official Answer Key")
     page.insert_text((50, 100), "Problem 1 (Math): x = 2 [Full marks]")

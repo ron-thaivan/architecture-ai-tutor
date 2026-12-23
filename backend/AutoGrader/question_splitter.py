@@ -12,7 +12,7 @@ import json
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
-import fitz  # PyMuPDF
+import pymupdf
 from PIL import Image
 
 from deps import create_chat_completion
@@ -440,7 +440,7 @@ class QuestionSplitter:
         from PIL import Image
         import io
         
-        doc = fitz.open()
+        doc = pymupdf.open()
         
         for img_bytes in image_list:
             try:
@@ -454,7 +454,7 @@ class QuestionSplitter:
                 if pil_img.mode != "RGB":
                     pil_img = pil_img.convert("RGB")
                 
-                insert_rect = fitz.Rect(0, 0, pil_img.width, pil_img.height)
+                insert_rect = pymupdf.Rect(0, 0, pil_img.width, pil_img.height)
                 page.insert_image(insert_rect, stream=img_bytes)
             except Exception as e:
                 print(f"[QuestionSplitter] Failed to insert image: {e}")
@@ -467,7 +467,7 @@ class QuestionSplitter:
     @staticmethod
     def pdf_first_page_height(pdf_bytes: bytes) -> float:
         """Return the height of the first PDF page."""
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
         try:
             return float(doc[0].rect.height)
         finally:
@@ -494,7 +494,7 @@ class DocumentSplitter:
         Returns:
             List of PDF bytes, one per question
         """
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
         all_question_pdfs: List[bytes] = []
         
         for page_num in range(1, len(doc) + 1):
@@ -540,7 +540,7 @@ class DocumentSplitter:
         detection_method: str = "llm",
     ) -> List[Tuple[str, bytes]]:
         """Split a PDF and return labeled question crops."""
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
         all_parts: List[Tuple[str, bytes]] = []
 
         for page_num in range(1, len(doc) + 1):
@@ -590,8 +590,8 @@ class DocumentSplitter:
                 detection_method=detection_method,
             )
         else:
-            q_doc = fitz.open(stream=question_pdf_bytes, filetype="pdf")
-            a_doc = fitz.open(stream=answer_pdf_bytes, filetype="pdf")
+            q_doc = pymupdf.open(stream=question_pdf_bytes, filetype="pdf")
+            a_doc = pymupdf.open(stream=answer_pdf_bytes, filetype="pdf")
             try:
                 q_page = q_doc[0]
                 a_page = a_doc[0]

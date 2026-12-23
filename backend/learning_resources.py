@@ -11,7 +11,7 @@ from typing import Any, Dict, Iterator, List, Optional
 
 import user_textbook_store as uts
 
-import fitz  # PyMuPDF
+import pymupdf
 
 from deps import create_chat_completion
 from pdf_lock import one_pdf_at_a_time
@@ -360,7 +360,7 @@ def render_pdf_page_range_to_base64(
     """将 PDF 指定页码范围（1-based，含首尾）逐页渲染为 PNG，返回 base64 字符串列表。"""
     out: List[str] = []
     try:
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
         start = max(1, min(start_page_1based, len(doc)))
         end = max(start, min(end_page_1based, len(doc)))
         for i in range(start - 1, end):
@@ -380,7 +380,7 @@ def render_user_pdf_first_pages_to_base64(
 ) -> List[str]:
     """用户上传的 PDF：将前 max_pages 页渲染为 PNG base64，供多模态对话使用。"""
     out: List[str] = []
-    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     try:
         n = min(len(doc), max(1, int(max_pages)))
         for i in range(n):
@@ -396,7 +396,7 @@ def render_user_pdf_first_pages_to_base64(
 @one_pdf_at_a_time
 def extract_pdf_pages_text(pdf_bytes: bytes, start_page: int, end_page: int, max_chars: int = 15000) -> str:
     """提取 PDF 指定页码范围（1-based）的整页文本。"""
-    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     text = ""
     for i in range(start_page - 1, min(end_page, len(doc))):
         page = doc[i]
@@ -409,11 +409,11 @@ def extract_pdf_pages_text(pdf_bytes: bytes, start_page: int, end_page: int, max
 
 @one_pdf_at_a_time
 def extract_all_pdf_text(pdf_bytes: bytes) -> str:
-    with fitz.open(stream=pdf_bytes, filetype="pdf") as doc:
+    with pymupdf.open(stream=pdf_bytes, filetype="pdf") as doc:
         return "\n".join(page.get_text() for page in doc)
 
 
 @one_pdf_at_a_time
 def pdf_page_count(pdf_bytes: bytes) -> int:
-    with fitz.open(stream=pdf_bytes, filetype="pdf") as doc:
+    with pymupdf.open(stream=pdf_bytes, filetype="pdf") as doc:
         return len(doc)
