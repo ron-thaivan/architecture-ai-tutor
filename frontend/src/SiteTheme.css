@@ -825,8 +825,9 @@
 }
 
 /* ---------- Page states: loading, unknown address, failed page ---------- */
-#root .app-container.design-theme .content .page-state { max-width: 60ch; padding-top: clamp(24px, 8vh, 96px); }
-#root .app-container.design-theme .content .page-state h1 { margin: 0 0 20px; }
+#root .app-container.design-theme .content .page-state { padding-top: clamp(24px, 8vh, 96px); }
+#root .app-container.design-theme .content .page-state h1 { max-width: none; margin: 0 0 20px; text-wrap: balance; }
+#root .app-container.design-theme .content .page-state > p { max-width: 60ch; }
 #root .app-container.design-theme .content .page-state--loading { color: var(--site-muted); animation: page-loading-in 200ms 300ms both; }
 #root .app-container.design-theme .content .page-state-actions { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 28px; }
 #root .app-container.design-theme .content .page-state button {

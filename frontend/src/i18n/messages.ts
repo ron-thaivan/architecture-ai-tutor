@@ -15,26 +15,22 @@ const EN = {
   "profile.signIn": "Sign in",
   "profile.notSignedIn": "You are not signed in. Sign in to save chat history and sync learning progress.",
   "profile.textbooks": "Textbooks and outlines",
-  "profile.textbooksDesc":
-    "When you pick a textbook, the learning progress bar and all outline / PDF references in Chat with a Tutor switch to that book. After you upload a PDF, the server checks that it is a real textbook or course book, then builds an outline JSON in the same shape as FCOS (nested objects and page numbers). Other PDF types are not accepted here—use Auto Grader for those.",
+  "profile.textbooksDesc": "Upload a textbook or course book as a PDF, then choose it here. Chat with a Tutor and your learning progress switch to that book.",
   "profile.signInToUpload": "Sign in to upload your own PDF and save it to your account.",
   "profile.currentTextbook": "Current textbook",
   "profile.deleteUpload": "Delete this uploaded textbook",
   "profile.deleting": "Deleting…",
   "profile.deleteHint": "Removes the PDF and outline from your account and clears learning progress for this book.",
-  "profile.syncCatalog": "Sync textbook list with server",
+  "profile.syncCatalog": "Refresh textbook list",
   "profile.syncing": "Syncing…",
-  "profile.syncHint":
-    "Replaces this browser's list with what your account has on the server. If this fails (offline / 401), the red message above explains it. Chat with a Tutor uses the same data.",
+  "profile.syncHint": "Shows the textbooks saved in your account.",
   "profile.clearLocalUploads": "Clear uploaded books from this browser only",
-  "profile.clearLocalHint":
-    "Removes all user-uploaded entries from local storage (not the server). Use when the list is stuck or shows duplicates; then use Sync to pull real books back from the server.",
+  "profile.clearLocalHint": "Use this if the list is stuck or shows a book twice, then refresh the list. The books stay in your account.",
   "profile.uploadLabel": "Upload new textbook (PDF)",
   "profile.chooseFile": "Choose file",
   "profile.noFileChosen": "No file chosen",
   "profile.buildingOutline": "Building outline…",
-  "profile.clearLocalConfirm":
-    "Remove every uploaded book from this browser only? This does not delete files on the server. FCOS stays available.",
+  "profile.clearLocalConfirm": "Remove every uploaded book from this browser only? The books stay in your account.",
   "profile.deleteConfirm":
     'Permanently delete "{label}"? The PDF, outline, and learning progress for this book will be removed. This cannot be undone.',
   "profile.errSignInUpload": "Sign in to upload a PDF textbook.",
@@ -396,26 +392,22 @@ const ZH: Record<MessageKey, string> = {
   "profile.signIn": "登录",
   "profile.notSignedIn": "您尚未登录。登录后可保存聊天记录并同步学习进度。",
   "profile.textbooks": "教材与大纲",
-  "profile.textbooksDesc":
-    "选择教材后，学习进度条以及学习模式中的大纲与 PDF 引用都会切换到该书。上传 PDF 后，服务器会校验是否为真实教材或课程用书，并生成与 FCOS 相同结构的大纲 JSON（嵌套对象与页码）。其他类型 PDF 请使用自动批改功能。",
+  "profile.textbooksDesc": "上传 PDF 格式的教材或课程用书，然后在此选择。导师聊天和学习进度会切换到该书。",
   "profile.signInToUpload": "登录后可上传 PDF 并保存到您的账号。",
   "profile.currentTextbook": "当前教材",
   "profile.deleteUpload": "删除此上传教材",
   "profile.deleting": "删除中…",
   "profile.deleteHint": "将从您的账号移除 PDF 与大纲，并清除该书的学习进度。",
-  "profile.syncCatalog": "与服务器同步教材列表",
+  "profile.syncCatalog": "刷新教材列表",
   "profile.syncing": "同步中…",
-  "profile.syncHint":
-    "用服务器上的账号教材列表替换本浏览器中的列表。若失败（离线 / 401），上方红色消息会说明原因。学习模式使用相同数据。",
+  "profile.syncHint": "显示保存在您账号中的教材。",
   "profile.clearLocalUploads": "仅清除本浏览器中的上传教材",
-  "profile.clearLocalHint":
-    "从本地存储移除所有用户上传条目（不影响服务器）。列表卡住或重复时可使用，然后用同步从服务器拉回真实列表。",
+  "profile.clearLocalHint": "如果列表卡住或重复显示，请使用此功能，然后刷新列表。教材仍保存在您的账号中。",
   "profile.uploadLabel": "上传新教材（PDF）",
   "profile.chooseFile": "选择文件",
   "profile.noFileChosen": "未选择文件",
   "profile.buildingOutline": "正在生成大纲…",
-  "profile.clearLocalConfirm":
-    "仅从本浏览器移除所有上传教材？不会删除服务器上的文件，FCOS 仍可用。",
+  "profile.clearLocalConfirm": "仅从本浏览器移除所有上传教材？教材仍保存在您的账号中。",
   "profile.deleteConfirm": "永久删除「{label}」？PDF、大纲及该书学习进度将被移除，且无法撤销。",
   "profile.errSignInUpload": "请登录后再上传 PDF 教材。",
   "profile.errPdfOnly": "请选择 PDF 文件。",
@@ -766,27 +758,23 @@ const ES: Record<MessageKey, string> = {
   "profile.notSignedIn":
     "No has iniciado sesión. Inicia sesión para guardar el historial y sincronizar el progreso.",
   "profile.textbooks": "Libros y esquemas",
-  "profile.textbooksDesc":
-    "Al elegir un libro, la barra de progreso y las referencias de esquema/PDF en Modo de aprendizaje cambian a ese libro. Tras subir un PDF, el servidor verifica que sea un libro de texto real y genera un esquema JSON con la misma forma que FCOS. Otros PDF no se aceptan aquí — usa el Corrector automático.",
+  "profile.textbooksDesc": "Sube un libro de texto o de curso en PDF y elígelo aquí. El chat con el tutor y tu progreso cambian a ese libro.",
   "profile.signInToUpload": "Inicia sesión para subir tu PDF y guardarlo en tu cuenta.",
   "profile.currentTextbook": "Libro actual",
   "profile.deleteUpload": "Eliminar este libro subido",
   "profile.deleting": "Eliminando…",
   "profile.deleteHint":
     "Elimina el PDF y el esquema de tu cuenta y borra el progreso de aprendizaje de este libro.",
-  "profile.syncCatalog": "Sincronizar lista de libros con el servidor",
+  "profile.syncCatalog": "Actualizar lista de libros",
   "profile.syncing": "Sincronizando…",
-  "profile.syncHint":
-    "Reemplaza la lista de este navegador con la de tu cuenta en el servidor. Si falla (sin conexión / 401), el mensaje rojo lo explica. Modo de aprendizaje usa los mismos datos.",
+  "profile.syncHint": "Muestra los libros guardados en tu cuenta.",
   "profile.clearLocalUploads": "Borrar libros subidos solo en este navegador",
-  "profile.clearLocalHint":
-    "Quita todas las entradas subidas del almacenamiento local (no del servidor). Úsalo si la lista está atascada o duplicada; luego sincroniza.",
+  "profile.clearLocalHint": "Úsalo si la lista está atascada o repite un libro y luego actualízala. Los libros siguen en tu cuenta.",
   "profile.uploadLabel": "Subir nuevo libro (PDF)",
   "profile.chooseFile": "Elegir archivo",
   "profile.noFileChosen": "Ningún archivo",
   "profile.buildingOutline": "Generando esquema…",
-  "profile.clearLocalConfirm":
-    "¿Quitar todos los libros subidos solo de este navegador? No borra archivos del servidor. FCOS sigue disponible.",
+  "profile.clearLocalConfirm": "¿Quitar todos los libros subidos solo de este navegador? Los libros siguen en tu cuenta.",
   "profile.deleteConfirm":
     '¿Eliminar permanentemente "{label}"? Se quitarán el PDF, el esquema y el progreso. No se puede deshacer.',
   "profile.errSignInUpload": "Inicia sesión para subir un PDF.",
@@ -1150,26 +1138,22 @@ const TE: Record<MessageKey, string> = {
   "profile.signIn": "సైన్ ఇన్",
   "profile.notSignedIn": "మీరు సైన్ ఇన్ కాలేదు. చాట్ చరిత్రను సేవ్ చేయడానికి మరియు అభ్యాస పురోగతిని సింక్ చేయడానికి సైన్ ఇన్ చేయండి.",
   "profile.textbooks": "పాఠ్యపుస్తకాలు మరియు అవుట్‌లైన్‌లు",
-  "profile.textbooksDesc":
-    "మీరు పాఠ్యపుస్తకం ఎంచుకుంటే, అభ్యాస పురోగతి బార్ మరియు Chat with a Tutorలోని అన్ని అవుట్‌లైన్ / PDF సూచనలు ఆ పుస్తకానికి మారతాయి. PDF అప్‌లోడ్ చేసిన తర్వాత, సర్వర్ అది నిజమైన పాఠ్యపుస్తకం లేదా కోర్సు పుస్తకమా అని తనిఖీ చేసి, FCOS లాంటి అవుట్‌లైన్ JSON (నెస్టెడ్ ఆబ్జెక్ట్‌లు మరియు పేజీ నంబర్లు) నిర్మిస్తుంది. ఇతర PDF రకాలు ఇక్కడ అంగీకరించబడవు—వాటికి Auto Graderని ఉపయోగించండి.",
+  "profile.textbooksDesc": "పాఠ్యపుస్తకాన్ని లేదా కోర్సు పుస్తకాన్ని PDFగా అప్‌లోడ్ చేసి, ఇక్కడ ఎంచుకోండి. Chat with a Tutor మరియు మీ అభ్యాస పురోగతి ఆ పుస్తకానికి మారతాయి.",
   "profile.signInToUpload": "మీ స్వంత PDFని అప్‌లోడ్ చేసి ఖాతాలో సేవ్ చేయడానికి సైన్ ఇన్ చేయండి.",
   "profile.currentTextbook": "ప్రస్తుత పాఠ్యపుస్తకం",
   "profile.deleteUpload": "ఈ అప్‌లోడ్ చేసిన పాఠ్యపుస్తకాన్ని తొలగించండి",
   "profile.deleting": "తొలగిస్తోంది…",
   "profile.deleteHint": "PDF మరియు అవుట్‌లైన్‌ను మీ ఖాతా నుంచి తొలగించి, ఈ పుస్తకం అభ్యాస పురోగతిని క్లియర్ చేస్తుంది.",
-  "profile.syncCatalog": "సర్వర్‌తో పాఠ్యపుస్తకాల జాబితాను సింక్ చేయండి",
+  "profile.syncCatalog": "పాఠ్యపుస్తకాల జాబితాను రిఫ్రెష్ చేయండి",
   "profile.syncing": "సింక్ అవుతోంది…",
-  "profile.syncHint":
-    "ఈ బ్రౌజర్ జాబితాను సర్వర్‌లో మీ ఖాతాలో ఉన్నదానితో భర్తీ చేస్తుంది. ఇది విఫలమైతే (ఆఫ్‌లైన్ / 401), పైన ఎరుపు సందేశం వివరిస్తుంది. Chat with a Tutor అదే డేటాను ఉపయోగిస్తుంది.",
+  "profile.syncHint": "మీ ఖాతాలో సేవ్ అయిన పాఠ్యపుస్తకాలను చూపుతుంది.",
   "profile.clearLocalUploads": "ఈ బ్రౌజర్ నుంచి మాత్రమే అప్‌లోడ్ చేసిన పుస్తకాలను క్లియర్ చేయండి",
-  "profile.clearLocalHint":
-    "లోకల్ స్టోరేజ్ నుంచి వినియోగదారు అప్‌లోడ్ చేసిన అన్ని ఎంట్రీలను తొలగిస్తుంది (సర్వర్ కాదు). జాబితా స్టక్ అయినప్పుడు లేదా డూప్లికేట్‌లు కనిపించినప్పుడు ఉపయోగించండి; తర్వాత Syncతో సర్వర్ నుంచి నిజమైన పుస్తకాలను తీసుకురండి.",
+  "profile.clearLocalHint": "జాబితా నిలిచిపోతే లేదా ఒక పుస్తకం రెండుసార్లు కనిపిస్తే దీన్ని ఉపయోగించి, తర్వాత జాబితాను రిఫ్రెష్ చేయండి. పుస్తకాలు మీ ఖాతాలోనే ఉంటాయి.",
   "profile.uploadLabel": "కొత్త పాఠ్యపుస్తకం అప్‌లోడ్ చేయండి (PDF)",
   "profile.chooseFile": "ఫైల్ ఎంచుకోండి",
   "profile.noFileChosen": "ఫైల్ ఎంచుకోలేదు",
   "profile.buildingOutline": "అవుట్‌లైన్ తయారవుతోంది…",
-  "profile.clearLocalConfirm":
-    "ఈ బ్రౌజర్ నుంచి అప్‌లోడ్ చేసిన ప్రతి పుస్తకాన్ని తొలగించాలా? ఇది సర్వర్‌లోని ఫైళ్లను తొలగించదు. FCOS అందుబాటులోనే ఉంటుంది.",
+  "profile.clearLocalConfirm": "ఈ బ్రౌజర్ నుంచి మాత్రమే అప్‌లోడ్ చేసిన ప్రతి పుస్తకాన్ని తొలగించాలా? పుస్తకాలు మీ ఖాతాలోనే ఉంటాయి.",
   "profile.deleteConfirm":
     '"{label}"ని శాశ్వతంగా తొలగించాలా? ఈ పుస్తకం PDF, అవుట్‌లైన్ మరియు అభ్యాస పురోగతి తొలగించబడతాయి. దీన్ని రద్దు చేయలేము.',
   "profile.errSignInUpload": "PDF పాఠ్యపుస్తకం అప్‌లోడ్ చేయడానికి సైన్ ఇన్ చేయండి.",
