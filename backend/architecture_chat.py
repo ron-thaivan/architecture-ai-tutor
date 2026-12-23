@@ -5,8 +5,10 @@ import os
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
+from auth import verify_token
+from chat_history import save_turn
 from deps import create_chat_completion
 from usage_limits import UsageLimitReached
 from studio_routes import extract_assignment_pdf
@@ -31,13 +33,16 @@ class Turn(BaseModel):
 
 class LearningChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=16000)
+    student_text: str | None = Field(default=None, max_length=16000)  # What was typed, without the reply-language note.
+    session_id: str | None = Field(default=None, max_length=100)
     history: list[Turn] = Field(default_factory=list, max_length=12)
     section_hint: str | None = Field(default=None, max_length=100)
     images_b64: list[str] | None = Field(default=None, max_length=4)
     pdf_b64: str | None = Field(default=None, max_length=14000000)
 
 @router.post("/learning-chat")
-def learning_chat(body: LearningChatRequest):
+def learning_chat(body: LearningChatRequest, authorization: str | None = Header(None)):
+    student = verify_token(authorization)  # Checked first: a sign-in can expire while the tutor is answering.
     notes = [t for t in TOPICS if t["id"] == body.section_hint] or TOPICS
     content = [{"type": "text", "text": body.message}]
     if body.pdf_b64:
@@ -87,4 +92,6 @@ def learning_chat(body: LearningChatRequest):
         raise HTTPException(502, "The backend could not get a response from OpenAI. Try again in a moment.") from exc
     if not result.choices or result.choices[0].finish_reason != "stop" or not result.choices[0].message.content:
         raise HTTPException(502, "The tutor could not complete its answer. Try again.")
-    return {"reply": result.choices[0].message.content}
+    reply = result.choices[0].message.content
+    session_id = save_turn(student, body.session_id, body.student_text or body.message, reply, "architecture")
+    return {"reply": reply, "session_id": session_id} if session_id else {"reply": reply}

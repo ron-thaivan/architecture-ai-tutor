@@ -17,7 +17,6 @@ import learning_resources as lr
 import student_bar_store as sbs
 import user_textbook_store as uts
 from bson import ObjectId
-from datetime import datetime, timezone
 from AutoGrader.public_api import (
     AutoGraderBatchGradeRequest,
     AutoGraderBatchPaperRequest,
@@ -27,6 +26,7 @@ from AutoGrader.public_api import (
 )
 
 from auth import verify_token
+from chat_history import save_turn
 import database
 import grade_store
 import grades_serde as g_serde
@@ -43,6 +43,7 @@ def ask_tutor(messages: List[dict[str, Any]]) -> str:
 
 class ChatMessage(BaseModel):
     message: str
+    student_text: Optional[str] = None  # What the student typed, without the reply-language note; used for saved chats
     history: List[dict] = []  # [{sender:"user"/"ai", text:"..."}]
     images_b64: Optional[List[str]] = None  # 当前轮用户附带的图片（base64，无 data URL 前缀）
     pdf_b64: Optional[str] = None  # 单份 PDF（可带 data:application/pdf;base64, 前缀）；服务端渲染前若干页为图
@@ -259,42 +260,12 @@ def _persist_chat_messages(
     answer: str,
     result: dict[str, Any],
 ) -> None:
-    if not user_email or chat_message.silent:
+    if chat_message.silent:
         return
-    col = database.chat_sessions()
-    if col is None:
-        return
-    now = datetime.now(timezone.utc).isoformat()
-    new_msg_pair = [
-        {"sender": "user", "text": chat_message.message, "ts": now},
-        {"sender": "ai", "text": answer, "ts": now},
-    ]
-    if chat_message.session_id:
-        try:
-            col.update_one(
-                {"_id": ObjectId(chat_message.session_id), "user_email": user_email},
-                {
-                    "$push": {"messages": {"$each": new_msg_pair}},
-                    "$set": {"updated_at": now},
-                },
-            )
-        except Exception as e:
-            print(f"[DB] session update failed: {e}", flush=True)
-    else:
-        try:
-            title = chat_message.message[:80]
-            doc = col.insert_one(
-                {
-                    "user_email": user_email,
-                    "title": title,
-                    "created_at": now,
-                    "updated_at": now,
-                    "messages": new_msg_pair,
-                }
-            )
-            result["session_id"] = str(doc.inserted_id)
-        except Exception as e:
-            print(f"[DB] session create failed: {e}", flush=True)
+    question = chat_message.student_text or chat_message.message
+    session_id = save_turn(user_email, chat_message.session_id, question, answer, chat_message.textbook_id)
+    if session_id:
+        result["session_id"] = session_id
 
 
 def _chat_direct_in_section(
@@ -1229,6 +1200,7 @@ def get_session(session_id: str, authorization: Optional[str] = Header(None)):
         "title": doc.get("title", "Untitled"),
         "created_at": doc.get("created_at"),
         "updated_at": doc.get("updated_at"),
+        "textbook_id": doc.get("textbook_id"),
         "messages": doc.get("messages", []),
     }
 
