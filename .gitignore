@@ -174,3 +174,16 @@ backend/data/student_bars/
 backend/data/student_grades/
 backend/data/user_textbooks/
 backend/data/memory/
+
+# Results of running backend/evals (kept out of git; each run is large)
+backend/data/eval/runs/*
+!backend/data/eval/runs/.gitkeep
+
+# Personal Claude Code settings; shared ones are in .claude/settings.json
+.claude/settings.local.json
+
+# Crash dumps left by Git Bash on Windows
+*.stackdump
+
+# Output of frontend/scripts/build-preview.mjs
+frontend/dist-preview/
