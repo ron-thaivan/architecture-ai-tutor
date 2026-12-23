@@ -129,6 +129,8 @@ A monochrome warm palette with no accent hue; ink carries every emphasis.
 
 **The Token Flip Rule.** Taupe surfaces redefine the same `--site-*` tokens to cream-on-taupe instead of adding new colours, so every component works in both frames.
 
+**The Page Background Rule.** Students can pick one of six page backgrounds on their profile, two of them dark. `SiteTheme.css` does this by replacing `--site-*` values under `html[data-page-background]`. Never write a colour code in a component: it will not follow the choice.
+
 ## Typography
 
 **Headline Font:** Cormorant (with Georgia), self-hosted as a static weight-400 cut, roman and italic
@@ -139,7 +141,7 @@ A monochrome warm palette with no accent hue; ink carries every emphasis.
 
 ### Hierarchy
 - **Display** (Cormorant 400, clamp(48px, 8.6vw, 156px), 0.9; 16.4vw under 600px): the home headline only, copied from the Selene demo's "ELEVATED / *SPATIAL* / DESIGN". Capitals on three flush-left lines ("A SPACE / *FOR YOUR* / NEXT IDEA."), with the middle line in italic capitals. It sits close under the nav, with the hero's top padding at clamp(4px, 0.6vw, 12px).
-- **Headline** (200, clamp(44px, 5.8vw, 96px), 0.95): page titles (Your project board, Chat with a Tutor, My profile), uppercase. Drops to clamp(26px, 8.4vw, 44px) under 600px so long words never break.
+- **Headline** (200, clamp(44px, 5.8vw, 96px), 0.95): page titles (Your project board, Chat with a Tutor, My profile), uppercase. Drops to clamp(26px, 8.4vw, 44px) under 600px so long words never break. The titles beside a photograph or a narrow column (Your project board, Architecture topics) use clamp(40px, 5vw, 74px) so that they stay whole.
 - **Title** (300, clamp(30px, 3vw, 46px), 1.05): card and section headings on working pages, sentence case.
 - **Body** (400, 15.5px, 1.7): working-page text; 17–22px on the home page.
 - **Label** (500, 12px, 0.16em, uppercase): buttons, nav links and tabs.
