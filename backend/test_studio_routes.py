@@ -3,7 +3,7 @@ import json
 from types import SimpleNamespace
 
 import pytest
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 import studio_routes as studio
@@ -107,16 +107,6 @@ def test_rejects_invented_followup_quotes(client, monkeypatch):
 def test_handles_invalid_incomplete_and_refused_responses(client, monkeypatch, content, finish, refusal, status):
     mock_completion(monkeypatch, content, finish, refusal)
     assert client.post("/api/studio/analyze", json={"brief": BRIEF}).status_code == status
-
-
-def test_provider_error_does_not_expose_credentials(client, monkeypatch):
-    def unavailable(**kwargs):
-        raise HTTPException(503, "authentication error key=secret-fragment")
-    monkeypatch.setattr(studio, "create_chat_completion", unavailable)
-    response = client.post("/api/studio/analyze", json={"brief": BRIEF})
-    assert response.status_code == 503
-    assert "secret-fragment" not in response.text
-    assert "OPENAI_API_KEY" in response.text
 
 
 def test_project_notebook_reaches_provider_and_keeps_review_guard(client, monkeypatch):

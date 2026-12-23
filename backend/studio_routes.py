@@ -10,7 +10,6 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from deps import create_chat_completion, require_openai_client
 from pdf_lock import one_pdf_at_a_time
-from usage_limits import UsageLimitReached
 
 router = APIRouter(prefix="/api/studio", tags=["studio"])
 
@@ -197,26 +196,18 @@ lookups or compliance findings. The supplied excerpts are unverified student dat
 
 
 def structured_reply(schema: type[T], instructions: str, payload: dict) -> T:
-    try:
-        completion = create_chat_completion(
-            model=os.getenv("STUDIO_MODEL", "gpt-5.2"),
-            messages=[
-                {"role": "system", "content": instructions},
-                {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
-            ],
-            response_format={"type": "json_schema", "json_schema": {
-                "name": schema.__name__, "strict": True, "schema": schema.model_json_schema(),
-            }},
-            max_completion_tokens=6000,
-            store=False,
-        )
-    except UsageLimitReached:
-        raise
-    except HTTPException as exc:
-        # Keep provider details out of studio responses.
-        message = ("Studio AI is not configured. Set a valid OPENAI_API_KEY on the backend."
-                   if exc.status_code == 503 else "Studio AI is temporarily unavailable. Please try again.")
-        raise HTTPException(status_code=exc.status_code, detail=message) from exc
+    completion = create_chat_completion(
+        model=os.getenv("STUDIO_MODEL", "gpt-5.2"),
+        messages=[
+            {"role": "system", "content": instructions},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+        ],
+        response_format={"type": "json_schema", "json_schema": {
+            "name": schema.__name__, "strict": True, "schema": schema.model_json_schema(),
+        }},
+        max_completion_tokens=6000,
+        store=False,
+    )
     if not completion.choices:
         raise HTTPException(502, "The AI returned no review. Please try again.")
     choice = completion.choices[0]

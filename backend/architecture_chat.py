@@ -10,7 +10,6 @@ from pydantic import BaseModel, Field
 from auth import verify_token
 from chat_history import save_turn
 from deps import create_chat_completion
-from usage_limits import UsageLimitReached
 from studio_routes import extract_assignment_pdf
 
 router = APIRouter(prefix="/api/studio")
@@ -68,28 +67,7 @@ def learning_chat(body: LearningChatRequest, authorization: str | None = Header(
     messages = [{"role": "system", "content": INSTRUCTIONS + "\nStudio learning notes:\n" + json.dumps(notes)}]
     messages += [{"role": "user" if turn.sender == "user" else "assistant", "content": turn.text} for turn in body.history]
     messages.append({"role": "user", "content": content})
-    try:
-        result = create_chat_completion(model=os.getenv("STUDIO_MODEL", "gpt-5.2"), messages=messages, max_completion_tokens=4000, store=False)
-    except UsageLimitReached:
-        raise
-    except HTTPException as exc:
-        provider = exc.__cause__
-        status = getattr(provider, "status_code", None)
-        quota_codes = ("insufficient_quota", "billing_hard_limit_reached")
-        if getattr(provider, "code", None) in quota_codes or getattr(provider, "type", None) in quota_codes:
-            raise HTTPException(429, "OpenAI reports that this API project has reached its quota. Check the project's API credits and billing limits.") from exc
-        if status == 429:
-            delay = provider.response.headers.get("retry-after", "")
-            if delay.isascii() and delay.isdigit() and 0 < len(delay) <= 8:
-                raise HTTPException(429, f"OpenAI asks this project to wait {delay} seconds before trying again.") from exc
-            raise HTTPException(429, "OpenAI returned a usage limit. Check the API project's model limits and available credits before retrying.") from exc
-        if status in (403, 404):
-            raise HTTPException(502, "OpenAI denied access to the configured chat model. Check the API project's model access and key permissions.") from exc
-        if status == 400:
-            raise HTTPException(502, "OpenAI rejected the chat request. Check the configured model and request format.") from exc
-        if exc.status_code == 503:
-            raise HTTPException(503, "Architecture AI needs a valid backend API key.") from exc
-        raise HTTPException(502, "The backend could not get a response from OpenAI. Try again in a moment.") from exc
+    result = create_chat_completion(model=os.getenv("STUDIO_MODEL", "gpt-5.2"), messages=messages, max_completion_tokens=4000, store=False)
     if not result.choices or result.choices[0].finish_reason != "stop" or not result.choices[0].message.content:
         raise HTTPException(502, "The tutor could not complete its answer. Try again.")
     reply = result.choices[0].message.content

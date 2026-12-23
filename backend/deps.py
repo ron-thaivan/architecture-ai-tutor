@@ -1,13 +1,16 @@
 """Common dependencies: environment, OpenAI client, helpers."""
 
+import logging
 import os
 import re
 
 from fastapi import HTTPException
 from dotenv import load_dotenv
-from openai import OpenAI, AuthenticationError, OpenAIError
+from openai import APITimeoutError, AuthenticationError, OpenAI, OpenAIError
 
 from usage_limits import charge
+
+logger = logging.getLogger(__name__)
 
 # 从 main.py 同级目录加载 .env，避免从项目根启动时读不到 backend/.env
 _env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
@@ -42,13 +45,39 @@ API_KEY = _normalize_api_key(os.getenv("OPENAI_API_KEY") or os.getenv("API_KEY")
 client = OpenAI(api_key=API_KEY) if API_KEY else None
 
 
+NOT_SET_UP = "The AI tutor is not set up on this site yet. You can keep working without it."
+UNAVAILABLE = "The AI tutor is not available right now. Please try again later."
+
+
 def require_openai_client() -> OpenAI:
     if client is None:
-        raise HTTPException(
-            status_code=503,
-            detail="Missing OPENAI_API_KEY. Set it in environment or .env before using AI endpoints.",
-        )
+        logger.error("OPENAI_API_KEY is missing. Add it to backend/.env or the environment, then restart the backend.")
+        raise HTTPException(503, NOT_SET_UP)
     return client
+
+
+def ai_problem(exc: OpenAIError) -> HTTPException:
+    """What to tell a student when OpenAI fails. The technical reason is for the server log only."""
+    status = getattr(exc, "status_code", None)
+    if isinstance(exc, AuthenticationError):
+        logger.error("OpenAI did not accept OPENAI_API_KEY. Check that it is valid and not revoked.")
+        return HTTPException(503, NOT_SET_UP)
+    if {getattr(exc, "code", None), getattr(exc, "type", None)} & {"insufficient_quota", "billing_hard_limit_reached"}:
+        logger.error("The OpenAI project is out of credit. Check its credits and billing limits.")
+        return HTTPException(503, UNAVAILABLE)
+    if status == 429:
+        logger.warning("OpenAI rate limit reached.")
+        delay = exc.response.headers.get("retry-after", "")
+        known = delay.isascii() and delay.isdigit() and 0 < len(delay) <= 4
+        return HTTPException(429, "The AI tutor is busy. Please "
+                             + (f"wait {delay} seconds, then try again." if known else "try again in a minute."))
+    if status in (403, 404):
+        logger.error("OpenAI refused the request (%s). Check the project's model access and key permissions.", status)
+        return HTTPException(502, UNAVAILABLE)
+    logger.error("OpenAI request failed: %s (status %s)", exc.__class__.__name__, status)
+    if isinstance(exc, APITimeoutError):
+        return HTTPException(502, "The AI tutor took too long to answer. Please try again.")
+    return HTTPException(502, UNAVAILABLE)
 
 
 def create_chat_completion(**kwargs):
@@ -58,14 +87,5 @@ def create_chat_completion(**kwargs):
         kwargs["timeout"] = 90.0
     try:
         return api_client.chat.completions.create(**kwargs)
-    except AuthenticationError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail="OpenAI did not accept the backend's API key. Check that the key is valid and not revoked.",
-        ) from exc
     except OpenAIError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=f"OpenAI request failed: {exc.__class__.__name__}",
-        ) from exc
-
+        raise ai_problem(exc) from exc

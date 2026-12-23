@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 import pytest
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import architecture_chat as chat
 
@@ -32,14 +32,6 @@ def test_invalid_inputs_never_call_provider(monkeypatch, extra):
     monkeypatch.setattr(chat, "create_chat_completion", fail)
     response = client.post("/api/studio/learning-chat", json={"message": "Help me", **extra})
     assert response.status_code == 422
-
-def test_key_error_is_safe(monkeypatch):
-    def fail(**kwargs):
-        raise HTTPException(503, "secret key fragment")
-    monkeypatch.setattr(chat, "create_chat_completion", fail)
-    response = client.post("/api/studio/learning-chat", json={"message": "Explain circulation"})
-    assert response.status_code == 503
-    assert "secret" not in response.text
 
 def test_topics_match_existing_lessons():
     from pathlib import Path
