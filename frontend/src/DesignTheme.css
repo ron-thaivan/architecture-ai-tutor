@@ -173,23 +173,6 @@
 .app-container.design-theme :is(.my-learning-bar-title, .my-learning-bar-book-link, .focs-node__label) { color: #506065; }
 
 /* Authentication and tour are part of the same design, including from Home. */
-.app-container.design-theme .signin-overlay { background: #111516a6; backdrop-filter: blur(8px); }
-.app-container.design-theme .signin-modal { background: #f8fafb; border-radius: 20px; box-shadow: 0 30px 100px #10131466; }
-.app-container.design-theme .signin-brand { background: linear-gradient(155deg, #171c1e, #3f4c51); }
-.app-container.design-theme :is(.signin-brand-icon, .signin-provider-icon--anon) { background: #465459; color: #c7d8dd; border-color: #6e848c; }
-.app-container.design-theme .signin-brand-title { font-family: inherit; font-weight: 550; color: #f8fafb; }
-.app-container.design-theme .signin-brand-tagline { color: #bbc6c9; }
-.app-container.design-theme .signin-title { font-family: inherit; font-weight: 550; letter-spacing: -.03em; color: #171c1e; }
-.app-container.design-theme :is(.signin-subtitle, .signin-close, .signin-divider span) { color: #5d7076; }
-.app-container.design-theme :is(.signin-provider-btn, .signin-input) { background: #f8fafb; border-color: #c3cccf; color: #262e30; }
-.app-container.design-theme .signin-provider-btn:hover:not(:disabled) { background: #d8e4e8; border-color: #879aa1; }
-.app-container.design-theme .signin-submit-btn { background: #62767d; border-radius: 999px; }
-.app-container.design-theme :is(.signin-toggle-link, .signin-back-link) { color: #506065; }
-.app-container.design-theme .onboarding-card { background: #f8fafb; color: #262e30; border-color: #acb9be; }
-.app-container.design-theme .onboarding-tooltip { background: #f8fafb; color: #262e30; border-color: #acb9be; }
-.app-container.design-theme :is(.onboarding-title, .onboarding-body) { color: #262e30; }
-.app-container.design-theme .onboarding-next { background: #62767d; color: white; }
-.app-container.design-theme .onboarding-skip { color: #516166; }
 
 /* Small architectural studies carry the home collage into working screens.
    The artwork sits in reserved header space and never receives pointer input. */

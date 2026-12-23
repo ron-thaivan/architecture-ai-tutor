@@ -38,7 +38,7 @@ const steps = [
 
 export default function Home() {
   const { user, loading, setShowSignIn } = useAuth();
-  return <main className="hm">
+  return <div className="hm">
     <header className="hm-nav" data-hm-nav>
       <Link to="/" className="hm-brand">AI Tutor</Link>
       <nav className="hm-nav-links" aria-label="Home navigation">
@@ -114,5 +114,5 @@ export default function Home() {
           : <button type="button" className="hm-link" onClick={() => setShowSignIn(true)}>Create an account</button>}
       </div>
     </footer>
-  </main>;
+  </div>;
 }

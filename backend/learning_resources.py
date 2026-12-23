@@ -4,23 +4,17 @@ import base64
 import json
 import os
 import re
-import tempfile
 import threading
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, Iterator, List, Optional
 
 import user_textbook_store as uts
 
-import fitz  # PyMuPDF
-from PIL import Image
+import pymupdf
 
-try:
-    import pytesseract
-except ImportError:
-    pytesseract = None
-
-from deps import create_chat_completion, clamp_int_0_100
+from deps import create_chat_completion
+from pdf_lock import one_pdf_at_a_time
 
 # PDF 前 15 页无内容，教材第 "1" 页对应 PDF 第 16 页
 PDF_PAGE_OFFSET = 15
@@ -29,7 +23,6 @@ DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 FOCS_JSON_PATH = os.path.join(DATA_DIR, "FOCS.json")
 FOCS_PDF_PATH = os.path.join(DATA_DIR, "FOCS.pdf")  # 或 data 下首个 .pdf
 
-_topic_list: List[Dict[str, Any]] = []  # [{name, start, end}, ...]
 _focs_pdf_bytes: Optional[bytes] = None
 _focs_json_disk_cache: Optional[Dict[str, Any]] = None
 
@@ -42,6 +35,7 @@ class ActiveTextbook:
     raw: Dict[str, Any]
     pdf_bytes: Optional[bytes]
     pdf_page_offset: int
+    topics: List[Dict[str, Any]] = field(default_factory=list)  # [{name, start, end}, ...], filled when first needed
 
 
 def _load_focs_json_from_disk() -> Dict[str, Any]:
@@ -77,24 +71,13 @@ def get_effective_pdf_bytes() -> Optional[bytes]:
     return load_focs_pdf()
 
 
-def effective_memory_book_id() -> str:
-    ctx = getattr(_tls, "book", None)
-    if ctx is not None:
-        return ctx.book_id
-    return "focs"
-
-
 def set_request_book(ctx: ActiveTextbook) -> None:
-    global _topic_list
     _tls.book = ctx
-    _topic_list = []
 
 
 def clear_request_book() -> None:
-    global _topic_list
     if hasattr(_tls, "book"):
         delattr(_tls, "book")
-    _topic_list = []
 
 
 @contextmanager
@@ -140,77 +123,6 @@ def resolve_textbook_for_request(book_id: Optional[str], user_email: Optional[st
 def load_outline_dict(book_id: Optional[str], user_email: Optional[str]) -> Dict[str, Any]:
     """不修改 TLS；用于 student_bar 等在请求外解析目录。"""
     return resolve_textbook_for_request(book_id or "focs", user_email).raw
-
-
-# 全局缓存：当前教材的段落
-TEXTBOOK_PARAGRAPHS: List[Dict[str, Any]] = []
-
-
-def _sanitize_memory_segment(s: str) -> str:
-    """单段路径：仅 [A-Za-z0-9_-]，供 memory address 使用。"""
-    if not s or not isinstance(s, str):
-        return "unknown"
-    s = s.strip()
-    s = re.sub(r"[^A-Za-z0-9_\-]", "_", s)
-    s = re.sub(r"_+", "_", s).strip("_")
-    return s or "unknown"
-
-
-def get_chapter_heading_key(chapter_num: str) -> Optional[str]:
-    """
-    在 FOCS.json 顶层查找章节标题键，如 chapter_num='5' -> '5 Induction: Proving \"FOR ALL ...\" '。
-    仅匹配顶层章（首词等于章节号）。
-    """
-    if not chapter_num:
-        return None
-    raw = get_effective_raw()
-    if not raw:
-        return None
-    num = str(chapter_num).strip()
-    for k, v in raw.items():
-        if k == "_range" or not isinstance(v, dict):
-            continue
-        first = k.split()[0] if k.split() else ""
-        if first == num:
-            return k
-    return None
-
-
-def topic_name_to_memory_address(topic_name: str) -> str:
-    """
-    将 FOCS.json 的 topic 名称转为 memory 地址（允许用 / 分层）。
-
-    - 小节（首词形如 5.1、5.1.1）：存到「章」目录下，例如
-      5_Induction_.../5_1_Ordinary_Induction，这样同一章下 5.1、5.2 共用父目录。
-    - 章级（首词为纯数字，如整章 topic）：单层目录，例如 5_Induction_...。
-    - 其它：整段 sanitize 成单段（兼容旧行为）。
-    """
-    if not topic_name or not isinstance(topic_name, str):
-        return "unknown"
-    s = topic_name.strip()
-    parts = s.split()
-    if not parts:
-        return "unknown"
-    token = parts[0]
-
-    # 小节：5.1 / 5.1.1 → 父目录为 FOCS 顶层章标题，子目录为本节
-    if re.match(r"^\d+\.\d+(?:\.\d+)*$", token):
-        chapter_num = token.split(".")[0]
-        ch_key = get_chapter_heading_key(chapter_num)
-        if ch_key:
-            parent = _sanitize_memory_segment(ch_key)
-            child = _sanitize_memory_segment(s)
-            return f"{parent}/{child}"
-        return _sanitize_memory_segment(s)
-
-    # 章级：首词仅为章节号 → 单层（对应整章记忆）
-    if re.match(r"^\d+$", token):
-        ch_key = get_chapter_heading_key(token)
-        if ch_key:
-            return _sanitize_memory_segment(ch_key)
-        return _sanitize_memory_segment(s)
-
-    return _sanitize_memory_segment(s)
 
 
 def get_focs_chapter_tree(chapter_filter: Optional[str] = None) -> str:
@@ -360,9 +272,9 @@ def extract_section_from_message(message: str) -> Optional[str]:
 
 def load_focs_topic_list() -> List[Dict[str, Any]]:
     """从当前教材目录解析出所有有页码的 topic。"""
-    global _topic_list
-    if _topic_list:
-        return _topic_list
+    book = getattr(_tls, "book", None)
+    if book is not None and book.topics:
+        return book.topics
     raw = get_effective_raw()
     if not raw:
         return []
@@ -384,8 +296,10 @@ def load_focs_topic_list() -> List[Dict[str, Any]]:
                 items.extend(extract_topics(v))
         return items
 
-    _topic_list = extract_topics(raw)
-    return _topic_list
+    topics = extract_topics(raw)
+    if book is not None:
+        book.topics = topics
+    return topics
 
 
 def load_focs_pdf() -> Optional[bytes]:
@@ -439,27 +353,14 @@ def match_topic_with_llm(question: str) -> Optional[Dict[str, Any]]:
     return None
 
 
-def render_pdf_page_to_base64(pdf_bytes: bytes, page_num_1based: int, dpi: int = 120) -> Optional[str]:
-    """将 PDF 指定页（1-based）渲染为 PNG，返回 base64 字符串。用于在对话中展示「携带重要公式」的参考页。"""
-    try:
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-        if page_num_1based < 1 or page_num_1based > len(doc):
-            return None
-        page = doc[page_num_1based - 1]
-        pix = page.get_pixmap(dpi=dpi)
-        img_bytes = pix.tobytes("png")
-        return base64.b64encode(img_bytes).decode("utf-8")
-    except Exception:
-        return None
-
-
+@one_pdf_at_a_time
 def render_pdf_page_range_to_base64(
     pdf_bytes: bytes, start_page_1based: int, end_page_1based: int, dpi: int = 120
 ) -> List[str]:
     """将 PDF 指定页码范围（1-based，含首尾）逐页渲染为 PNG，返回 base64 字符串列表。"""
     out: List[str] = []
     try:
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
         start = max(1, min(start_page_1based, len(doc)))
         end = max(start, min(end_page_1based, len(doc)))
         for i in range(start - 1, end):
@@ -473,12 +374,13 @@ def render_pdf_page_range_to_base64(
     return out
 
 
+@one_pdf_at_a_time
 def render_user_pdf_first_pages_to_base64(
     pdf_bytes: bytes, *, max_pages: int = 8, dpi: int = 120
 ) -> List[str]:
     """用户上传的 PDF：将前 max_pages 页渲染为 PNG base64，供多模态对话使用。"""
     out: List[str] = []
-    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     try:
         n = min(len(doc), max(1, int(max_pages)))
         for i in range(n):
@@ -491,164 +393,10 @@ def render_user_pdf_first_pages_to_base64(
     return out
 
 
-def _fallback_indices_formula_only(
-    blocks: List[Dict[str, Any]], max_n: int = 3
-) -> List[int]:
-    """仅按硬公式/框内关键词选块；排除 Pop Quiz、quiz、riddle。"""
-    if not blocks:
-        return []
-    exclude_keywords = ["pop quiz", "quiz 5.", "riddle"]  # 不选测验/谜语
-    formula_keywords = [
-        "proof template", "proof.", "definition", "theorem", "proposition",
-        "lemma", "1.", "2.", "3.", "4.", "5.", "→", "⇒", "="
-    ]
-    scored: List[tuple] = []
-    for i, b in enumerate(blocks):
-        t = (b.get("text") or "").lower()
-        if any(ex in t for ex in exclude_keywords):
-            continue
-        score = 0
-        for kw in formula_keywords:
-            if kw in t:
-                score += 1
-                break
-        if score > 0:
-            scored.append((i, score))
-    scored.sort(key=lambda x: -x[1])
-    return [idx for idx, _ in scored[:max_n]]
-
-
-def get_three_relevant_snippet_images(
-    pdf_bytes: bytes,
-    page_num_1based: int,
-    question: str,
-    dpi: int = 120,
-    padding_pt: float = 14.0,
-) -> Optional[List[str]]:
-
-    try:
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-        if page_num_1based < 1 or page_num_1based > len(doc):
-            return None
-        page = doc[page_num_1based - 1]
-        page_rect = page.rect
-
-        raw_blocks = page.get_text("blocks", sort=True)
-        # 按段落合并：垂直间距小于阈值的块视为同一段，合并 bbox 与文本，避免切块过小
-        PARAGRAPH_GAP_PT = 14.0
-        MERGED_TEXT_CAP = 1200
-        segments: List[Dict[str, Any]] = []
-        for b in raw_blocks:
-            x0, y0, x1, y1 = b[0], b[1], b[2], b[3]
-            text = (b[4] or "").strip()
-            if len(text) < 3:
-                continue
-            if not segments:
-                segments.append({"bbox": (x0, y0, x1, y1), "text": text})
-                continue
-            last = segments[-1]
-            lx0, ly0, lx1, ly1 = last["bbox"]
-            if y0 - ly1 <= PARAGRAPH_GAP_PT:
-                # 同一段：合并 bbox，拼接文本
-                last["bbox"] = (min(lx0, x0), min(ly0, y0), max(lx1, x1), max(ly1, y1))
-                last["text"] = (last["text"] + "\n" + text).strip()
-            else:
-                segments.append({"bbox": (x0, y0, x1, y1), "text": text})
-        blocks = [
-            {"bbox": s["bbox"], "text": (s["text"][:MERGED_TEXT_CAP])}
-            for s in segments
-        ]
-
-        if not blocks:
-            return None
-
-        snippet_list = "\n\n".join(
-            f"[{i}] {blocks[i]['text']}" for i in range(len(blocks))
-        )
-        prompt = (
-            "Select textbook blocks that are formula or definition content ONLY: "
-            "theorem/definition/proposition/lemma statements, proof templates or proof steps, math equations, key formulas.\n"
-            "Do NOT select: page or section headers, topic titles, long prose with no formulas, or quiz/riddle.\n\n"
-            f"Student question: {question}\n\n"
-            "Numbered blocks below. Return 0 to 3 indices (0-based) of blocks that match. Reply with ONLY a JSON array, e.g. [0, 2] or [1] or [].\n\n"
-            f"{snippet_list}\n\n"
-            "Reply with ONLY a JSON array, e.g. [0, 2] or [1] or []."
-        )
-        resp = create_chat_completion(
-            model="gpt-5.2",
-            messages=[
-                {
-                    "role": "system",
-                    "content": (
-                        "Choose blocks that are formula or definition content (theorems, definitions, proof steps, equations). "
-                        "Do not choose page/section headers, topic titles, or prose without formulas."
-                    ),
-                },
-                {"role": "user", "content": prompt},
-            ],
-            temperature=0.0,
-        )
-        raw_out = (resp.choices[0].message.content or "").strip()
-        raw_out = raw_out.replace("`", "").strip()
-        if raw_out.lower().startswith("json"):
-            raw_out = raw_out[4:].strip()
-        indices: List[int] = []
-        try:
-            parsed = json.loads(raw_out)
-            if isinstance(parsed, list):
-                for i in parsed:
-                    try:
-                        idx = int(i)
-                        if 0 <= idx < len(blocks):
-                            indices.append(idx)
-                    except (ValueError, TypeError):
-                        pass
-                indices = list(dict.fromkeys(indices))[:3]
-        except Exception:
-            pass
-
-        # 剔除 Pop Quiz / quiz / riddle 类块，只留公式和定义
-        exclude_keywords = ["pop quiz", "quiz 5.", "riddle"]
-        indices = [
-            idx for idx in indices
-            if idx < len(blocks) and not any(
-                ex in (blocks[idx].get("text") or "").lower() for ex in exclude_keywords
-            )
-        ][:3]
-
-        if not indices:
-            indices = _fallback_indices_formula_only(blocks, max_n=3)
-
-        out_b64: List[str] = []
-        for idx in indices:
-            if idx >= len(blocks):
-                continue
-            x0, y0, x1, y1 = blocks[idx]["bbox"]
-            w = max(x1 - x0, 1)
-            h = max(y1 - y0, 1)
-            # 固定边距 + 按块大小比例外扩，避免裁断整块（框线、标题等）
-            pad_x = max(padding_pt, w * 0.15)
-            pad_y = max(padding_pt, h * 0.12)
-            r = fitz.Rect(
-                max(0, x0 - pad_x),
-                max(0, y0 - pad_y),
-                min(page_rect.width, x1 + pad_x),
-                min(page_rect.height, y1 + pad_y),
-            )
-            pix = page.get_pixmap(dpi=dpi, clip=r)
-            img_bytes = pix.tobytes("png")
-            out_b64.append(base64.b64encode(img_bytes).decode("utf-8"))
-
-        doc.close()
-        return out_b64  # 0～3 个，不足 3 不补齐；空列表表示本页无公式/定义可展示
-    except Exception as e:
-        print(f"[Learning] get_three_relevant_snippet_images failed: {e}")
-        return None
-
-
+@one_pdf_at_a_time
 def extract_pdf_pages_text(pdf_bytes: bytes, start_page: int, end_page: int, max_chars: int = 15000) -> str:
     """提取 PDF 指定页码范围（1-based）的整页文本。"""
-    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     text = ""
     for i in range(start_page - 1, min(end_page, len(doc))):
         page = doc[i]
@@ -659,76 +407,13 @@ def extract_pdf_pages_text(pdf_bytes: bytes, start_page: int, end_page: int, max
     return text.strip()
 
 
-# ================================
-# PDF SAFE TEXT EXTRACTION (OCR fallback)
-# ================================
-def extract_pdf_text_safe(file_bytes: bytes, max_chars: int = 500000) -> str:
-    text = ""
-
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
-        tmp.write(file_bytes)
-        tmp_path = tmp.name
-
-    try:
-        doc = fitz.open(tmp_path)
-    except Exception:
-        return ""
-
-    for page in doc:
-        try:
-            page_text = page.get_text()
-        except Exception:
-            page_text = ""
-
-        # fallback OCR (only if pytesseract is installed)
-        if len(page_text.strip()) < 20 and pytesseract is not None:
-            pix = page.get_pixmap(dpi=120)
-            img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-            page_text = pytesseract.image_to_string(img)
-
-        text += page_text + "\n"
-
-        if len(text) > max_chars:
-            break
-
-    return text
+@one_pdf_at_a_time
+def extract_all_pdf_text(pdf_bytes: bytes) -> str:
+    with pymupdf.open(stream=pdf_bytes, filetype="pdf") as doc:
+        return "\n".join(page.get_text() for page in doc)
 
 
-def extract_paragraphs_from_pdf(pdf_bytes: bytes, min_len: int = 40) -> List[Dict[str, Any]]:
-    """把整本 PDF 按页 → 段落解析，返回一个列表。"""
-    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-    paragraphs: List[Dict[str, Any]] = []
-    pid = 0
-
-    for page_index in range(len(doc)):
-        page = doc[page_index]
-        raw = page.get_text()  # 这里 Axler 是文字版，够用了
-
-        lines = [ln.strip() for ln in raw.splitlines()]
-        buf: List[str] = []
-
-        def flush_buf():
-            nonlocal pid
-            if not buf:
-                return
-            text = " ".join(buf).strip()
-            buf.clear()
-            if len(text) >= min_len:
-                paragraphs.append(
-                    {
-                        "id": pid,
-                        "page": page_index + 1,  # 页码从 1 开始
-                        "text": text,
-                    }
-                )
-                pid += 1
-
-        for ln in lines:
-            if not ln:
-                flush_buf()
-            else:
-                buf.append(ln)
-        flush_buf()
-
-    return paragraphs
-
+@one_pdf_at_a_time
+def pdf_page_count(pdf_bytes: bytes) -> int:
+    with pymupdf.open(stream=pdf_bytes, filetype="pdf") as doc:
+        return len(doc)

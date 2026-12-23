@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-import fitz
+import pymupdf
 from PIL import Image
 
 
@@ -24,8 +24,8 @@ async def main() -> None:
     question_pdf = AutoGraderEntry._load_document_bytes(test_dir / "Q5Q6.jpg")
     answer_pdf = AutoGraderEntry._load_document_bytes(test_dir / "Answer.jpg")
 
-    q_doc = fitz.open(stream=question_pdf, filetype="pdf")
-    a_doc = fitz.open(stream=answer_pdf, filetype="pdf")
+    q_doc = pymupdf.open(stream=question_pdf, filetype="pdf")
+    a_doc = pymupdf.open(stream=answer_pdf, filetype="pdf")
     try:
         q_base = Image.open(io.BytesIO(q_doc[0].get_pixmap(dpi=120).tobytes("png"))).convert("RGB")
         a_base = Image.open(io.BytesIO(a_doc[0].get_pixmap(dpi=120).tobytes("png"))).convert("RGB")

@@ -11,7 +11,7 @@ Developed by **Ronald Thaivan** as an architecture-focused extension of a collab
 - **Finish:** track requirements and milestones, prepare for pin-ups, record critique feedback, and export project notes.
 - **Learn:** use the chat interface with architecture starter questions, or switch to architecture lessons on site analysis, circulation, scale, spatial organization, zoning and safety, accessibility, and lighting.
 
-The interface uses a warm cream, muted green, and terracotta palette. Activities are grouped into Project, Explore, and Finish, with expandable guidance to reduce visual clutter.
+The interface is warm taupe, cream, and dark ink ([DESIGN.md](DESIGN.md) has the full guide). Activities are grouped into Project, Explore, and Finish, with expandable guidance to reduce visual clutter.
 
 ## Try a walkthrough
 
@@ -20,14 +20,14 @@ The interface uses a warm cream, muted green, and terracotta palette. Activities
 3. In **Explore → Exercises**, choose one or more lenses and open a prompt to sketch or write a response.
 4. Add concept cards and references; use **Generate images** when AI is configured.
 5. Use **Finish** to plan deliverables, record critique notes, and export your work.
-6. Open `/learning` for chat, or select **Architectural Design Studio** for independent lessons.
+6. Open `/learning` for chat, or choose **Architecture exercises** there for independent lessons.
 
 ## Local setup
 
-Prerequisites: Node.js 22.12+ (Node 24 recommended), Python 3.11+, and Git.
+Prerequisites: Node.js 22.12+ (Node 24 recommended), Python 3.12+, and Git.
 
 ```bash
-git clone https://github.com/itsronathan/architecture-ai-tutor.git
+git clone https://github.com/ron-thaivan/architecture-ai-tutor.git
 cd architecture-ai-tutor
 ```
 
@@ -50,14 +50,16 @@ Activate the environment:
 source .venv/bin/activate
 ```
 
-Then install dependencies, copy `.env.example` to `.env`, and start the server:
+Then install the packages, copy `.env.example` to `.env`, and start the server:
 
 ```bash
 pip install -r requirements.txt
 uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-For live AI features, set `OPENAI_API_KEY` in `backend/.env`. API usage requires provider billing. Never commit your key or put it in a frontend variable.
+If you prefer Conda, `conda env create -f environment.yml` from the main folder installs the same packages.
+
+For live AI features, set `OPENAI_API_KEY` in `backend/.env`. AI answers cost money. Never commit your key or put it in a frontend setting.
 
 ### Frontend
 
@@ -66,22 +68,14 @@ In another terminal:
 ```bash
 cd frontend
 npm install
-```
-
-Create `frontend/.env.local` with:
-
-```dotenv
-VITE_API_URL=
-DEV_API_PROXY_TARGET=http://127.0.0.1:8000
-```
-
-Then run:
-
-```bash
 npm run dev
 ```
 
-Open `http://localhost:5173/studio`. The local override directs requests to your own backend instead of the inherited hosted API configuration. Configure your own API origin before deploying this repository.
+Open `http://localhost:5173/studio`. The website finds your backend on port 8000 by itself. To use another address, or to turn on sign-in, copy `frontend/.env.example` to `frontend/.env.local` and change it there.
+
+### Sign-in and saved chats (optional)
+
+Both need outside accounts; the site works without them. [docs/firebase.md](docs/firebase.md) has the steps.
 
 ## What needs AI?
 
@@ -93,15 +87,36 @@ Project notes are saved in the browser; they are not automatically synced betwee
 
 React 19 · TypeScript · Vite · Python · FastAPI · OpenAI API
 
-The inherited application also includes textbook learning, authentication, grading, and progress features. They remain available; this repository's focus is the architecture studio extension.
+The inherited application also contains a math textbook tutor, an automatic grader and a gradebook. Parts of that code are still here, but the architecture site does not link to them. [docs/README.md](docs/README.md) says which documents cover which part.
 
-## Development checks
+## Limits on AI use
+
+Visitors can use the tutor without signing in, so the backend limits how many AI calls each visitor and the whole site can make. The defaults and how to change them are in `backend/.env.example`. Counts are kept in memory, so a restart sets them back to zero.
+
+## Putting it online
+
+The backend can serve the website too: run `npm run build` in `frontend/`, then start the backend. If you host them separately, `frontend/vercel.json` decides where the website sends its `/api` requests. **It still points at the original group project's server. Change it to your own backend before you publish.** Then set `TRUSTED_PROXY_HOPS` on the backend, or every signed-out visitor shares one AI allowance.
+
+To share the pages without a backend, run `npm run build:preview` in `frontend/` and publish the `dist-preview` folder.
+
+## Checks
+
+GitHub runs these on every pull request. To run them yourself:
 
 ```bash
 cd frontend
+npm run lint
+npm run test:run
 npm run build
-npm run test:run -- src/StudioBrainstorm.test.tsx src/studio/BriefPdfUpload.test.tsx src/studio/ProjectTutor.test.tsx
 ```
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+No test calls the real AI service unless you ask for it with `python -m pytest -m integration`, which costs money.
 
 ## Credits and license
 

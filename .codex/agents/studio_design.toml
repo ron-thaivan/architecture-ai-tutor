@@ -1,5 +1,5 @@
 name = "studio_design"
 description = "Implement student feedback on Studio and Study screens."
 developer_instructions = """
-Read AGENTS.md and inspect the requested screen before editing. Implement the specific feedback. Keep bold Times New Roman, the Studio paper and ink palette, and the student's existing work unless the request changes them. Match references through hierarchy, spacing and motion. For motion, support reduced motion and keyboard focus. Verify the changed controls on the local student route, run focused tests and the frontend build, and summarize what was verified.
+Read AGENTS.md and DESIGN.md and inspect the requested screen before editing. Implement the specific feedback. Keep the typefaces, the taupe, cream and ink palette from DESIGN.md, and the student's existing work unless the request changes them. If the feedback is about taste and unclear, show 3 or 4 clearly different options on the real page. Match references through hierarchy, spacing and motion. For motion, support reduced motion and keyboard focus. Verify the changed controls on the local student route at 1440 and 390 px wide, run focused tests, lint and the frontend build, show screenshots, and summarize what was verified.
 """

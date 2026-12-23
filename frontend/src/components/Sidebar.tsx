@@ -329,6 +329,7 @@ export default function Sidebar() {
 
         {/* Learning Progress (was Aquarius's "syllabus") — the real panel, bridged to Learning Mode */}
         <div
+          data-onboarding="learning-progress"
           className={`sb-section sb-section--progress${openProgress ? " is-open" : ""}${
             openProgress && progressHeight != null ? " is-sized" : ""
           }`}
@@ -340,12 +341,14 @@ export default function Sidebar() {
             <span className="sb-caret">{I.chevron}</span>
           </button>
           <div className="sb-section-body">
-            <div className="sb-progress-embed" data-onboarding="learning-progress" ref={progressEmbedRef}>
+            <div className="sb-progress-embed" ref={progressEmbedRef}>
               <LearningBarPanel variant="embed" studentId={studentId} onOutlineSectionPreview={previewSection} />
               <div
                 className="sb-progress-resize"
                 role="separator"
                 aria-orientation="horizontal"
+                aria-valuemin={PROGRESS_MIN_H}
+                aria-valuenow={progressHeight ?? PROGRESS_MIN_H}
                 aria-label={t("sidebar.resizeProgress")}
                 title={t("sidebar.resizeProgress")}
                 tabIndex={0}

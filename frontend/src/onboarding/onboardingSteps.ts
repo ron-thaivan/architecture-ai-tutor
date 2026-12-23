@@ -33,24 +33,10 @@ export const ONBOARDING_STEPS: OnboardingStepDef[] = [
     placement: "bottom",
   },
   {
-    id: "note",
-    target: "section-note",
-    titleKey: "onboarding.noteTitle",
-    bodyKey: "onboarding.noteBody",
-    placement: "right",
-  },
-  {
-    id: "problems",
-    target: "learning-progress",
-    titleKey: "onboarding.problemsTitle",
-    bodyKey: "onboarding.problemsBody",
-    placement: "right",
-  },
-  {
     id: "chat",
-    target: "chat-panel",
+    target: "chat-input",
     titleKey: "onboarding.chatTitle",
     bodyKey: "onboarding.chatBody",
-    placement: "left",
+    placement: "top",
   },
 ];

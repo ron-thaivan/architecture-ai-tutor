@@ -30,7 +30,7 @@ export default function ProjectTutor({ draft, onChange, onNavigate }: {
         {index < PROJECT_STAGES.length - 1 && <button type="button" className="studio-secondary" onClick={() => onChange("journey", { ...journey, stage: PROJECT_STAGES[index + 1].id })}>Next stage</button>}
       </section>
       <section className="studio-card">
-        <p>AI uses your reviewed brief and notebook excerpts. Requests may incur API charges.</p>
+        <p>AI uses your reviewed brief and notebook excerpts. Each question counts toward your daily limit.</p>
         <details><summary>Notes shared with AI</summary><pre className="studio-export-preview">{projectTutorContext(draft)}</pre></details>
         {!draft.assignmentReview?.reviewed ? <>
           <p>Review your brief for AI help. Notes work anytime.</p>

@@ -125,7 +125,7 @@ function StudioWorkspace({ ownerId }: { ownerId: string }) {
 
   const group = (Object.keys(GROUPS) as (keyof typeof GROUPS)[]).find(key => (GROUPS[key] as readonly string[]).includes(section))!;
   return (
-    <main className="studio-page pinup-board">
+    <div className="studio-page pinup-board">
       <header className="pinup-heading">
         <div className="pinup-title"><p>Studio Brainstorm</p><h1>{draft.title.trim() || "Your project board"}</h1>
         <details className="studio-project-menu"><summary>Projects</summary>
@@ -192,7 +192,7 @@ function StudioWorkspace({ ownerId }: { ownerId: string }) {
           <button type="submit">Continue</button>
         </form>
       </>}
-      {section === "Brief review" && <><CoursePreset brief={draft.brief} onApply={value => update("brief", value)} /><AssignmentTutorPanel brief={draft.brief.trim()} review={draft.assignmentReview} onChange={value => update("assignmentReview", value)} /></>}
+      {section === "Brief review" && <><CoursePreset brief={draft.brief} onApply={value => update("brief", value)} /><div className="studio-card"><AssignmentTutorPanel brief={draft.brief.trim()} review={draft.assignmentReview} onChange={value => update("assignmentReview", value)} /></div></>}
       {section === "Exercises" && <PromptExplorer notes={draft.promptNotes} onChange={value => update("promptNotes", value)} images={draft.promptImages}
             onAddImage={(promptId, image) => {
               const images = currentDraft.current.promptImages || {};
@@ -213,6 +213,6 @@ function StudioWorkspace({ ownerId }: { ownerId: string }) {
       {section === "Export" && <ProjectExport draft={draft} />}
       </div>
       </div>
-    </main>
+    </div>
   );
 }

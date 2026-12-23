@@ -19,13 +19,13 @@
 }
 .app-container.design-theme .content .studio-page .studio-card > p { color: var(--night-muted); }
 .app-container.design-theme .content .studio-card .studio-next-step :is(h2, p) { color: var(--night-text); }
-.app-container.design-theme :is(.input-icon-btn, .signin-toggle-link, .signin-back-link) { color: #c8e0e8; }
+.app-container.design-theme .input-icon-btn { color: #c8e0e8; }
 .app-container.design-theme .content .gr-page :is(.gr-fr-mark, .gr-fr-title) { color: #c8e0e8; }
 .app-container.design-theme .content :is(.studio-primary-tabs, .studio-activity-picker select) { background: #2b363a; border-color: #526166; }
 .app-container.design-theme .studio-primary-tabs button[aria-pressed="true"] { background: #cee5ed; border-color: #cee5ed; color: #172024; }
 .app-container.design-theme :is(.sb-link.is-active, .sb-hist-item.is-active) { background: #cee5ed; color: #172024; }
-.app-container.design-theme :is(.studio-card button:not(.studio-secondary), .learning-send-btn, .autograder-submit, .signin-submit-btn, .gr-btn-primary) { background: #cee5ed; border-color: #cee5ed; color: #172024; }
-.app-container.design-theme :is(.studio-card button:not(.studio-secondary), .learning-send-btn, .autograder-submit, .signin-submit-btn, .gr-btn-primary):hover:not(:disabled) { background: #a9ccd8; color: #172024; }
+.app-container.design-theme :is(.studio-card button:not(.studio-secondary), .learning-send-btn, .autograder-submit, .gr-btn-primary) { background: #cee5ed; border-color: #cee5ed; color: #172024; }
+.app-container.design-theme :is(.studio-card button:not(.studio-secondary), .learning-send-btn, .autograder-submit, .gr-btn-primary):hover:not(:disabled) { background: #a9ccd8; color: #172024; }
 .app-container.design-theme :is(.studio-simple-header, .learning-course-switch, .autograder-hero, .profile-page-header, .gr-head) { background: radial-gradient(ellipse at 85% 0%, #52666a55, transparent 65%), #182124; }
 .app-container.design-theme :is(.studio-simple-header h1, .learning-course-switch label, .autograder-hero-title, .profile-page-title, .gr-course) { color: #cee5ed; font-weight: 500; letter-spacing: -.045em; }
 .app-container.design-theme :is(.studio-card, .autograder-card, .profile-card, .learning-page-wrapper) { border-radius: 14px; }
@@ -50,17 +50,16 @@
   .app-container.design-theme .ph-study--detail { width: 40%; left: 0; }
 }
 .app-container.design-theme input::file-selector-button { font-family: var(--panel-font); }
-.app-container.design-theme .content :is(.studio-card, .studio-item, .studio-project-controls, .learning-page-wrapper, .learning-layout, .chat-panel, .right-panel, .gr-page, .autograder-card, .profile-card, .my-learning-bar-page),
-.app-container.design-theme :is(.signin-modal, .onboarding-card, .onboarding-tooltip) {
+.app-container.design-theme .content :is(.studio-card, .studio-item, .studio-project-controls, .learning-page-wrapper, .learning-layout, .chat-panel, .right-panel, .gr-page, .autograder-card, .profile-card, .my-learning-bar-page) {
   background: var(--night-panel);
   color: var(--night-text);
   border-color: var(--night-line);
 }
 .app-container.design-theme .content :is(.studio-card, .studio-item, .studio-project-controls, .autograder-card, .profile-card, .my-learning-bar-page) :is(h1, h2, h3, h4, p, label, legend, li, td, summary),
-.app-container.design-theme :is(.signin-title, .signin-subtitle, .signin-close, .onboarding-title, .onboarding-body, .markdown-message, .lm-welcome-lead, .lm-welcome-steps) { color: var(--night-text); }
+.app-container.design-theme :is(.markdown-message, .lm-welcome-lead, .lm-welcome-steps) { color: var(--night-text); }
 .app-container.design-theme .content .studio-page .studio-card :is(input, textarea, select),
 .app-container.design-theme .content :is(input, textarea, select),
-.app-container.design-theme :is(.signin-input, .signin-provider-btn, .learning-input-shell, .chat-example-chip) {
+.app-container.design-theme :is(.learning-input-shell, .chat-example-chip) {
   background: var(--night-inset);
   color: var(--night-text);
   border-color: var(--night-line);
@@ -91,13 +90,10 @@
 .app-container.design-theme :is(.ph-tool--studio, .ph-tool:hover) { background: #364144; }
 .app-container.design-theme :is(.ph-floating, .ph-nav-account) { color-scheme: light; }
 .app-container.design-theme .chat-example-chip:hover:not(:disabled) { background: #364144; color: #eff4f5; }
-.app-container.design-theme .signin-provider-btn:hover:not(:disabled) { background: #364144; color: #eff4f5; }
 
 /* A text-only learning header should not reserve an empty illustration column. */
 .app-container.design-theme .studio-header:has(> .studio-header-copy:only-child) { grid-template-columns: minmax(0, 1fr); }
 .app-container.design-theme .studio-header h1 { color: #cee5ed; }
 .app-container.design-theme .studio-header-copy > p { line-height: 1.6; }
-.app-container.design-theme .signin-modal :is(h2, h3, label, input, textarea, select) { color: var(--night-text); }
-.app-container.design-theme .signin-modal :is(.signin-subtitle, .signin-divider span, .signin-close) { color: var(--night-muted); }
 .app-container.design-theme .markdown-message:not(.markdown-message--user) { color: var(--night-text); }
 .app-container.design-theme .studio-page > .studio-small { color: var(--night-muted); }

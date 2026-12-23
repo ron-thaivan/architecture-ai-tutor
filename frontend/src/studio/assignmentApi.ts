@@ -1,20 +1,30 @@
 import { apiUrl } from "../apiBase";
+import { auth } from "../firebase";
 import { parseAnalysis, parseReply, type AssignmentReviewState } from "./assignmentReview";
 import type { HelpTopic } from "./focusedHelp";
 
+/** Signed-in students have their own AI allowance, so the backend needs to know who is asking. */
+async function withSignIn(user: { getIdToken: () => Promise<string> }, headers: Record<string, string>) {
+  const token = await user.getIdToken().catch(() => null);
+  return token ? { ...headers, Authorization: `Bearer ${token}` } : headers;
+}
+
 export async function request(path: string, body: unknown, signal: AbortSignal): Promise<unknown> {
   let response: Response;
+  let headers: Record<string, string> = { "Content-Type": "application/json" };
+  const user = auth?.currentUser;
+  if (user) headers = await withSignIn(user, headers);
   try {
     response = await fetch(apiUrl(`/api/studio/${path}`), {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal,
+      method: "POST", headers, body: JSON.stringify(body), signal,
     });
   } catch (error) {
     if (signal.aborted) throw error;
-    throw new Error("Could not reach the assignment tutor. Check that the backend is running and try again.");
+    throw new Error("Could not reach the tutor. Check your connection, then try again. Your work is saved.");
   }
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    if (response.status === 404) throw new Error("Assignment analysis is not available on this backend yet. Run the updated backend and try again.");
+    if (response.status === 404) throw new Error("This tool is not available on this site yet. Your work is saved.");
     throw new Error(typeof payload?.detail === "string" ? payload.detail : "The assignment tutor could not complete the request. Please try again.");
   }
   return payload;

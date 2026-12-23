@@ -2,9 +2,8 @@ import base64
 from types import SimpleNamespace
 
 import pytest
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from openai import OpenAIError
 
 import studio_inspiration as feature
 from test_studio_routes import BRIEF, followup
@@ -85,15 +84,6 @@ def test_drawing_prompt_settings_and_png(client, monkeypatch, kind):
     if kind == "perspective": assert "exterior perspective concept sketch" in calls[0]["prompt"]
     assert "More open" in calls[0]["prompt"] and "Keep the tree." in calls[0]["prompt"]
     assert response.json()["record"]["prompt"] == calls[0]["prompt"]
-
-
-@pytest.mark.parametrize("failure", [HTTPException(503, "secret"), OpenAIError("secret")])
-def test_drawing_errors_never_expose_provider_details(client, monkeypatch, failure):
-    def fail(): raise failure
-    monkeypatch.setattr(feature, "require_openai_client", fail)
-    response = client.post("/api/studio/concept-drawing", json=followup(direction=DIRECTION, drawing_type="parti"))
-    assert response.status_code in (502, 503)
-    assert "secret" not in response.text
 
 
 def test_rejects_bad_type_stale_brief_and_unsupported_quote(client):

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import ArchitectureLearning from "../ArchitectureLearning";
 import StudioBrainstorm from "../StudioBrainstorm";
 import { normalizeDraft } from "./model";
@@ -14,7 +15,7 @@ it("persists learning independently of projects and isolates owners on rerender"
   const projectKey = "studio-brainstorm:v1:guest";
   const project = JSON.stringify(normalizeDraft({ brief: "Private assignment", lessonNotes: { site: { reflection: "Earlier project reflection", completed: true } } }));
   localStorage.setItem(projectKey, project);
-  const view = render(<ArchitectureLearning ownerId="guest" />);
+  const view = render(<ArchitectureLearning ownerId="guest" />, { wrapper: MemoryRouter });
   expect(screen.queryByText("Private assignment")).not.toBeInTheDocument();
   expect(screen.getByLabelText(/^Your reflection:/)).toHaveValue("");
   fireEvent.change(screen.getByLabelText(/^Your reflection:/), { target: { value: "Find a survey for the slope." } });
@@ -32,7 +33,7 @@ it("persists learning independently of projects and isolates owners on rerender"
 
 it("offers a site exercise without site knowledge, an assignment, or AI", () => {
   const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
-  render(<ArchitectureLearning ownerId="guest" />);
+  render(<ArchitectureLearning ownerId="guest" />, { wrapper: MemoryRouter });
   expect(screen.getByText(/Practice site \(fictional\)/)).toBeInTheDocument();
   expect(screen.getByText(/No site or drawing experience needed/)).toBeInTheDocument();
   expect(screen.queryByText(/15 minutes/)).not.toBeInTheDocument();
@@ -53,7 +54,7 @@ it("restores learning notes per topic and includes them in downloads", () => {
   const create = vi.fn().mockReturnValue("blob:notes");
   vi.stubGlobal("URL", { createObjectURL: create, revokeObjectURL: vi.fn() });
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-  render(<ArchitectureLearning ownerId="guest" />);
+  render(<ArchitectureLearning ownerId="guest" />, { wrapper: MemoryRouter });
   fireEvent.click(screen.getByRole("button", { name: "Zoning and safety codes" }));
   fireEvent.click(screen.getByText("Explore further"));
   expect(screen.getByLabelText("Learning notes")).toHaveValue("Zoning concerns land use");
@@ -63,7 +64,7 @@ it("restores learning notes per topic and includes them in downloads", () => {
 });
 
 it("reports failed saves while retaining the current reflection", () => {
-  render(<ArchitectureLearning ownerId="guest" />);
+  render(<ArchitectureLearning ownerId="guest" />, { wrapper: MemoryRouter });
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Quota"); });
   fireEvent.change(screen.getByLabelText(/^Your reflection:/), { target: { value: "Keep this note" } });
   expect(screen.getByRole("alert")).toHaveTextContent("Notes could not be saved");
@@ -72,7 +73,7 @@ it("reports failed saves while retaining the current reflection", () => {
 
 it("handles corrupt storage and normalizes malformed legacy notes", () => {
   localStorage.setItem(key, "{broken");
-  render(<ArchitectureLearning ownerId="guest" />);
+  render(<ArchitectureLearning ownerId="guest" />, { wrapper: MemoryRouter });
   expect(screen.getByRole("alert")).toHaveTextContent("could not be loaded");
   expect(normalizeDraft({ lessonNotes: { site: { reflection: 42, completed: "true" }, unknown: {} } }).lessonNotes.site)
     .toEqual({ reflection: "", completed: false, research: "" });

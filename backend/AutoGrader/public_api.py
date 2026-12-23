@@ -103,12 +103,16 @@ async def grade_paper_once(request: AutoGraderGradeRequest) -> AutoGraderGradeRe
     from .grader import AutoGraderEntry
 
     entry = AutoGraderEntry()
-    raw_result = await entry.pair_and_score_paper(
-        paper_id=request.paper_id,
-        question_source=request.question_source,
-        answer_source=request.answer_source,
-        grading_criteria=request.grading_criteria,
-    )
+    try:
+        raw_result = await entry.pair_and_score_paper(
+            paper_id=request.paper_id,
+            question_source=request.question_source,
+            answer_source=request.answer_source,
+            grading_criteria=request.grading_criteria,
+        )
+    except BaseException:  # Includes a cancelled request.
+        entry.remove_temp_dirs()
+        raise
     return AutoGraderGradeResponse.model_validate(_with_totals(raw_result))
 
 
@@ -142,17 +146,21 @@ async def grade_papers_once(request: AutoGraderBatchGradeRequest) -> AutoGraderB
 
     entry = AutoGraderEntry()
     records = {}
-    for paper in request.papers:
-        records[paper.paper_id] = await entry.pair_paper(
-            paper.paper_id,
-            request.question_source,
-            paper.answer_source,
-        )
+    try:
+        for paper in request.papers:
+            records[paper.paper_id] = await entry.pair_paper(
+                paper.paper_id,
+                request.question_source,
+                paper.answer_source,
+            )
 
-    scores_by_paper = await entry.score_papers(
-        [paper.paper_id for paper in request.papers],
-        request.grading_criteria,
-    )
+        scores_by_paper = await entry.score_papers(
+            [paper.paper_id for paper in request.papers],
+            request.grading_criteria,
+        )
+    except BaseException:  # Includes a cancelled request.
+        entry.remove_temp_dirs()
+        raise
     responses: list[AutoGraderBatchPaperResponse] = []
     for paper in request.papers:
         record = records[paper.paper_id]

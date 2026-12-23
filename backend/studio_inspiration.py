@@ -9,7 +9,8 @@ from fastapi import HTTPException
 from openai import OpenAIError
 from pydantic import Field
 
-from deps import require_openai_client
+from deps import ai_problem, require_openai_client
+from usage_limits import charge
 from studio_routes import (router, StrictModel, FollowUpRequest, BASE_INSTRUCTIONS,
                            structured_reply, verify_quotes)
 
@@ -103,14 +104,13 @@ def chat_render(request: ChatRenderRequest):
 
 
 def generate_png(model: str, prompt: str) -> str:
+    client = require_openai_client().with_options(max_retries=0, timeout=180.0)
+    charge("image")
     try:
-        client = require_openai_client().with_options(max_retries=0, timeout=180.0)
         result = client.images.generate(model=model, prompt=prompt, n=1, size="1024x1024",
                                         quality="low", output_format="png")
-    except HTTPException as exc:
-        raise HTTPException(503, "Image generation needs a backend OPENAI_API_KEY.") from exc
     except OpenAIError as exc:
-        raise HTTPException(502, "Image generation failed. Check backend image-model access or try again.") from exc
+        raise ai_problem(exc) from exc
     encoded = result.data[0].b64_json if result.data else None
     try:
         raw = base64.b64decode(encoded or "", validate=True)

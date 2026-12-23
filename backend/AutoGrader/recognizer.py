@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 from typing import Any
 
-import fitz
+import pymupdf
 
 from deps import create_chat_completion
 from .models import QuestionAnswerPdfPair
@@ -18,7 +19,7 @@ class QuestionAnswerRecognizer:
 
     @staticmethod
     def _pdf_first_page_to_b64(pdf_bytes: bytes, dpi: int = 150) -> str:
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
         try:
             page = doc[0]
             pix = page.get_pixmap(dpi=dpi)
@@ -87,7 +88,8 @@ class QuestionAnswerRecognizer:
             user_parts.append({"type": "text", "text": f"PAIR {label} ANSWER"})
             user_parts.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{self._pdf_first_page_to_b64(pair.answer_pdf)}"}})
 
-        resp = create_chat_completion(
+        resp = await asyncio.to_thread(
+            create_chat_completion,
             model="gpt-5.2",
             messages=[
                 {"role": "system", "content": system_msg},

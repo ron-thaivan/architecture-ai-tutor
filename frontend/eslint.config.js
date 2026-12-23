@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'dist-preview']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -19,5 +19,11 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+  },
+  {
+    // Each context exports its provider and its hook from one file. Editing one of these
+    // files reloads the page in development instead of hot-swapping it, which is fine.
+    files: ['src/context/*.tsx', 'src/i18n/LocaleContext.tsx', 'src/TextbookSectionNote.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
 ])

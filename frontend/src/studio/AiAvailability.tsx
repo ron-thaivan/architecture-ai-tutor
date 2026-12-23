@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { apiUrl } from "../apiBase";
 
 export default function AiAvailability() {
-  const [message, setMessage] = useState("AI connection not checked. Analysis and image generation need a configured AI service.");
+  const [message, setMessage] = useState("Analysis, tutor answers and images use AI. Check whether it is ready before you start.");
   const [busy, setBusy] = useState(false);
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
@@ -16,10 +16,10 @@ export default function AiAvailability() {
       const data = await response.json();
       if (typeof data.configured !== "boolean") throw new Error();
       setMessage(data.configured
-        ? "AI service configured. Account credit and model access are checked when you generate; requests may incur charges."
-        : "AI is not configured yet. A backend API key is needed for analysis and image generation.");
+        ? "AI is set up on this site. There is a daily limit on requests and images."
+        : "AI is not set up on this site yet, so analysis, tutor answers and images will not work.");
     } catch {
-      setMessage("Could not check the AI service. Make sure the backend is running, then retry.");
+      setMessage("Could not reach the site's server. Check your connection, then try again.");
     } finally { clearTimeout(timer); active.current = null; setBusy(false); }
   }
   return <aside className="studio-ai-availability" aria-label="AI availability">

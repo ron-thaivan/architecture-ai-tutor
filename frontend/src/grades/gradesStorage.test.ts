@@ -37,7 +37,7 @@ const course: Course = {
 };
 
 function mockFetch(status: number, body: unknown) {
-  return vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
+  return vi.fn<typeof fetch>(async () =>
     ({ ok: status >= 200 && status < 300, status, json: async () => body }) as unknown as Response,
   );
 }

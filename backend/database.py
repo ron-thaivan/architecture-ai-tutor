@@ -14,7 +14,8 @@ def init_db() -> None:
     if not uri:
         print("[DB] MONGODB_URI not set — database features disabled", flush=True)
         return
-    _client = MongoClient(uri)
+    # Fail within seconds when the database is unreachable, so requests do not hang.
+    _client = MongoClient(uri, serverSelectionTimeoutMS=5000)
     _db = _client["aitutor"]
     # Verify connection
     _client.admin.command("ping")

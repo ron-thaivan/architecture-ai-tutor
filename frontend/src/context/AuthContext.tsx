@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import {
-  onAuthStateChanged,
+  onIdTokenChanged,
   signInWithPopup,
   signInAnonymously,
   signInWithEmailAndPassword,
@@ -11,6 +11,7 @@ import {
 import type { User } from "firebase/auth";
 import { auth, googleProvider } from "../firebase";
 import { resetServerTextbookSessionForLogout } from "../learningTextbooks";
+import { authErrorCode } from "../utils/authErrorCode";
 
 interface AuthUser {
   email: string;
@@ -35,6 +36,30 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+// Firebase sign-in tokens last one hour and are not renewed on their own. Without a new one the
+// backend treats a signed-in student as a guest and stops saving their chats.
+const TOKEN_CHECK_MS = 60_000;
+const TOKEN_RENEW_BEFORE_MS = 5 * 60_000;
+
+async function renewTokenIfExpiring(user: User): Promise<void> {
+  const { expirationTime } = await user.getIdTokenResult();
+  if (Date.parse(expirationTime) - Date.now() < TOKEN_RENEW_BEFORE_MS) {
+    await user.getIdToken(true); // onIdTokenChanged picks up the new token
+  }
+}
+
+function toAuthUser(user: User): AuthUser {
+  return {
+    email: user.email || "",
+    displayName: user.displayName,
+    photoURL: user.photoURL,
+    uid: user.uid,
+    isAnonymous: user.isAnonymous,
+  };
+}
+
+const signInNotSetUp = () => Object.assign(new Error("Sign-in is not set up on this site."), { code: "auth/not-set-up" });
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -42,7 +67,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [showSignIn, setShowSignIn] = useState(false);
 
   useEffect(() => {
-    if (!auth) {
+    const firebaseAuth = auth;
+    if (!firebaseAuth) {
       setUser(null);
       setToken(null);
       setLoading(false);
@@ -51,28 +77,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     let unsub: (() => void) | undefined;
     let settled = false;
+    let latest = 0;
 
     const timeout = setTimeout(() => {
       if (!settled) {
-        console.warn("[Auth] onAuthStateChanged did not fire within 3 s — forcing loading=false");
+        console.warn("[Auth] onIdTokenChanged did not fire within 3 s — forcing loading=false");
         settled = true;
         setLoading(false);
       }
     }, 3000);
 
     try {
-      unsub = onAuthStateChanged(auth, async (firebaseUser: User | null) => {
+      unsub = onIdTokenChanged(firebaseAuth, async (firebaseUser: User | null) => {
+        const change = ++latest;
         settled = true;
         clearTimeout(timeout);
         if (firebaseUser) {
-          const idToken = await firebaseUser.getIdToken(true);
-          setUser({
-            email: firebaseUser.email || "",
-            displayName: firebaseUser.displayName,
-            photoURL: firebaseUser.photoURL,
-            uid: firebaseUser.uid,
-            isAnonymous: firebaseUser.isAnonymous,
-          });
+          let idToken: string | null = null;
+          try {
+            idToken = await firebaseUser.getIdToken();
+          } catch (e) {
+            // Offline: open the student's own saved work now; the next check fetches a token.
+            console.warn("[Auth] Could not fetch a sign-in token:", authErrorCode(e) || e);
+          }
+          if (change !== latest) return;
+          setUser(toAuthUser(firebaseUser));
           setToken(idToken);
         } else {
           resetServerTextbookSessionForLogout();
@@ -86,14 +115,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearTimeout(timeout);
       setLoading(false);
     }
+
+    const checkToken = () => {
+      const current = firebaseAuth.currentUser;
+      if (current) renewTokenIfExpiring(current).catch(() => { /* offline: retried on the next check */ });
+    };
+    const checkWhenVisible = () => { if (document.visibilityState === "visible") checkToken(); };
+    const timer = setInterval(checkToken, TOKEN_CHECK_MS);
+    document.addEventListener("visibilitychange", checkWhenVisible);
+    window.addEventListener("online", checkToken);
+
     return () => {
       clearTimeout(timeout);
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", checkWhenVisible);
+      window.removeEventListener("online", checkToken);
       unsub?.();
     };
   }, []);
 
   const loginWithProvider = async (method: AuthMethod) => {
-    if (!auth) return;
+    if (!auth) throw signInNotSetUp();
     try {
       if (method === "anonymous") {
         await signInAnonymously(auth);
@@ -103,8 +145,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await signInWithPopup(auth, provider);
       }
       setShowSignIn(false);
-    } catch (e: any) {
-      if (e?.code !== "auth/popup-closed-by-user") {
+    } catch (e) {
+      // Closing the Google window, or opening a second one, is a change of mind and not a failure.
+      if (!["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(authErrorCode(e))) {
         console.error("[Auth] Sign-in failed:", e);
         throw e;
       }
@@ -112,7 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const loginWithEmail = async (email: string, password: string, isSignUp: boolean) => {
-    if (!auth) return;
+    if (!auth) throw signInNotSetUp();
     try {
       if (isSignUp) {
         await createUserWithEmailAndPassword(auth, email, password);
@@ -120,7 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await signInWithEmailAndPassword(auth, email, password);
       }
       setShowSignIn(false);
-    } catch (e: any) {
+    } catch (e) {
       console.error("[Auth] Email sign-in failed:", e);
       throw e;
     }

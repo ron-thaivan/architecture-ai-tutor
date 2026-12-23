@@ -31,6 +31,9 @@
   --site-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --site-ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
   --site-selection: #ddd3c3;
+  --site-danger: #6f2417;
+  --site-hint: #7a7268;
+  --site-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%2324251e' stroke-width='1.4'/%3E%3C/svg%3E");
 
   /* Re-point the older themes' variables at the light palette. */
   --design-espresso: var(--site-ink);
@@ -73,6 +76,76 @@
   color: var(--site-ink);
 }
 
+/* ---------- Page background chosen on the profile page ----------
+   Each choice only replaces tokens. The home page and the taupe frame stay as they are. */
+:where(html[data-page-background="mint"]) #root .app-container.design-theme:where(:not(.app-container--home)),
+:where(html[data-page-background="mint"]) #root .app-container.design-theme:where(:not(.app-container--home)) :is(.content, .pinup-board, .studio-section-start, .gr-page, .autograder-page, .profile-page, .my-learning-bar-page) {
+  --site-bg: #edf3ee;
+  --site-stone: #dce8df;
+  --site-stone-deep: #cddccf;
+  --site-rule: #cbdacf;
+  --site-rule-strong: #9fb3a5;
+  --site-field: #f7faf7;
+  --site-muted: #5a6359;
+}
+:where(html[data-page-background="warm"]) #root .app-container.design-theme:where(:not(.app-container--home)),
+:where(html[data-page-background="warm"]) #root .app-container.design-theme:where(:not(.app-container--home)) :is(.content, .pinup-board, .studio-section-start, .gr-page, .autograder-page, .profile-page, .my-learning-bar-page) {
+  --site-bg: #f3e8d8;
+  --site-stone: #e8d9c3;
+  --site-stone-deep: #dccab0;
+  --site-rule: #dccdb6;
+  --site-rule-strong: #b5a182;
+  --site-field: #faf3e8;
+  --site-muted: #655a4a;
+}
+:where(html[data-page-background="white"]) #root .app-container.design-theme:where(:not(.app-container--home)),
+:where(html[data-page-background="white"]) #root .app-container.design-theme:where(:not(.app-container--home)) :is(.content, .pinup-board, .studio-section-start, .gr-page, .autograder-page, .profile-page, .my-learning-bar-page) {
+  --site-bg: #ffffff;
+  --site-stone: #f3f1ed;
+  --site-stone-deep: #e8e5df;
+  --site-rule: #e2ded7;
+  --site-rule-strong: #b5afa6;
+  --site-field: #ffffff;
+}
+:where(html[data-page-background="dark"]) #root .app-container.design-theme:where(:not(.app-container--home)),
+:where(html[data-page-background="dark"]) #root .app-container.design-theme:where(:not(.app-container--home)) :is(.content, .pinup-board, .studio-section-start, .gr-page, .autograder-page, .profile-page, .my-learning-bar-page) {
+  --site-bg: #38332e;
+  --site-stone: #443e38;
+  --site-stone-deep: #514a43;
+  --site-rule: #575048;
+  --site-rule-strong: #857b6f;
+  --site-field: #302b27;
+  --site-ink: #f6f3ec;
+  --site-ink-soft: #e4ddd0;
+  --site-muted: #c9c0b2;
+  --site-accent: #f6f3ec;
+  --site-accent-deep: #ffffff;
+  --site-on-accent: #2a2622;
+  --site-danger: #f2b5a2;
+  --site-hint: #b0a799;
+  --site-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23f6f3ec' stroke-width='1.4'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+:where(html[data-page-background="black"]) #root .app-container.design-theme:where(:not(.app-container--home)),
+:where(html[data-page-background="black"]) #root .app-container.design-theme:where(:not(.app-container--home)) :is(.content, .pinup-board, .studio-section-start, .gr-page, .autograder-page, .profile-page, .my-learning-bar-page) {
+  --site-bg: #131110;
+  --site-stone: #22201e;
+  --site-stone-deep: #302d2a;
+  --site-rule: #34302c;
+  --site-rule-strong: #6d655c;
+  --site-field: #1a1816;
+  --site-ink: #f6f3ec;
+  --site-ink-soft: #e4ddd0;
+  --site-muted: #c9c0b2;
+  --site-accent: #f6f3ec;
+  --site-accent-deep: #ffffff;
+  --site-on-accent: #2a2622;
+  --site-danger: #f2b5a2;
+  --site-hint: #b0a799;
+  --site-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23f6f3ec' stroke-width='1.4'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+
 /* ---------- Page ground ---------- */
 #root .app-container.design-theme,
 #root .app-container.design-theme .app-main,
@@ -89,7 +162,8 @@
 
 /* ---------- Type ---------- */
 #root .app-container.design-theme:not(.app-container--home) { font-weight: 400; }
-#root .app-container.design-theme:not(.app-container--home) :is(p, li, label, button, input, textarea, select, summary, td, th, span, a, div) {
+/* :where() leaves maths symbols their own font without making this rule any stronger. */
+#root .app-container.design-theme:not(.app-container--home) :is(p, li, label, button, input, textarea, select, summary, td, th, span, a, div):not(:where(.katex, .katex *)) {
   font-family: var(--site-sans);
 }
 #root .app-container.design-theme:not(.app-container--home) .content :is(h1, h2) {
@@ -287,7 +361,6 @@
   padding: .8em 1em;
   caret-color: var(--site-ink);
 }
-#root .app-container.design-theme:not(.app-container--home) .content :is(input, textarea)::placeholder { color: #9a958d; }
 #root .app-container.design-theme:not(.app-container--home) .content :is(input:where(:not([type=checkbox], [type=radio], [type=file])), textarea, select):focus,
 #root .app-container.design-theme:not(.app-container--home) .content .pinup-board .studio-section-start :is(textarea, input[type=text], input:not([type])):focus {
   border-color: var(--site-ink); outline: 1px solid var(--site-ink); outline-offset: 0; background: var(--site-bg);
@@ -305,7 +378,7 @@
 }
 #root .app-container.design-theme .sb :is(.sb-top, .sb-footer, .sb-nav, .sb-group-label) { background: transparent; border-color: var(--site-rule); }
 #root .app-container.design-theme .sb :is(button, a, span, p, div, h2, h3, li) { font-family: var(--site-sans); }
-#root .app-container.design-theme .sb .sb-brand-name { font-family: var(--site-serif); font-weight: 600; font-size: 26px; letter-spacing: 0; color: var(--site-ink); }
+#root .app-container.design-theme .sb .sb-brand-name { font-family: var(--site-serif); font-weight: 600; font-size: 22px; letter-spacing: 0; color: var(--site-ink); }
 #root .app-container.design-theme .sb .sb-group-label { font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--site-muted); }
 #root .app-container.design-theme .sb :is(.sb-link, .sb-section-head, .sb-hist-item) {
   color: var(--site-ink-soft); background: transparent; border-color: var(--site-rule); border-radius: 0; box-shadow: none; font-size: 14px; font-weight: 400;
@@ -394,10 +467,6 @@
 #root .app-container.design-theme:not(.app-container--home) .content .profile-locale-option-label { font-size: 17px; color: var(--site-ink); letter-spacing: 0; text-transform: none; }
 #root .app-container.design-theme:not(.app-container--home) .content .profile-locale-option-code { color: var(--site-muted); }
 
-/* ---------- Sign-in modal ---------- */
-#root .app-container.design-theme .signin-modal { background: var(--site-bg); color: var(--site-ink); border-radius: 0; border: 1px solid var(--site-rule); }
-#root .app-container.design-theme .signin-modal :is(h1, h2) { font-family: var(--site-serif); font-weight: 500; color: var(--site-ink); }
-
 /* ---------- Learning progress page ---------- */
 #root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-book-link {
   font-family: var(--site-serif); font-weight: 500; font-size: inherit; color: var(--site-ink); -webkit-text-fill-color: currentColor; text-decoration: none;
@@ -426,10 +495,10 @@
 #root .app-container.design-theme:not(.app-container--home) .content :is(details, hr, .studio-ai-availability *) { border-color: var(--site-rule); }
 
 /* ---------- Architecture topics checklist (ArchitectureProgress) ---------- */
-#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > header strong {
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > header :is(h1, strong) {
   display: block; font-family: var(--site-serif); font-weight: 500; color: var(--site-ink); letter-spacing: -.01em; line-height: 1.05;
 }
-#root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-page:not(.my-learning-bar-page--embed) > header strong { font-size: clamp(40px, 4.6vw, 64px); margin-bottom: 16px; }
+#root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-page:not(.my-learning-bar-page--embed) > header h1 { margin-top: 0; font-size: clamp(40px, 4.6vw, 64px); margin-bottom: 16px; }
 #root .app-container.design-theme .sb .my-learning-bar-page > header strong { font-size: 21px; margin-bottom: 4px; }
 #root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > header p { color: var(--site-ink-soft); margin: 0; }
 #root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > header small {
@@ -461,7 +530,7 @@
   scrollbar-width: thin;
   scrollbar-color: var(--site-rule-strong) transparent;
 }
-#root .app-container.design-theme :is(.sb, .auth-prompt, .signin-modal) :is(button, a, summary, input, select, textarea):focus-visible {
+#root .app-container.design-theme :is(.sb, .auth-prompt) :is(button, a, summary, input, select, textarea):focus-visible {
   outline: 2px solid var(--site-accent); outline-offset: 2px;
 }
 #root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell .chat-input-text:focus-visible { outline: 0; }
@@ -472,7 +541,7 @@
   appearance: none;
   -webkit-appearance: none;
   padding-right: 44px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%2324251e' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-image: var(--site-arrow);
   background-repeat: no-repeat;
   background-position: right 16px center;
   background-size: 12px 8px;
@@ -612,9 +681,9 @@
 #root .app-container.design-theme .auth-prompt .auth-prompt-signin:hover { background: #ffffff; border-color: #ffffff; }
 
 /* ---------- Type: page titles in thin capitals ---------- */
-#root .app-container.design-theme:not(.app-container--home) .content :is(.pinup-title h1, .studio-simple-header h1, .studio-header h1, .profile-page-title, .my-learning-bar-title, .gr-course, .autograder-hero-title),
+#root .app-container.design-theme:not(.app-container--home) .content :is(.pinup-title h1, .studio-simple-header h1, .studio-header h1, .profile-page-title, .my-learning-bar-title, .gr-course, .autograder-hero-title, .page-state h1),
 #root .app-container.design-theme:not(.app-container--home) .content .learning-course-switch label,
-#root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-page:not(.my-learning-bar-page--embed) > header strong {
+#root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-page:not(.my-learning-bar-page--embed) > header h1 {
   font-family: var(--site-serif);
   font-weight: 200;
   font-style: normal;
@@ -626,10 +695,12 @@
   text-wrap: balance;
 }
 #root .app-container.design-theme:not(.app-container--home) .content .learning-course-switch label { font-size: clamp(40px, 5vw, 80px); }
+/* Beside a drawing there is less room: small enough to keep "ARCHITECTURE" on one line. */
+@media (min-width: 601px) { #root .app-container.design-theme:not(.app-container--home) .content :is(.studio-header h1, .my-learning-bar-page:not(.my-learning-bar-page--embed) > header h1) { font-size: clamp(40px, 5vw, 74px); } }
 @media (max-width: 600px) {
-  #root .app-container.design-theme:not(.app-container--home) .content :is(.pinup-title h1, .studio-simple-header h1, .studio-header h1, .profile-page-title, .my-learning-bar-title, .gr-course, .autograder-hero-title),
+  #root .app-container.design-theme:not(.app-container--home) .content :is(.pinup-title h1, .studio-simple-header h1, .studio-header h1, .profile-page-title, .my-learning-bar-title, .gr-course, .autograder-hero-title, .page-state h1),
   #root .app-container.design-theme:not(.app-container--home) .content .learning-course-switch label,
-  #root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-page:not(.my-learning-bar-page--embed) > header strong {
+  #root .app-container.design-theme:not(.app-container--home) .content .my-learning-bar-page:not(.my-learning-bar-page--embed) > header h1 {
     font-size: clamp(26px, 8.4vw, 44px);
     overflow-wrap: break-word;
   }
@@ -675,9 +746,10 @@
   border-color: var(--site-rule-strong);
   transition: border-color 150ms ease, background-color 150ms ease;
 }
-#root .app-container.design-theme:not(.app-container--home) .content :is(input, textarea)::placeholder { color: #7a7268; }
+#root .app-container.design-theme:not(.app-container--home) .content :is(input, textarea)::placeholder { color: var(--site-hint); }
 #root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell { background: var(--site-field); border-radius: 28px; padding-inline: 14px 8px; }
 #root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell .chat-input-text { background: transparent; }
+@media (max-width: 600px) { #root .app-container.design-theme:not(.app-container--home) .content .learning-input-shell .chat-input-text { padding-inline: 6px; } }
 
 /* ---------- Tabs and rules ---------- */
 #root .app-container.design-theme:not(.app-container--home) .content .pinup-tools { border-top-color: var(--site-rule-strong); }
@@ -751,3 +823,40 @@
 #root .app-container.design-theme:not(.app-container--home) .content .pinup-title > p {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
+
+/* ---------- Page states: loading, unknown address, failed page ---------- */
+#root .app-container.design-theme .content .page-state { padding-top: clamp(24px, 8vh, 96px); }
+#root .app-container.design-theme .content .page-state h1 { max-width: none; margin: 0 0 20px; text-wrap: balance; }
+#root .app-container.design-theme .content .page-state > p { max-width: 60ch; }
+#root .app-container.design-theme .content .page-state--loading { color: var(--site-muted); animation: page-loading-in 200ms 300ms both; }
+#root .app-container.design-theme .content .page-state-actions { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 28px; }
+#root .app-container.design-theme .content .page-state button {
+  min-height: 48px; margin-top: 12px; padding: 12px 24px; background: var(--site-accent); color: var(--site-on-accent);
+  border: 1px solid var(--site-accent); border-radius: 0; font: 500 15px/1.3 var(--site-sans); cursor: pointer;
+}
+@keyframes page-loading-in { from { opacity: 0; } }
+
+/* ---------- Accessibility helpers ---------- */
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* Comfortable tap targets for small text buttons and links. */
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page .focs-node__row :is(a, .focs-node__label) { display: flex; align-items: center; min-height: 28px; }
+#root .app-container.design-theme :is(.content, .sb) .my-learning-bar-page > a { display: inline-block; min-height: 26px; }
+#root .app-container.design-theme .content .studio-header-copy > a { display: inline-block; min-height: 28px; }
+#root .app-container.design-theme .content .learning-attachment-error { margin: 0 0 12px; color: var(--site-danger); }
+
+/* ---------- Chat: numbered answers and attachments ---------- */
+#root .app-container.design-theme .markdown-message:not(.markdown-message--user) ol > li::before {
+  font: 500 13px/1 var(--site-sans); color: var(--site-ink); background: transparent; border-color: var(--site-rule-strong);
+}
+#root .app-container.design-theme .markdown-message--pickable .markdown-pickable-hit { border-radius: 0; text-decoration-color: var(--site-rule-strong); }
+#root .app-container.design-theme .markdown-message--pickable .markdown-pickable-hit:hover { background: var(--site-stone); text-decoration-color: currentColor; }
+#root .app-container.design-theme .markdown-message--pickable .markdown-pickable-hit:focus-visible { outline-color: var(--site-accent); }
+#root .app-container.design-theme .chat-panel .attached-images-row { max-width: 760px; margin-block: 8px 12px; }
+
+/* One-line answers (a name, a link) start one line tall. */
+#root .app-container.design-theme .content .studio-card textarea[rows="1"] { min-height: 50px; }
+#root .app-container.design-theme .content .studio-card :is(blockquote, .studio-category) { color: var(--site-muted); border-color: var(--site-rule-strong); }
+#root .app-container.design-theme .content .studio-analysis { border-color: var(--site-rule); }
+#root .app-container.design-theme .markdown-message--user { background: var(--site-stone-deep); color: var(--site-ink); }
+/* The sidebar is narrower here; keep the whole name in view. */
+@media (max-width: 1432px) { #root .app-container.design-theme .sb .sb-brand-name { font-size: 17px; letter-spacing: .04em; } }

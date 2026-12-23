@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from typing import Any
 
-import fitz
+import pymupdf
 
 from deps import create_chat_completion
 from .models import (
@@ -42,7 +42,7 @@ def _strip_json_fence(raw_text: str) -> str:
 
 
 def _pdf_first_page_to_b64(pdf_bytes: bytes, dpi: int = 150) -> str:
-    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     try:
         pix = doc[0].get_pixmap(dpi=dpi)
         return base64.b64encode(pix.tobytes("png")).decode("utf-8")

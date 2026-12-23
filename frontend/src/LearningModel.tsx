@@ -2,13 +2,15 @@ import { STUDIO_LESSONS } from "./studio/lessons";
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import "./Chat.css";
-import { apiUrl } from "./apiBase";
-import { useCurriculum } from "./context/CurriculumContext";
+import { apiErrorMessage, apiUrl } from "./apiBase";
+import { useCurriculum, type MatchedCurriculumSection } from "./context/CurriculumContext";
 import {
   fetchTextbookTreeForId,
   focsOutlineToCurriculum,
   readSelectedTextbookId,
+  readTextbookOptionList,
   reconcileSelectedTextbookWithCatalog,
+  writeSelectedTextbookId,
 } from "./learningTextbooks";
 import MarkdownMessage from "./MarkdownMessage";
 import ProgressiveReply from "./ProgressiveReply";
@@ -16,37 +18,11 @@ import { getOrCreateStudentId } from "./utils/studentId";
 import { useAuth } from "./context/AuthContext";
 import { useSessionBridge } from "./context/SessionBridge";
 import { type OutlineSectionPreviewDetail } from "./LearningBarPanel";
-import {
-  SectionNoteButton,
-  SectionNotePanel,
-  useSectionNoteToggle,
-  type SectionNoteActions,
-} from "./TextbookSectionNote";
-import { useVerticalSplitPct } from "./hooks/useVerticalSplitPct";
+import { chatImageFromFile, chatImageFromVideo, MAX_CHAT_IMAGES } from "./utils/chatImage";
+import { sectionTokenFromTitle } from "./utils/sectionNotes";
 import { useDragScroll } from "./hooks/useDragScroll";
-import { FOCS_SECTION_NOTES } from "./data/focsSectionNotes";
-import { PracticePanel } from "./practice/PracticePanel";
-import { isProblemsSection, chapterOfProblems } from "./practice/isProblemsSection";
-import { getPracticeSet } from "./data/focsPracticeSets";
-import { GuidePanel } from "./guide/GuidePanel";
-import { isInductionGuideSection } from "./guide/chapterOfSection";
-import { INDUCTION_GUIDE } from "./guide/inductionGuide";
-import { getSectionNoteWithNewVocab, sectionTokenFromTitle, type BookAnchor } from "./utils/sectionNotes";
-import { FOCS_SECTION_TOKENS_PREORDER } from "./utils/focsSectionOrder";
 import { useLocale } from "./i18n/LocaleContext";
 import { LEARNING_CHAT_EXAMPLES } from "./learningChatExamples";
-import {
-  ONBOARDING_STEP_EVENT,
-  emitOnboardingNoteReady,
-  emitOnboardingProblemsReady,
-  emitOnboardingExpandPaths,
-  ONBOARDING_FINISHED_EVENT,
-} from "./onboarding/onboardingStorage";
-import {
-  ONBOARDING_NOTE_SECTION,
-  ONBOARDING_PROBLEMS_SECTION,
-  ONBOARDING_INDUCTION_EXPAND_PATHS,
-} from "./onboarding/onboardingDemoSection";
 import { WELCOME_MSG_SENTINEL } from "./i18n/messages";
 
 /** Left textbook panel width as % of layout (matches state rightPanelWidth). */
@@ -105,25 +81,56 @@ function readChatCollapsed(): boolean {
   }
 }
 
-/** Client-side cap for chat PDF attach; keep in line with backend MAX_USER_PDF_MB (default 100). */
-const MAX_PDF_UPLOAD_BYTES = 100 * 1024 * 1024;
-
-const NOTE_SPLIT_STORAGE_KEY = "ai_tutor_textbook_note_split_pct_v2";
-const NOTE_SPLIT_DEFAULT = 40;
-const NOTE_SPLIT_MIN = 22;
-const NOTE_SPLIT_MAX = 92;
-const PRACTICE_SPLIT_STORAGE_KEY = "ai_tutor_practice_split_pct_v1";
-const PRACTICE_SPLIT_DEFAULT = 62;
+/** Same limits as the backend: architecture_chat.py, and MAX_USER_PDF_MB for uploaded textbooks. */
+const MAX_PDF_MB = { architecture: 10, textbook: 100 };
+/** The backend refuses longer turns, and one refused turn would block the rest of the chat. */
+const MAX_HISTORY_TEXT = 16000;
+/** Phones and tablets have no screen capture. */
+const CAN_CAPTURE_SCREEN = typeof navigator.mediaDevices?.getDisplayMedia === "function";
 
 const INTAKE_REPLY_RE =
   /intake|pick one section|please answer all|study plan|closest match|new topic or review|可选小节|学习前/i;
 
-function buildChatApiHistory(msgs: { sender: string; text: string }[]) {
+type ChatEntry = {
+  sender: string;
+  text: string;
+  images?: string[];
+  progressive?: boolean;
+  /** A problem reported by this page, not something the tutor said. */
+  problem?: boolean;
+  render?: string;
+  description?: string;
+};
+
+type MatchedTopicPayload = {
+  name: string;
+  start_book?: number;
+  startBook?: number;
+  start?: number;
+  end_book?: number;
+  endBook?: number;
+  end?: number;
+};
+
+type ChatReplyPayload = {
+  matched_topic?: MatchedTopicPayload;
+  reply?: string;
+  confidence?: number;
+  reference_page_image_b64?: string;
+  reference_page_snippets_b64?: string[];
+  reference_section_pages_b64?: string[];
+  session_id?: string;
+  detail?: unknown;
+  error?: unknown;
+};
+
+function buildChatApiHistory(msgs: ChatEntry[], textbookId: string) {
   return msgs.filter((m) => {
-    if (m.text === WELCOME_MSG_SENTINEL) return false;
-    if (m.sender === "ai" && INTAKE_REPLY_RE.test(m.text || "")) return false;
+    if (m.problem || m.text === WELCOME_MSG_SENTINEL) return false;
+    // Setup questions from the textbook tutor. Architecture answers may well say "air intake".
+    if (textbookId !== "architecture" && m.sender === "ai" && INTAKE_REPLY_RE.test(m.text || "")) return false;
     return true;
-  }).map(({ sender, text }) => ({ sender, text }));
+  }).map(({ sender, text }) => ({ sender, text: text.slice(0, MAX_HISTORY_TEXT) }));
 }
 
 export default function LearningModel() {
@@ -169,24 +176,19 @@ export default function LearningModel() {
   }, [token]);
 
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<any[]>([]);
+  const [messages, setMessages] = useState<ChatEntry[]>([]);
   const { curriculumTree, setCurriculumTree } = useCurriculum();
   const [textbookId, setTextbookId] = useState(() => readSelectedTextbookId());
 
   const [architectureTopic, setArchitectureTopic] = useState<string | null>(() => new URLSearchParams(location.search).get("topic"));
   const architectureLesson = STUDIO_LESSONS.find(lesson => lesson.id === architectureTopic);
-  const [matchedSection, setMatchedSection] = useState<any>(null);
+  const [matchedSection, setMatchedSection] = useState<MatchedCurriculumSection | null>(null);
   const [dataMatchedTopic, setDataMatchedTopic] = useState<{
     name: string;
     startBook: number;
     endBook: number;
     sectionHint?: string;
   } | null>(null);
-  // Client-side trigger for Practice mode (eng-review #2/#3): captured synchronously
-  // from the outline click, NOT from the server-set dataMatchedTopic.
-  const [activeSectionTitle, setActiveSectionTitle] = useState<string | null>(null);
-  const [practiceViewNote, setPracticeViewNote] = useState(false);
-  const [guideViewNote, setGuideViewNote] = useState(false);
   const [referencePageImage, setReferencePageImage] = useState<string | null>(null);
   const [referencePageSnippets, setReferencePageSnippets] = useState<string[] | null>(null);
   const [referenceSectionPages, setReferenceSectionPages] = useState<string[] | null>(null);
@@ -195,14 +197,11 @@ export default function LearningModel() {
   const [outlinePreviewError, setOutlinePreviewError] = useState<string | null>(null);
   const [enlargedImageSrc, setEnlargedImageSrc] = useState<string | null>(null);
   const [textbookZoomPct, setTextbookZoomPct] = useState(readStoredTextbookZoomPct);
-  const [bookHighlight, setBookHighlight] = useState<string | null>(null);
-  const pendingBookPageRef = useRef<number | null>(null);
-  const bookHighlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  /** Closes the section Note split; wired after useSectionNoteToggle mounts. */
-  const closeSectionNoteRef = useRef<() => void>(() => {});
-  const textbookImgRef = useRef<HTMLDivElement>(null);
   const textbookPan = useDragScroll();
   const [attachedImages, setAttachedImages] = useState<string[]>([]);
+  const [attachmentError, setAttachmentError] = useState<string | null>(null);
+  /** The question being answered now. A different value means its answer is no longer wanted. */
+  const activeRequest = useRef<AbortController | null>(null);
   const [pdfAttachment, setPdfAttachment] = useState<{ name: string; dataUrl: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
@@ -312,12 +311,8 @@ export default function LearningModel() {
         setLeftPanelOpen(true);
         return;
       }
-      closeSectionNoteRef.current();
       setOutlinePreviewError(null);
       setLeftPanelOpen(true);
-      setActiveSectionTitle(detail.sectionTitle);
-      setPracticeViewNote(false);
-      setGuideViewNote(false);
       setDataMatchedTopic(null);
       setMatchedSection(null);
       setReferencePageImage(null);
@@ -451,16 +446,8 @@ export default function LearningModel() {
   // Learning Progress now lives in the global Sidebar (see Sidebar.tsx). The
   // in-workspace learning-bar column + its resize/collapse machinery were removed.
 
-  const practiceChapter = isProblemsSection(activeSectionTitle)
-    ? chapterOfProblems(activeSectionTitle)
-    : null;
-  const practiceActive = Boolean(practiceChapter && getPracticeSet(practiceChapter));
-  const guideActive = textbookId === "focs" && isInductionGuideSection(activeSectionTitle);
-
   const hasLeftPanelContent = Boolean(
     architectureLesson ||
-    practiceActive ||
-      guideActive ||
       dataMatchedTopic ||
       matchedSection ||
       outlinePreviewLoading ||
@@ -538,63 +525,61 @@ export default function LearningModel() {
     [rightPanelWidth, handleResizeMove, handleResizeEnd]
   );
 
+  const attachImages = useCallback((images: string[]) => {
+    const room = MAX_CHAT_IMAGES - attachedImages.length;
+    if (images.length > room) setAttachmentError(t("learning.tooManyImages", { max: String(MAX_CHAT_IMAGES) }));
+    setAttachedImages((prev) => [...prev, ...images].slice(0, MAX_CHAT_IMAGES));
+  }, [attachedImages.length, t]);
+
+  const attachFiles = useCallback(async (files: File[]) => {
+    setAttachmentError(null);
+    const isPdf = (file: File) => file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+    const pdf = files.find(isPdf);
+    if (pdf) {
+      const maxMb = textbookId === "architecture" ? MAX_PDF_MB.architecture : MAX_PDF_MB.textbook;
+      if (pdf.size > maxMb * 1024 * 1024) setAttachmentError(t("learning.pdfTooLarge", { max: String(maxMb) }));
+      else {
+        const reader = new FileReader();
+        reader.onload = () => setPdfAttachment({ name: pdf.name, dataUrl: String(reader.result) });
+        reader.readAsDataURL(pdf);
+      }
+    }
+    const pictures = files.filter((file) => !isPdf(file) && file.type.startsWith("image/"));
+    const opened = await Promise.allSettled(pictures.map(chatImageFromFile));
+    if (opened.some((result) => result.status === "rejected")) setAttachmentError(t("learning.imageUnreadable"));
+    attachImages(opened.flatMap((result) => (result.status === "fulfilled" ? [result.value] : [])));
+  }, [attachImages, t, textbookId]);
+
   /** Screen/window capture: grab one frame and attach. */
   const handleScreenshot = useCallback(async () => {
-    if (!navigator.mediaDevices?.getDisplayMedia) {
-      alert(t("learning.errNoCapture"));
-      return;
-    }
     try {
       const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
       const video = document.createElement("video");
       video.srcObject = stream;
       video.muted = true;
       await video.play();
-      const w = video.videoWidth;
-      const h = video.videoHeight;
-      if (!w || !h) {
+      if (!video.videoWidth || !video.videoHeight) {
         stream.getTracks().forEach((t) => t.stop());
         return;
       }
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        stream.getTracks().forEach((t) => t.stop());
-        return;
-      }
-      ctx.drawImage(video, 0, 0);
+      const image = chatImageFromVideo(video);
       stream.getTracks().forEach((t) => t.stop());
-      const dataUrl = canvas.toDataURL("image/png");
-      setAttachedImages((prev) => [...prev, dataUrl]);
+      attachImages([image]);
     } catch (err) {
       if ((err as Error).name !== "NotAllowedError") {
         console.error("Screenshot failed:", err);
-        alert(t("learning.errScreenshot"));
+        setAttachmentError(t("learning.errScreenshot"));
       }
     }
-  }, [t]);
+  }, [attachImages, t]);
 
   /** On paste, attach images from the clipboard if present. */
   const handlePaste = useCallback((e: React.ClipboardEvent) => {
-    const items = e.clipboardData?.items;
-    if (!items) return;
-    for (const item of items) {
-      if (item.type.startsWith("image/")) {
-        e.preventDefault();
-        const file = item.getAsFile();
-        if (!file) continue;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = reader.result as string;
-          if (dataUrl) setAttachedImages((prev) => [...prev, dataUrl]);
-        };
-        reader.readAsDataURL(file);
-        break;
-      }
-    }
-  }, []);
+    const pictures = Array.from(e.clipboardData?.files ?? []).filter((file) => file.type.startsWith("image/"));
+    if (!pictures.length) return;
+    e.preventDefault();
+    void attachFiles(pictures);
+  }, [attachFiles]);
 
   // ============================
   // UTILS
@@ -609,194 +594,14 @@ export default function LearningModel() {
     setMessages((prev) => [...prev, { sender: "ai", text, progressive }]);
   };
 
+  const addProblem = (text: string) => setMessages((prev) => [...prev, { sender: "ai", text, problem: true }]);
+
   // ============================
   // SEND MESSAGE → BACKEND → SHOW REPLY
   // ============================
-  const sendChatMessage = useCallback(
-    async (userText: string, opts?: { clearInput?: boolean }) => {
-      const trimmed = userText.trim();
-      if (!trimmed || isAwaitingReply) return;
-      setOutlinePreviewError(null);
-
-      if (opts?.clearInput) setInput("");
-
-      addUserMessage(trimmed);
-      setAttachedImages([]);
-      setPdfAttachment(null);
-      setIsAwaitingReply(true);
-
-      const CHAT_TIMEOUT_MS = 120000;
-      const controller = new AbortController();
-      let timeoutId: ReturnType<typeof setTimeout> | null = setTimeout(() => controller.abort(), CHAT_TIMEOUT_MS);
-
-      try {
-        const headers: Record<string, string> = {
-          "Content-Type": "application/json",
-        };
-        if (token) {
-          headers["Authorization"] = `Bearer ${token}`;
-        }
-        const sectionHint =
-          dataMatchedTopic?.sectionHint ??
-          (dataMatchedTopic?.name ? sectionTokenFromTitle(dataMatchedTopic.name) : null);
-        const resp = await fetch(apiUrl(textbookId === "architecture" ? "/api/studio/learning-chat" : "/api/chat"), {
-          method: "POST",
-          headers,
-          body: JSON.stringify({
-            message: trimmed + chatLanguageSuffix(),
-            history: textbookId === "architecture" ? buildChatApiHistory(messages).slice(-12) : sectionHint ? [] : buildChatApiHistory(messages),
-            student_id: studentId,
-            session_id: sessionId,
-            textbook_id: textbookId,
-            section_hint: textbookId === "architecture" ? architectureTopic : sectionHint,
-          }),
-          signal: controller.signal,
-        });
-        if (timeoutId) clearTimeout(timeoutId);
-        timeoutId = null;
-
-        const data = (await resp.json()) as {
-          matched_topic?: any;
-          reply?: string;
-          confidence?: number;
-          reference_page_image_b64?: string;
-          reference_page_snippets_b64?: string[];
-          reference_section_pages_b64?: string[];
-          session_id?: string;
-          detail?: string;
-          error?: string;
-        };
-        if (data?.session_id && !sessionId) {
-          setSessionId(data.session_id);
-          setRefreshTrigger((n) => n + 1);
-        }
-        if (!resp.ok) {
-          const detail = data?.detail || data?.error || "Backend request failed.";
-          addAIMessage(`Backend error: ${detail}`);
-          return;
-        }
-
-        const reply = data.reply || "[Empty reply]";
-        const conf = typeof data.confidence === "number" ? data.confidence : null;
-
-        if (data.matched_topic) {
-          const sb = data.matched_topic.start_book ?? data.matched_topic.startBook ?? data.matched_topic.start;
-          const eb = data.matched_topic.end_book ?? data.matched_topic.endBook ?? data.matched_topic.end;
-          setDataMatchedTopic({
-            name: data.matched_topic.name,
-            startBook: sb,
-            endBook: eb,
-            sectionHint: sectionTokenFromTitle(data.matched_topic.name) || undefined,
-          });
-        } else {
-          setDataMatchedTopic(null);
-          setMatchedSection(null);
-        }
-        if (data.reference_section_pages_b64?.length) {
-          setReferenceSectionPages(
-            data.reference_section_pages_b64.map((b64) => `data:image/png;base64,${b64}`)
-          );
-          setSectionPageIndex(0);
-          setReferencePageSnippets(null);
-          setReferencePageImage(null);
-        } else if (data.reference_page_snippets_b64?.length) {
-          setReferencePageSnippets(
-            data.reference_page_snippets_b64.map((b64) => `data:image/png;base64,${b64}`)
-          );
-          setReferencePageImage(null);
-          setReferenceSectionPages(null);
-        } else if (data.reference_page_image_b64) {
-          setReferencePageImage(`data:image/png;base64,${data.reference_page_image_b64}`);
-          setReferencePageSnippets(null);
-          setReferenceSectionPages(null);
-        }
-
-        if (conf === null) {
-          addAIMessage(reply, true);
-        } else {
-          addAIMessage(`${reply}\n\nConfidence: ${conf}/100`, true);
-        }
-      } catch (err) {
-        if (timeoutId) clearTimeout(timeoutId);
-        if ((err as Error).name === "AbortError") {
-          addAIMessage(t("learning.errTimeout"));
-        } else {
-          addAIMessage(t("learning.errBackend"));
-        }
-      } finally {
-        setIsAwaitingReply(false);
-      }
-    },
-    [
-      isAwaitingReply,
-      token,
-      messages,
-      studentId,
-      sessionId,
-      textbookId,
-      setSessionId,
-      setRefreshTrigger,
-      chatLanguageSuffix,
-      t,
-      dataMatchedTopic,
-    ]
-  );
-
-  const handleAskChat = useCallback(
-    (question: string) => {
-      if (chatCollapsed) expandChatPanel();
-      void sendChatMessage(question);
-    },
-    [chatCollapsed, expandChatPanel, sendChatMessage]
-  );
-
-  const handleJumpToBook = useCallback(
-    async (anchor: BookAnchor, highlightLabel: string) => {
-      setLeftPanelOpen(true);
-      setBookHighlight(highlightLabel);
-      if (bookHighlightTimerRef.current) clearTimeout(bookHighlightTimerRef.current);
-      bookHighlightTimerRef.current = setTimeout(() => setBookHighlight(null), 9000);
-
-      const inRange =
-        dataMatchedTopic &&
-        referenceSectionPages?.length &&
-        anchor.bookPage >= dataMatchedTopic.startBook &&
-        anchor.bookPage <= dataMatchedTopic.endBook;
-
-      if (inRange) {
-        const idx = anchor.bookPage - dataMatchedTopic!.startBook;
-        setSectionPageIndex(Math.max(0, Math.min(idx, referenceSectionPages!.length - 1)));
-        requestAnimationFrame(() => {
-          textbookImgRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-        });
-        return;
-      }
-
-      pendingBookPageRef.current = anchor.bookPage;
-      await handleOutlineSectionPreview({
-        sectionTitle: anchor.sectionTitle,
-        path: anchor.sectionHint ?? anchor.sectionTitle,
-        startBook: anchor.startBook,
-        endBook: anchor.endBook,
-        sectionHint: anchor.sectionHint ?? sectionTokenFromTitle(anchor.sectionTitle) ?? "",
-      });
-    },
-    [dataMatchedTopic, referenceSectionPages, handleOutlineSectionPreview]
-  );
-
-  useEffect(() => {
-    if (pendingBookPageRef.current == null || !referenceSectionPages?.length || !dataMatchedTopic) return;
-    const bookPage = pendingBookPageRef.current;
-    pendingBookPageRef.current = null;
-    const idx = bookPage - dataMatchedTopic.startBook;
-    setSectionPageIndex(Math.max(0, Math.min(idx, referenceSectionPages.length - 1)));
-    requestAnimationFrame(() => {
-      textbookImgRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-  }, [referenceSectionPages, dataMatchedTopic]);
-
   const handleSend = async (textOverride?: string, renderImage = false) => {
     const userText = (textOverride ?? input).trim();
+    const history = buildChatApiHistory(messages, textbookId);
     const hasImages = attachedImages.length > 0;
     const pdfSnapshot = pdfAttachment;
     const hasPdf = Boolean(pdfSnapshot);
@@ -820,6 +625,7 @@ export default function LearningModel() {
     setInput("");
     setAttachedImages([]);
     setPdfAttachment(null);
+    setAttachmentError(null);
     setIsAwaitingReply(true);
 
     const imagesB64 = hasImages
@@ -828,20 +634,12 @@ export default function LearningModel() {
         )
       : undefined;
 
-    let data:
-      | {
-          matched_topic?: any;
-          reply?: string;
-          confidence?: number;
-          reference_page_image_b64?: string;
-          reference_page_snippets_b64?: string[];
-          reference_section_pages_b64?: string[];
-          session_id?: string;
-        }
-      | undefined;
+    let data: ChatReplyPayload | undefined;
     const CHAT_TIMEOUT_MS = renderImage ? 195000 : 120000;
     const controller = new AbortController();
-    let timeoutId: ReturnType<typeof setTimeout> | null = setTimeout(() => controller.abort(), CHAT_TIMEOUT_MS);
+    const timeoutId = setTimeout(() => controller.abort(), CHAT_TIMEOUT_MS);
+    activeRequest.current = controller;
+    const stillWanted = () => activeRequest.current === controller;
 
     try {
       const headers: Record<string, string> = {
@@ -851,15 +649,15 @@ export default function LearningModel() {
         headers["Authorization"] = `Bearer ${token}`;
       }
       if (renderImage) {
-        const context = buildChatApiHistory(messages).slice(-6).map(turn => `${turn.sender}: ${turn.text}`).join("\n").slice(-6000);
+        const context = history.slice(-6).map(turn => `${turn.sender}: ${turn.text}`).join("\n").slice(-6000);
         const response = await fetch(apiUrl("/api/studio/chat-render"), {
           method: "POST", headers, signal: controller.signal,
           body: JSON.stringify({ description: userText, context }),
         });
         const result = await response.json();
-        if (timeoutId) clearTimeout(timeoutId);
+        if (!stillWanted()) return;
         if (!response.ok || typeof result.image !== "string" || !result.image.startsWith("data:image/png;base64,")) {
-          addAIMessage(typeof result.detail === "string" ? result.detail : "Could not create this render.");
+          addProblem(apiErrorMessage(result, "Could not create this render."));
           return;
         }
         setMessages(prev => [...prev, { sender: "ai", text: "Concept render", render: result.image, description: userText }]);
@@ -873,7 +671,8 @@ export default function LearningModel() {
         headers,
         body: JSON.stringify({
           message: apiMessage + chatLanguageSuffix(),
-          history: textbookId === "architecture" ? buildChatApiHistory(messages).slice(-12) : sectionHint ? [] : buildChatApiHistory(messages),
+          student_text: apiMessage,
+          history: textbookId === "architecture" ? history.slice(-12) : sectionHint ? [] : history,
           images_b64: imagesB64,
           pdf_b64: hasPdf ? pdfSnapshot!.dataUrl : undefined,
           student_id: studentId,
@@ -883,28 +682,25 @@ export default function LearningModel() {
         }),
         signal: controller.signal,
       });
-      if (timeoutId) clearTimeout(timeoutId);
-      timeoutId = null;
-
       data = await resp.json();
+      if (!stillWanted()) return;
       // Track session ID for subsequent messages
-      if (data?.session_id && !sessionId) {
+      if (data?.session_id) {
         setSessionId(data.session_id);
         setRefreshTrigger((n) => n + 1);
       }
       if (!resp.ok) {
-        const detail = (data as any)?.detail || (data as any)?.error || "Backend request failed.";
-        addAIMessage(`Backend error: ${detail}`);
+        addProblem(apiErrorMessage(data, t("learning.errBackendGeneric")));
         return;
       }
-      if (!data) { addAIMessage(t("learning.errEmptyResponse")); return; }
+      if (!data?.reply) { addProblem(t("learning.errEmptyResponse")); return; }
 
-      const reply = data.reply || "[Empty reply]";
+      const reply = data.reply;
       const conf = typeof data.confidence === "number" ? data.confidence : null;
 
       if (data.matched_topic) {
-        const sb = data.matched_topic.start_book ?? data.matched_topic.startBook ?? data.matched_topic.start;
-        const eb = data.matched_topic.end_book ?? data.matched_topic.endBook ?? data.matched_topic.end;
+        const sb = data.matched_topic.start_book ?? data.matched_topic.startBook ?? data.matched_topic.start ?? 0;
+        const eb = data.matched_topic.end_book ?? data.matched_topic.endBook ?? data.matched_topic.end ?? 0;
         setDataMatchedTopic({
           name: data.matched_topic.name,
           startBook: sb,
@@ -948,14 +744,14 @@ export default function LearningModel() {
         matchCurriculum(userText || displayMessage);
       }
     } catch (err) {
-      if (timeoutId) clearTimeout(timeoutId);
-      if ((err as Error).name === "AbortError") {
-        addAIMessage(t("learning.errTimeout"));
-      } else {
-        addAIMessage(t("learning.errBackend"));
-      }
+      if (!stillWanted()) return;
+      addProblem(t((err as Error).name === "AbortError" ? "learning.errTimeout" : "learning.errBackend"));
     } finally {
-      setIsAwaitingReply(false);
+      clearTimeout(timeoutId);
+      if (stillWanted()) {
+        activeRequest.current = null;
+        setIsAwaitingReply(false);
+      }
     }
   };
 
@@ -963,21 +759,15 @@ export default function LearningModel() {
   // MATCH CURRICULUM SECTION
   // ============================
   const matchCurriculum = (question: string) => {
-    if (
-      !curriculumTree ||
-      typeof curriculumTree !== "object" ||
-      !Array.isArray(curriculumTree.topics)
-    ) {
-      return;
-    }
+    if (!Array.isArray(curriculumTree?.topics)) return;
 
-    let best: any = null;
+    let best: MatchedCurriculumSection | null = null;
     let score = 0;
 
-    curriculumTree.topics.forEach((t: any) => {
-      if (!Array.isArray(t.chapters)) return;
+    for (const t of curriculumTree.topics) {
+      if (!Array.isArray(t.chapters)) continue;
 
-      t.chapters.forEach((c: any) => {
+      for (const c of t.chapters) {
         const text = (c.chapter + " " + c.key_points.join(" ")).toLowerCase();
         const q = question.toLowerCase();
 
@@ -990,8 +780,8 @@ export default function LearningModel() {
           score = s;
           best = { topic: t.topic, chapter: c.chapter, key_points: c.key_points };
         }
-      });
-    });
+      }
+    }
 
     setMatchedSection(best);
   };
@@ -1001,44 +791,49 @@ export default function LearningModel() {
   // ============================
   const hasUserMessage = messages.some((m) => m.sender === "user");
 
+  const stopWaiting = () => {
+    activeRequest.current?.abort();
+    activeRequest.current = null;
+    setIsAwaitingReply(false);
+  };
+
   const reset = () => {
+    stopWaiting();
     setMessages([]);
     setArchitectureTopic(null);
     setSessionId(null);
     setMatchedSection(null);
     setDataMatchedTopic(null);
-    setActiveSectionTitle(null);
     setReferencePageImage(null);
     setReferencePageSnippets(null);
     setReferenceSectionPages(null);
     setSectionPageIndex(0);
     setEnlargedImageSrc(null);
     setPdfAttachment(null);
-    setIsAwaitingReply(false);
+    setAttachedImages([]);
+    setAttachmentError(null);
     setOutlinePreviewLoading(false);
     setOutlinePreviewError(null);
   };
 
   const loadSession = async (sid: string) => {
-    if (textbookId === "architecture") { addAIMessage("Previous textbook chats are separate from architecture learning. Start a new architecture question here."); return; }
     if (!token) return;
+    stopWaiting();
     try {
       const resp = await fetch(apiUrl(`/api/sessions/${sid}`), {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!resp.ok) return;
-      const data = await resp.json();
-      const msgs = (data.messages || []).map((m: any) => ({
-        sender: m.sender,
-        text: m.text,
-      }));
-      const cleaned = buildChatApiHistory(msgs);
-      setMessages(cleaned);
-      setSessionId(sid);
+      if (!resp.ok) throw new Error(`session ${resp.status}`);
+      const data = (await resp.json()) as { textbook_id?: string | null; messages?: ChatEntry[] };
+      const book = data.textbook_id;
+      const canContinue = book === "architecture" || readTextbookOptionList().some((option) => option.id === book);
+      if (book && canContinue && book !== textbookId) writeSelectedTextbookId(book);
+      setMessages((data.messages || []).map(({ sender, text }) => ({ sender, text })));
+      // A chat about a book that is no longer here can still be read. New questions start a new chat.
+      setSessionId(canContinue ? sid : null);
       setMatchedSection(null);
       setDataMatchedTopic(null);
-      setActiveSectionTitle(null);
-      setReferencePageImage(null);
+        setReferencePageImage(null);
       setReferencePageSnippets(null);
       setReferenceSectionPages(null);
       setSectionPageIndex(0);
@@ -1046,6 +841,7 @@ export default function LearningModel() {
       setOutlinePreviewError(null);
     } catch (e) {
       console.error("Failed to load session", e);
+      addProblem(t("learning.errOpenChat"));
     }
   };
 
@@ -1056,85 +852,6 @@ export default function LearningModel() {
 
   // keep the bridge wrappers pointing at the latest closures
   sessionApiRef.current = { load: loadSession, newChat: handleNewChat, preview: handleOutlineSectionPreview };
-
-  const activeSectionNote = useMemo(() => {
-    if (textbookId !== "focs" || !dataMatchedTopic) return null;
-    return getSectionNoteWithNewVocab(
-      FOCS_SECTION_NOTES,
-      FOCS_SECTION_TOKENS_PREORDER,
-      dataMatchedTopic.sectionHint,
-      dataMatchedTopic.name
-    );
-  }, [textbookId, dataMatchedTopic]);
-
-  const sectionNoteLabel = dataMatchedTopic
-    ? `${dataMatchedTopic.sectionHint ?? ""}:${dataMatchedTopic.name}`
-    : "";
-
-  const sectionNoteToggle = useSectionNoteToggle(sectionNoteLabel);
-
-  closeSectionNoteRef.current = () => {
-    sectionNoteToggle.setOpen(false);
-    setPracticeViewNote(false);
-    setGuideViewNote(false);
-  };
-
-  useEffect(() => {
-    const onTourStep = (e: Event) => {
-      const stepId = (e as CustomEvent<{ stepId?: string }>).detail?.stepId;
-      if (stepId === "note") {
-        void (async () => {
-          await handleOutlineSectionPreview(ONBOARDING_NOTE_SECTION);
-          window.setTimeout(() => {
-            sectionNoteToggle.setOpen(true);
-            emitOnboardingNoteReady();
-          }, 0);
-        })();
-      } else if (stepId === "problems") {
-        sectionNoteToggle.setOpen(false);
-        setPracticeViewNote(false);
-        emitOnboardingExpandPaths(ONBOARDING_INDUCTION_EXPAND_PATHS);
-        void (async () => {
-          await handleOutlineSectionPreview(ONBOARDING_PROBLEMS_SECTION);
-          emitOnboardingProblemsReady();
-        })();
-      }
-    };
-    window.addEventListener(ONBOARDING_STEP_EVENT, onTourStep);
-    return () => window.removeEventListener(ONBOARDING_STEP_EVENT, onTourStep);
-  }, [handleOutlineSectionPreview, sectionNoteToggle.setOpen]);
-
-  useEffect(() => {
-    const onFinished = () => closeSectionNoteRef.current();
-    window.addEventListener(ONBOARDING_FINISHED_EVENT, onFinished);
-    return () => window.removeEventListener(ONBOARDING_FINISHED_EVENT, onFinished);
-  }, []);
-
-  const sectionNoteActions: SectionNoteActions = useMemo(
-    () => ({
-      onAskChat: handleAskChat,
-      onJumpToBook: handleJumpToBook,
-    }),
-    [handleAskChat, handleJumpToBook]
-  );
-
-  const noteSplitActive = Boolean(
-    sectionNoteToggle.open && activeSectionNote && dataMatchedTopic && !practiceActive && !guideActive
-  );
-
-  const noteSplit = useVerticalSplitPct({
-    storageKey: NOTE_SPLIT_STORAGE_KEY,
-    defaultPct: NOTE_SPLIT_DEFAULT,
-    minPct: NOTE_SPLIT_MIN,
-    maxPct: NOTE_SPLIT_MAX,
-  });
-
-  const practiceSplit = useVerticalSplitPct({
-    storageKey: PRACTICE_SPLIT_STORAGE_KEY,
-    defaultPct: PRACTICE_SPLIT_DEFAULT,
-    minPct: NOTE_SPLIT_MIN,
-    maxPct: NOTE_SPLIT_MAX,
-  });
 
   const openEnlargedIfNotDrag = useCallback(
     (src: string) => {
@@ -1257,18 +974,9 @@ export default function LearningModel() {
           {referenceSectionPages?.length ? (
             <>
               <div
-                ref={textbookImgRef}
-                className={`reference-page-img-wrap reference-page-img-wrap--zoom${bookHighlight ? " reference-page-img-wrap--highlight" : ""}`}
+                className="reference-page-img-wrap reference-page-img-wrap--zoom"
                 style={textbookZoomStyle}
               >
-                {bookHighlight ? (
-                  <div className="book-page-highlight-callout" aria-live="polite">
-                    <span className="book-page-highlight-arrow" aria-hidden>
-                      ↳
-                    </span>
-                    <span className="book-page-highlight-label">{t("note.inTheBook")} {bookHighlight}</span>
-                  </div>
-                ) : null}
                 <img
                   src={referenceSectionPages[sectionPageIndex]}
                   alt={`Section page ${sectionPageIndex + 1}`}
@@ -1324,7 +1032,7 @@ export default function LearningModel() {
       {/* LEFT: textbook / reference (when content exists; can collapse) */}
       {showLeftColumn && (
       <div
-        className={`right-panel${noteSplitActive ? " right-panel--note-split" : ""}`}
+        className="right-panel"
         style={{
           flex: chatCollapsed ? "1 1 100%" : `0 0 ${rightPanelWidth}%`,
         }}
@@ -1351,13 +1059,6 @@ export default function LearningModel() {
                 </span>
               </div>
               <div className="left-panel-topic-bar-actions">
-                {activeSectionNote ? (
-                  <SectionNoteButton
-                    open={sectionNoteToggle.open}
-                    onToggle={() => sectionNoteToggle.setOpen((v) => !v)}
-                    panelId={sectionNoteToggle.panelId}
-                  />
-                ) : null}
                 <button
                   type="button"
                   className="left-panel-hide-btn left-panel-hide-btn--in-bar"
@@ -1382,139 +1083,7 @@ export default function LearningModel() {
           </div>
         )}
 
-        {practiceActive ? (
-          <div className="textbook-note-split" ref={practiceSplit.containerRef}>
-            <div
-              className="textbook-note-pane"
-              data-onboarding="chapter-practice"
-              style={{ flex: `0 0 ${practiceSplit.pct}%` }}
-            >
-              {practiceViewNote && activeSectionNote ? (
-                <div className="left-panel-section-note">
-                  <button
-                    type="button"
-                    onClick={() => setPracticeViewNote(false)}
-                    style={{
-                      background: "none",
-                      border: "none",
-                      color: "#0f766e",
-                      textDecoration: "underline",
-                      cursor: "pointer",
-                      padding: "6px 0",
-                      fontSize: "0.8rem",
-                    }}
-                  >
-                    ← Back to practice
-                  </button>
-                  <SectionNotePanel
-                    note={activeSectionNote}
-                    panelId={sectionNoteToggle.panelId}
-                    actions={sectionNoteActions}
-                  />
-                </div>
-              ) : (
-                <PracticePanel
-                  chapter={practiceChapter!}
-                  textbookId={textbookId}
-                  chapterTitle={`Chapter ${practiceChapter}`}
-                  token={token}
-                  onViewNote={activeSectionNote ? () => setPracticeViewNote(true) : undefined}
-                />
-              )}
-            </div>
-            <div
-              className="textbook-note-split-handle"
-              role="separator"
-              aria-orientation="horizontal"
-              aria-label={t("learning.resizeNote")}
-              aria-valuenow={Math.round(practiceSplit.pct)}
-              onMouseDown={practiceSplit.onResizeStart}
-              title={t("learning.resizeNoteTitle")}
-            >
-              <span className="textbook-note-split-handle-grip" aria-hidden />
-            </div>
-            <div className="textbook-pages-pane">{textbookBody}</div>
-          </div>
-        ) : guideActive ? (
-          <div className="textbook-note-split" ref={practiceSplit.containerRef}>
-            <div
-              className="textbook-note-pane"
-              data-onboarding="chapter-guide"
-              style={{ flex: `0 0 ${practiceSplit.pct}%` }}
-            >
-              {guideViewNote && activeSectionNote ? (
-                <div className="left-panel-section-note">
-                  <button
-                    type="button"
-                    onClick={() => setGuideViewNote(false)}
-                    style={{
-                      background: "none",
-                      border: "none",
-                      color: "#0f766e",
-                      textDecoration: "underline",
-                      cursor: "pointer",
-                      padding: "6px 0",
-                      fontSize: "0.8rem",
-                    }}
-                  >
-                    ← Back to walkthrough
-                  </button>
-                  <SectionNotePanel
-                    note={activeSectionNote}
-                    panelId={sectionNoteToggle.panelId}
-                    actions={sectionNoteActions}
-                  />
-                </div>
-              ) : (
-                <GuidePanel
-                  script={INDUCTION_GUIDE}
-                  textbookId={textbookId}
-                  onViewNote={activeSectionNote ? () => setGuideViewNote(true) : undefined}
-                  onOpenProblems={() => void handleOutlineSectionPreview(ONBOARDING_PROBLEMS_SECTION)}
-                />
-              )}
-            </div>
-            <div
-              className="textbook-note-split-handle"
-              role="separator"
-              aria-orientation="horizontal"
-              aria-label={t("learning.resizeNote")}
-              aria-valuenow={Math.round(practiceSplit.pct)}
-              onMouseDown={practiceSplit.onResizeStart}
-              title={t("learning.resizeNoteTitle")}
-            >
-              <span className="textbook-note-split-handle-grip" aria-hidden />
-            </div>
-            <div className="textbook-pages-pane">{textbookBody}</div>
-          </div>
-        ) : noteSplitActive && activeSectionNote ? (
-          <div className="textbook-note-split" ref={noteSplit.containerRef}>
-            <div
-              className="textbook-note-pane"
-              style={{ flex: `0 0 ${noteSplit.pct}%` }}
-            >
-              <SectionNotePanel
-                note={activeSectionNote}
-                panelId={sectionNoteToggle.panelId}
-                actions={sectionNoteActions}
-              />
-            </div>
-            <div
-              className="textbook-note-split-handle"
-              role="separator"
-              aria-orientation="horizontal"
-              aria-label={t("learning.resizeNote")}
-              aria-valuenow={Math.round(noteSplit.pct)}
-              onMouseDown={noteSplit.onResizeStart}
-              title={t("learning.resizeNoteTitle")}
-            >
-              <span className="textbook-note-split-handle-grip" aria-hidden />
-            </div>
-            <div className="textbook-pages-pane">{textbookBody}</div>
-          </div>
-        ) : (
-          <div className="textbook-pages-pane textbook-pages-pane--full">{textbookBody}</div>
-        )}
+        <div className="textbook-pages-pane textbook-pages-pane--full">{textbookBody}</div>
       </div>
       )}
 
@@ -1597,9 +1166,9 @@ export default function LearningModel() {
               >
                 {m.text}
               </Bubble>
-              {m.images?.length > 0 && (
+              {!!m.images?.length && (
                 <div className="msg-user-images">
-                  {m.images.map((src: string, j: number) => (
+                  {m.images.map((src, j) => (
                     <img key={j} src={src} alt="" className="msg-user-thumb" />
                   ))}
                 </div>
@@ -1622,6 +1191,8 @@ export default function LearningModel() {
             </div>
           )}
         </div>
+
+        {attachmentError && <p className="learning-attachment-error" role="alert">{attachmentError}</p>}
 
         {/* Selected image previews */}
         {(attachedImages.length > 0 || pdfAttachment) && (
@@ -1690,40 +1261,14 @@ export default function LearningModel() {
           className="hidden-file-input"
           aria-hidden
           onChange={(e) => {
-            const files = e.target.files;
-            if (!files?.length) return;
-            Array.from(files).forEach((file) => {
-              const isPdf =
-                file.type === "application/pdf" ||
-                file.name.toLowerCase().endsWith(".pdf");
-              if (isPdf) {
-                if (file.size > MAX_PDF_UPLOAD_BYTES) {
-                  alert(t("learning.pdfTooLarge", { max: String(MAX_PDF_UPLOAD_BYTES / (1024 * 1024)) }));
-                  return;
-                }
-                const reader = new FileReader();
-                reader.onload = () => {
-                  const dataUrl = reader.result as string;
-                  if (dataUrl) setPdfAttachment({ name: file.name, dataUrl });
-                };
-                reader.readAsDataURL(file);
-                return;
-              }
-              if (!file.type.startsWith("image/")) return;
-              const reader = new FileReader();
-              reader.onload = () => {
-                const dataUrl = reader.result as string;
-                if (dataUrl) setAttachedImages((prev) => [...prev, dataUrl]);
-              };
-              reader.readAsDataURL(file);
-            });
+            void attachFiles(Array.from(e.target.files ?? []));
             e.target.value = "";
           }}
         />
         <div className="learning-input-shell" data-onboarding="chat-input">
           {textbookId === "architecture" && <details className="chat-render-tools">
             <summary>Create a render</summary>
-            <p>Describe a view in the message box. One image generation may incur an API charge.</p>
+            <p>Describe a view in the message box. Each image counts toward your daily limit.</p>
             <button type="button" disabled={isAwaitingReply || !input.trim() || input.trim().length > 4000 || !!pdfAttachment || attachedImages.length > 0}
               onClick={() => void handleSend(undefined, true)}>Generate image</button>
             {(!!pdfAttachment || attachedImages.length > 0) && <small>Remove attachments to generate from text.</small>}
@@ -1743,7 +1288,7 @@ export default function LearningModel() {
                 <path d="M21 15l-5-5L5 21" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
-            <button
+            {CAN_CAPTURE_SCREEN && <button
               type="button"
               className="input-icon-btn"
               onClick={handleScreenshot}
@@ -1755,7 +1300,7 @@ export default function LearningModel() {
                 <line x1="8" y1="21" x2="16" y2="21" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
                 <line x1="12" y1="17" x2="12" y2="21" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
               </svg>
-            </button>
+            </button>}
             <input
               ref={chatInputRef}
               type="text"
