@@ -175,6 +175,9 @@ backend/data/student_grades/
 backend/data/user_textbooks/
 backend/data/memory/
 
+# Textbooks: do not publish a book that belongs to someone else
+backend/data/*.pdf
+
 # Results of running backend/evals (kept out of git; each run is large)
 backend/data/eval/runs/*
 !backend/data/eval/runs/.gitkeep

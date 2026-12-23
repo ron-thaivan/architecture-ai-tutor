@@ -24,4 +24,6 @@ Code from that project that the site does not link to:
 - the gradebook: `backend/grade*.py`, `frontend/src/Grades.tsx`
 - practice questions, the induction guide and the notes for the FOCS math book: `frontend/src/practice/`, `frontend/src/guide/`, `frontend/src/data/focs*`
 
+The FOCS book itself is not in this project. The old math chat works without it, but shows no book pages.
+
 Signed-in students can still upload a textbook on their profile page and chat about it.
