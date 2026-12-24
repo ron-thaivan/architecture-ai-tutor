@@ -40,7 +40,7 @@ Organised around the studio process itself (Project, Explore, Finish) rather tha
 
 ## Evidence on Hand
 
-- Model renders and photos in `frontend/public/`: `board-pavilion.webp` (timber pavilion model), `model-screen.png`, `model-terrace.png`, `model-vault.png`, `study-pavilion.png`.
+- Model renders and photos in `frontend/public/`: `hero-ring-pavilion.webp` (Blender render, home hero), `board-pavilion.webp` (timber pavilion model), `model-screen.png`, `model-terrace.png`, `model-vault.png`, `study-pavilion.png`.
 - No testimonials, user counts or institutional endorsements exist; none may be invented.
 
 ## Product Principles
